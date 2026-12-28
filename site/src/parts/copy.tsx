@@ -59,6 +59,4 @@ export const Copy = ({
   )
 }
 
-export const Install = (): ReactElement => (
-  <Copy text="npm i zamarrowski/botijo" command />
-)
+export const Install = (): ReactElement => <Copy text="npm i botijo" command />

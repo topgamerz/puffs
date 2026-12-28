@@ -8,13 +8,13 @@ chat, a team meeting or a file transfer.
 
 ## Give an assistant a face
 
-Install the development version from GitHub with Git and Node.js 24.
+Install it from npm.
 
 ```sh
-npm i zamarrowski/botijo
+npm i botijo
 ```
 
-For a local build, run `npm ci` and `npm pack` in the botijo
+To build it yourself, run `npm ci` and `npm pack` in the botijo
 repository, then install the resulting `.tgz` in your app.
 
 In React, `name` gives Ada her look. Let `state` follow the work she’s doing.

@@ -73,7 +73,7 @@ test('Should let visitors read the public prompt before copying it in the intro'
 
   expect(host.querySelector('dialog')).toBeNull()
   expect(host.querySelector('.calls .install')!.textContent).toContain(
-    'npm i zamarrowski/botijo',
+    'npm i botijo',
   )
   open()
   expect(dialog().open).toBe(true)

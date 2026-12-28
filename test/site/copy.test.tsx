@@ -27,7 +27,7 @@ test('Should confirm a copied install command and make room again', async () => 
 
   await act(async () => button.click())
 
-  expect(writeText).toHaveBeenCalledWith('npm i zamarrowski/botijo')
+  expect(writeText).toHaveBeenCalledWith('npm i botijo')
   expect(message.textContent).toBe('Copied!')
   act(() => {
     vi.advanceTimersByTime(2000)

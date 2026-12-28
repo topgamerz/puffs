@@ -40,12 +40,8 @@ import { Botijo } from 'botijo/react'
 
 ## Install
 
-The first npm release is in preparation. With Git and Node.js 24, install the
-development version straight from [GitHub](https://github.com/zamarrowski/botijo).
-Your lockfile records the commit.
-
 ```bash
-npm i zamarrowski/botijo
+npm i botijo
 ```
 
 Prefer to inspect the code and build it yourself? Clone the repository, run
