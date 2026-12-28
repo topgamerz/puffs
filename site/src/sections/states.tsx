@@ -65,6 +65,7 @@ export const States = ({ name }: StatesProps): ReactElement => {
                 name={EXAMPLES[mood][0]}
                 state={mood}
                 size="100%"
+                animate={mood === state || 'hover'}
                 interactive
               />
               <span>{mood}</span>

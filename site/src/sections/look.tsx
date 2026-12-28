@@ -1,6 +1,7 @@
 import type { BotijoElement } from 'botijo'
 import type { ReactElement } from 'react'
 import { useContext, useEffect, useRef, useState } from 'react'
+import { takeTurns } from '../../../src/engine/stage.ts'
 import type { Match } from '../match.ts'
 import {
   hold,
@@ -22,8 +23,6 @@ import { useSeen } from '../use-seen.ts'
 
 type Aim = 'ball' | 'button' | 'nothing'
 
-const AWAKE = '.tier svg:not(.sleeping)'
-
 export const Look = (): ReactElement => {
   const moving = useContext(Moving)
   const section = useRef<HTMLElement>(null)
@@ -35,9 +34,13 @@ export const Look = (): ReactElement => {
   const seen = useSeen(section)
 
   useEffect(() => {
-    const bots = [...section.current!.querySelectorAll<BotijoElement>(AWAKE)]
+    const crowd = [
+      ...section.current!.querySelectorAll<BotijoElement>('.tier svg'),
+    ]
+    takeTurns(crowd)
+    const bots = crowd.filter((bot) => !bot.classList.contains('sleeping'))
     const row = bots[0]!.parentElement
-    const current = matchOf({
+    match.current = matchOf({
       field: ball.current!.parentElement!,
       ball: ball.current!,
       heads: bots.filter((bot) => bot.parentElement === row),
@@ -47,22 +50,22 @@ export const Look = (): ReactElement => {
         y.current!.firstChild!.nodeValue = String(Math.round(spot.y))
       },
     })
-    const observer = new ResizeObserver(() => resize(current))
-    match.current = current
-    observer.observe(document.body)
-
-    return () => observer.disconnect()
   }, [])
 
   useEffect(() => {
     if (!seen) return undefined
 
     const current = match.current!
+    const observer = new ResizeObserver(() => resize(current))
     const handleScroll = (): void => scroll(current)
+    observer.observe(document.body)
     handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
 
-    return () => window.removeEventListener('scroll', handleScroll)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', handleScroll)
+    }
   }, [seen])
 
   useEffect(() => {
@@ -81,7 +84,12 @@ export const Look = (): ReactElement => {
   }
 
   return (
-    <section ref={section} className="look" id="look">
+    <section
+      ref={section}
+      className="look"
+      id="look"
+      data-playing={moving && seen}
+    >
       <div className="heading">
         <div>
           <h2>Tell it where to look</h2>

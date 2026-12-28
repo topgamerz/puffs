@@ -4,7 +4,7 @@ import { isInvited, isStill } from './intent.ts'
 import { act, advance, createPuppet, direct, snap } from './puppet.ts'
 import { watch } from './sight.ts'
 import type { Performer } from './stage.ts'
-import { enter, isMoving, leave, rest, wake } from './stage.ts'
+import { LONGEST_FRAME, enter, isMoving, leave, rest, wake } from './stage.ts'
 
 /**
  * The bot's `<svg>`, with a `play` method on it, the way a `<video>` has one.
@@ -74,6 +74,11 @@ export const animateBotijo = (
     element: svg,
     measure: () => watch(puppet),
     step: (seconds) => {
+      // On a slow display two turns can span more than one safe spring step.
+      if (seconds > LONGEST_FRAME) {
+        seconds /= 2
+        advance(puppet, seconds, () => undefined)
+      }
       if (!advance(puppet, seconds)) rest(performer)
     },
     reveal: (shown) => {
@@ -153,7 +158,10 @@ export const animateBotijo = (
       direct(puppet, next)
 
       if (visible && !isStill(puppet)) wake(performer)
-      else snap(puppet)
+      else {
+        rest(performer)
+        snap(puppet)
+      }
     },
     stop: () => {
       leave(performer)

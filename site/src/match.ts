@@ -1,12 +1,13 @@
 import type { BotijoElement, Spot, Target } from 'botijo'
+import type { Player } from '../../src/engine/stage.ts'
+import { isMoving, rest, wake } from '../../src/engine/stage.ts'
 import type { Ball, Court } from './ball.ts'
 import { fly, landingOf, serve, toss } from './ball.ts'
 
-const LONGEST_FRAME = 0.05
 const JUMP = 0.17
 const HEAD = 0.1
 const SLOWEST = 0.3
-const TELLING = 50
+const TELLING = 0.05
 
 /** The parts of the page that take part. */
 export interface Pitch {
@@ -20,13 +21,15 @@ export interface Pitch {
 }
 
 /** What changes on every frame, kept away from React. */
-export interface Match extends Pitch {
+export interface Match extends Pitch, Player {
   readonly state: Ball
   court: Court
   /** Top left corner of the field, in the window. */
   corner: Spot
   /** The middle of every head, from the left of the field. Some are hidden. */
   seats: readonly number[]
+  /** Only the spectators that fit across the court need to follow the ball. */
+  watching: readonly BotijoElement[]
   /** What everyone looks at. If there is none, the ball. */
   target: Target | null | undefined
   /** Where a hand has the ball, in the window. */
@@ -37,9 +40,8 @@ export interface Match extends Pitch {
   tempts: boolean
   pace: number
   headed: boolean
-  request: number
-  last: number
-  told: number
+  scrolled: boolean
+  elapsed: number
 }
 
 export const spotOf = ({ state, corner }: Match): Spot => {
@@ -53,20 +55,29 @@ const tell = (match: Match): void => {
 /** Reads where everything is. Frames only write, which keeps them cheap. */
 const measure = (match: Match): void => {
   const { left, top, width, height } = match.field.getBoundingClientRect()
-  const boxes = match.heads.map((bot) => bot.getBoundingClientRect())
+  const boxes = new Map(
+    match.heads.map((bot) => [bot, bot.getBoundingClientRect()]),
+  )
   const radius = match.ball.offsetWidth / 2
 
-  const tallest = Math.max(...boxes.map((box) => box.height))
+  const across = (box: DOMRect): boolean => {
+    return box.width > 0 && box.right > left && box.left < left + width
+  }
+  const heads = [...boxes.values()]
+  const tallest = Math.max(...heads.map((box) => box.height))
 
   match.corner = { x: left, y: top }
   match.court = { width, radius, floor: height - radius + tallest * HEAD }
-  match.seats = boxes.map((box) => {
-    return box.width ? box.left + box.width / 2 - left : Infinity
+  match.watching = match.crowd.filter((bot) =>
+    across(boxes.get(bot) ?? bot.getBoundingClientRect()),
+  )
+  match.seats = heads.map((box) => {
+    return across(box) ? box.left + box.width / 2 - left : Infinity
   })
 }
 
 const show = (match: Match): void => {
-  const { ball, state, court, crowd } = match
+  const { ball, state, court, watching } = match
   const x = state.x - court.radius
   const y = state.y - court.radius
 
@@ -76,7 +87,7 @@ const show = (match: Match): void => {
 
   const spot = spotOf(match)
 
-  for (const bot of crowd) bot.lookAt(spot)
+  for (const bot of watching) bot.lookAt(spot)
 }
 
 const carry = ({ state, corner, hand }: Match): void => {
@@ -113,7 +124,8 @@ const head = (match: Match): void => {
   const distances = seats.map((seat) => Math.abs(seat - x))
 
   match.headed = true
-  heads[distances.indexOf(Math.min(...distances))]!.play('hop')
+  const closest = Math.min(...distances)
+  if (closest < Infinity) heads[distances.indexOf(closest)]!.play('hop')
 }
 
 const move = (match: Match, seconds: number): void => {
@@ -129,36 +141,38 @@ const move = (match: Match, seconds: number): void => {
   match.headed = false
 }
 
-const tick = (match: Match, now: number): void => {
-  const seconds = Math.min(LONGEST_FRAME, (now - match.last) / 1000)
-
-  match.request = requestAnimationFrame((next) => tick(match, next))
-  match.last = now
+const tick = (match: Match, seconds: number): void => {
   carry(match)
 
   if (!match.hand && !match.waits) move(match, seconds)
 
   show(match)
 
-  if (now - match.told < TELLING) return
+  match.elapsed += seconds
+  if (match.elapsed < TELLING) return
 
-  match.told = now
+  match.elapsed = 0
   tell(match)
 }
 
+const locate = (match: Match): void => {
+  const { left, top } = match.field.getBoundingClientRect()
+  match.corner = { x: left, y: top }
+  match.scrolled = false
+}
+
+/** Share the bots' clock so the ball yields to a swipe with the crowd. */
 export const play = (match: Match): void => {
-  match.last = performance.now()
-  match.request ||= requestAnimationFrame((now) => tick(match, now))
+  wake(match)
 }
 
 export const pause = (match: Match): void => {
-  cancelAnimationFrame(match.request)
-  match.request = 0
+  rest(match)
 }
 
 /** Draws everything as it is, unless the next frame is going to. */
 const refresh = (match: Match): void => {
-  if (match.request) return
+  if (isMoving(match)) return
 
   carry(match)
   show(match)
@@ -167,8 +181,13 @@ const refresh = (match: Match): void => {
 
 /** Something moved the page. Nobody has to turn: the ball moved with it. */
 export const scroll = (match: Match): void => {
-  const { left, top } = match.field.getBoundingClientRect()
-  match.corner = { x: left, y: top }
+  if (isMoving(match)) {
+    match.scrolled = true
+
+    return
+  }
+
+  locate(match)
   tell(match)
 }
 
@@ -179,6 +198,7 @@ export const resize = (match: Match): void => {
   measure(match)
   state.x *= match.court.width / court.width
   state.y *= match.court.floor / court.floor
+  if (match.target !== undefined) point(match, match.target)
   refresh(match)
 }
 
@@ -200,12 +220,12 @@ export const release = (match: Match, speedX = 0, speedY = 0): void => {
 
 /** Sends the ball to the other side. If nothing moves, it is there at once. */
 export const strike = (match: Match): void => {
-  const { state, court, request } = match
+  const { state, court } = match
 
   release(match)
   serve(state, court, nextOf(match))
 
-  if (request) return
+  if (isMoving(match)) return
 
   state.x += state.speedX * landingOf(state, court)
   state.y = court.floor
@@ -233,26 +253,30 @@ export const point = (match: Match, target?: Target | null): void => {
     return
   }
 
-  for (const bot of match.crowd) bot.lookAt(target)
+  for (const bot of match.watching) bot.lookAt(target)
 }
 
 /** Starts with the ball on the head of somebody on the right. */
 export const matchOf = (pitch: Pitch): Match => {
   const match: Match = {
     ...pitch,
+    measure: () => {
+      if (match.scrolled) locate(match)
+    },
+    step: (seconds) => tick(match, seconds),
     state: { x: 0, y: 0, speedX: 0, speedY: 0, angle: 0.4 },
     court: { width: 0, floor: 0, radius: 1 },
     corner: { x: 0, y: 0 },
     seats: [],
+    watching: [],
     target: undefined,
     hand: undefined,
     waits: false,
     tempts: false,
     pace: 1,
     headed: false,
-    request: 0,
-    last: 0,
-    told: 0,
+    scrolled: false,
+    elapsed: 0,
   }
 
   measure(match)

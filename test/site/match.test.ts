@@ -14,11 +14,13 @@ import {
   spotOf,
   strike,
 } from '../../site/src/match.ts'
+import { deferFrame } from '../../src/engine/stage.ts'
 import { frames } from '../helpers.ts'
 
 const COURT = new DOMRect(0, 300, 1000, 400)
 const SEATS = [100, 300, 500, 700, 900]
 const SIZE = 100
+const matches: Match[] = []
 
 const read = vi.fn<(bounds: DOMRect) => DOMRect>((bounds) => bounds)
 
@@ -52,6 +54,7 @@ const setUp = () => {
   hidden.getBoundingClientRect = () => new DOMRect()
 
   const match = matchOf({ field, ball, heads, crowd: [...heads, back], onSpot })
+  matches.push(match)
 
   return { match, field, ball, heads, back, onSpot }
 }
@@ -77,6 +80,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  for (const match of matches.splice(0)) pause(match)
   vi.useRealTimers()
 })
 
@@ -88,6 +92,32 @@ test('Should start on a head, with everybody looking at it', () => {
   expect(onSpot).toHaveBeenLastCalledWith({ x: 700, y: 670 })
   expect(back.lookAt).toHaveBeenLastCalledWith({ x: 700, y: 670 })
   expect(heads[1]!.lookAt).toHaveBeenLastCalledWith({ x: 700, y: 670 })
+})
+
+test('Should only direct spectators in the court, including after a resize', () => {
+  const { match, heads, field } = setUp()
+  const button = document.createElement('button')
+  const hidden = heads[0]!
+  const last = heads.at(-1)!
+  const visible = heads[1]!
+  vi.mocked(last.lookAt).mockClear()
+
+  field.getBoundingClientRect = () => new DOMRect(0, 300, 390, 400)
+  resize(match)
+  play(match)
+  frames(5)
+  point(match, button)
+
+  expect(hidden.lookAt).not.toHaveBeenCalled()
+  expect(last.lookAt).not.toHaveBeenCalled()
+  expect(visible.lookAt).toHaveBeenLastCalledWith(button)
+
+  field.getBoundingClientRect = () => COURT
+  resize(match)
+  expect(last.lookAt).toHaveBeenCalledExactlyOnceWith(button)
+  point(match)
+  frames(1)
+  expect(last.lookAt).toHaveBeenLastCalledWith(spotOf(match))
 })
 
 test('Should go from side to side, from head to head', () => {
@@ -198,6 +228,29 @@ test('Should move with the page while it flies', () => {
   scroll(match)
 
   expect(onSpot).toHaveBeenLastCalledWith({ x, y: y - 200 })
+})
+
+test('Should defer the ball with the crowd and measure once after a swipe', () => {
+  const { match, onSpot } = setUp()
+  play(match)
+  frames(4)
+  const before = spotOf(match)
+  read.mockClear()
+  onSpot.mockClear()
+
+  for (let i = 0; i < 12; i++) {
+    scroll(match)
+    deferFrame(64)
+    frames(3)
+  }
+
+  expect(spotOf(match)).toEqual(before)
+  expect(read).not.toHaveBeenCalled()
+  expect(onSpot).not.toHaveBeenCalled()
+  frames(5)
+  expect(read).toHaveBeenCalledOnce()
+  expect(spotOf(match)).not.toEqual(before)
+  expect(onSpot).toHaveBeenCalled()
 })
 
 test('Should leave the hand at its speed', () => {

@@ -1,6 +1,13 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import type { Performer } from '../../src/engine/stage.ts'
-import { deferFrame, enter, leave, rest, wake } from '../../src/engine/stage.ts'
+import {
+  deferFrame,
+  enter,
+  leave,
+  rest,
+  takeTurns,
+  wake,
+} from '../../src/engine/stage.ts'
 import type { FakeScreen } from '../helpers.ts'
 import { fakeScreen, frames } from '../helpers.ts'
 
@@ -69,6 +76,24 @@ test('Should let a crowd take turns without losing time', () => {
     expect(steps).toHaveLength(10)
     expect(total(steps)).toBeCloseTo(20 / 60, 1)
   }
+})
+
+test('Should stagger neighbours without slowing down the rest of the cast', () => {
+  open()
+  const neighbours = hire(2)
+  const [solo] = hire(1)
+  takeTurns(neighbours.map(({ element }) => element))
+
+  frames(1)
+  expect(neighbours.flatMap(({ steps }) => steps)).toHaveLength(1)
+  frames(19)
+
+  for (const { steps } of neighbours) {
+    expect(steps).toHaveLength(10)
+    expect(total(steps)).toBeCloseTo(total(solo!.steps), 1)
+  }
+  expect(solo!.steps).toHaveLength(20)
+  expect(vi.getTimerCount()).toBe(1)
 })
 
 test('Should yield to fast scrolls and resume the same cast without extra clocks', () => {

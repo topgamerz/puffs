@@ -184,6 +184,24 @@ test('Should hold both sides of a wide viewport even when it has a scrollbar', (
   }
 })
 
+test('Should let galleries remember their size before skipping off-screen drawings', () => {
+  const root = document.documentElement
+  const ready = (): boolean => root.hasAttribute('data-measured')
+
+  expect(ready()).toBe(false)
+  frames(1)
+  expect(ready()).toBe(true)
+  scroll(1200)
+  expect(ready()).toBe(true)
+  vi.stubGlobal('innerWidth', 640)
+  window.dispatchEvent(new Event('resize'))
+  expect(ready()).toBe(false)
+  frames(2)
+  expect(ready()).toBe(true)
+  reset()
+  expect(ready()).toBe(false)
+})
+
 test('Should keep falling when the mobile toolbar retracts and still land at the bottom', () => {
   reset()
   vi.stubGlobal('matchMedia', () => ({ matches: true }))

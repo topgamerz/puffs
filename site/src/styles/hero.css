@@ -3,6 +3,7 @@
 .hero {
   position: relative;
   z-index: 4;
+  overflow-x: clip;
   --nav: clamp(72px, 10.5svh, 110px);
 }
 

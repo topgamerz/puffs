@@ -4,6 +4,7 @@ import { COLORS } from '../../src/core/colors.ts'
 import { defineShape } from '../../src/core/define-shape.ts'
 import type { Animation, BotijoElement } from '../../src/engine/animate.ts'
 import { animateBotijo } from '../../src/engine/animate.ts'
+import { takeTurns } from '../../src/engine/stage.ts'
 import { defineGesture } from '../../src/motion/define.ts'
 import type { Gesture } from '../../src/motion/gestures.ts'
 import { GESTURES } from '../../src/motion/gestures.ts'
@@ -176,6 +177,30 @@ test('Should be alive once it is on screen', () => {
   const { svg } = bring()
 
   expect(movesDuring(svg, 30)).toBe(true)
+})
+
+test('Should keep time between turns on a slow display', () => {
+  let elapsed = 0
+  const { screen, svg } = wait({
+    state: {
+      motion: (_, { time }) => {
+        elapsed = time
+      },
+    },
+  })
+  let frame: FrameRequestCallback
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    frame = callback
+
+    return 1
+  })
+  takeTurns([svg, createSvg()])
+  screen.show(true)
+
+  for (let tick = 1; tick <= 20; tick++) frame!(tick * 32)
+
+  expect(elapsed).toBeGreaterThan(0.56)
+  expect(elapsed).toBeLessThan(0.64)
 })
 
 test('Should rest while it is off screen', () => {
@@ -528,6 +553,7 @@ test('Should blink from time to time', () => {
 
 test('Should hold still when it is not animated', () => {
   const { svg, animation } = bring({ animate: false, color: 'sky' })
+  const cancel = vi.spyOn(window, 'cancelAnimationFrame')
 
   svg.play('nod')
 
@@ -537,6 +563,7 @@ test('Should hold still when it is not animated', () => {
 
   expect(svg.innerHTML).toContain(COLORS.cherry)
   expect(movesDuring(svg, 30)).toBe(false)
+  expect(cancel).not.toHaveBeenCalled()
 })
 
 test('Should respect the preference for reduced motion', () => {

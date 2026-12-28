@@ -132,6 +132,11 @@
   margin-inline: calc(var(--size) * -0.1);
 }
 
+/* Keep alternating spectators from repainting their overlapping neighbours. */
+.look[data-playing='true'] .tier svg {
+  will-change: transform;
+}
+
 .tier + .tier svg:nth-child(even) {
   margin-top: calc(var(--size) * 0.08);
 }

@@ -126,6 +126,25 @@ section > * {
   margin-inline: auto;
 }
 
+/* Keep the layout and anchor positions while skipping off-screen drawings. */
+@supports (contain-intrinsic-block-size: auto none) {
+  .picker,
+  .specimens,
+  .samples,
+  .shelf > [inert],
+  .crowd,
+  .bench,
+  .controls,
+  .studio {
+    contain-intrinsic-block-size: auto none;
+    overflow-clip-margin: 80px;
+
+    :root[data-measured] & {
+      content-visibility: auto;
+    }
+  }
+}
+
 :root[data-paused],
 :root[data-paused] * {
   scroll-behavior: auto;

@@ -7,10 +7,12 @@ import { Moving } from '../../site/src/parts/bot.tsx'
 import { States } from '../../site/src/sections/states.tsx'
 import { CATALOG } from '../../src/catalog.ts'
 import { botijoDataUri } from '../../src/render-string.ts'
-import { fakeScreen } from '../helpers.ts'
+import type { FakeScreen } from '../helpers.ts'
+import { fakeScreen, frames } from '../helpers.ts'
 
 let host: HTMLElement
 let root: Root
+let screen: FakeScreen
 
 const render = (moving: boolean): void => {
   act(() =>
@@ -40,7 +42,7 @@ const textOf = (selector: string): string | null | undefined => {
 
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
-  fakeScreen()
+  screen = fakeScreen()
   host = document.createElement('div')
   document.body.append(host)
   root = createRoot(host)
@@ -76,6 +78,31 @@ test('Should put the performer in the state you pick', () => {
     'Follows each line across the page.',
   )
   expect(textOf('.performer .code')).toContain('state="reading"')
+})
+
+test('Should animate only the selected and hovered previews while at rest', () => {
+  render(true)
+  screen.show(true)
+  const previews = [...host.querySelectorAll('.specimens svg')]
+  const moving = (): string[] => {
+    const before = previews.map((bot) => bot.innerHTML)
+    frames(10)
+
+    return previews.flatMap((bot, index) =>
+      before[index] === bot.innerHTML
+        ? []
+        : [bot.nextElementSibling!.textContent],
+    )
+  }
+
+  expect(moving()).toEqual(['happy'])
+  pick('thinking')
+  frames(180)
+  expect(moving()).toEqual(['thinking'])
+  previews[0]!.dispatchEvent(new PointerEvent('pointerenter'))
+  expect(moving()).toEqual(['idle', 'thinking'])
+  render(false)
+  expect(moving()).toEqual([])
 })
 
 test('Should save the performer as you see it', () => {

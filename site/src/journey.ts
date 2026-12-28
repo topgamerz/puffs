@@ -20,6 +20,7 @@ interface Pose extends Perch {
 }
 
 const REBOUND = 480
+const SWIPE_GAP = 64
 const TALL = /[A-Z0-9bdfhijklt]/
 const HEADINGS =
   'main h2, .picker, #states .gesture-heading strong, .ways h3, .good dt'
@@ -294,6 +295,7 @@ export const travel = (): (() => void) => {
     leave(header.querySelector<HTMLButtonElement>(name)!, Boolean(index)),
   )
   let frame = 0
+  let measured = 0
   let resized = true
   let height = 0
   let width = innerWidth
@@ -310,6 +312,11 @@ export const travel = (): (() => void) => {
       width = innerWidth
       const last = height - innerHeight
       for (const bot of cast) bot.measure(bottom - box.bottom, start, last)
+
+      // Let the browser remember each gallery's size before skipping it.
+      measured ||= requestAnimationFrame(() => {
+        document.documentElement.setAttribute('data-measured', '')
+      })
     }
     const top = scrollY
     const atEnd = top >= height - innerHeight - 1
@@ -324,18 +331,27 @@ export const travel = (): (() => void) => {
   }
   const scroll = (): void => {
     const top = scrollY
-    if (touch.matches && Math.abs(top - previous) >= 5) deferFrame()
+    if (touch.matches && Math.abs(top - previous) >= 5) deferFrame(SWIPE_GAP)
     previous = top
     schedule()
+  }
+  const forget = (): void => {
+    cancelAnimationFrame(measured)
+    measured = 0
+    document.documentElement.removeAttribute('data-measured')
   }
   const resize = (): void => {
     resized = true
     schedule()
   }
+  const reflow = (): void => {
+    forget()
+    resize()
+  }
   const viewportResize = (): void => {
     /** Mobile browser chrome changes the viewport height during a swipe.
      * The observer below already catches actual changes to section sizes. */
-    if (!touch.matches || width !== innerWidth) resize()
+    if (!touch.matches || width !== innerWidth) reflow()
     else schedule()
   }
 
@@ -346,13 +362,16 @@ export const travel = (): (() => void) => {
     observer.observe(block)
   window.addEventListener('scroll', scroll, { passive: true })
   window.addEventListener('resize', viewportResize)
+  document.fonts?.addEventListener('loadingdone', reflow)
   schedule()
 
   return () => {
     observer.disconnect()
     window.removeEventListener('scroll', scroll)
     window.removeEventListener('resize', viewportResize)
+    document.fonts?.removeEventListener('loadingdone', reflow)
     cancelAnimationFrame(frame)
+    forget()
     for (const bot of cast) bot.reset()
   }
 }

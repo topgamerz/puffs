@@ -1,20 +1,24 @@
 import { clamp } from '../core/geometry.ts'
 
-export interface Performer {
-  readonly element: Element
+export interface Player {
   readonly measure: () => void
   readonly step: (seconds: number) => void
+  shift?: number
+}
+
+export interface Performer extends Player {
+  readonly element: Element
   readonly reveal: (visible: boolean) => void
   readonly refresh: () => void
 }
 
-const LONGEST_FRAME = 0.05
+export const LONGEST_FRAME = 0.05
 const CROWD = 48
 const MARGIN = '64px'
 const REDUCED = '(prefers-reduced-motion: reduce)'
 
 const cast = new Map<Element, Performer>()
-const moving = new Map<Performer, number>()
+const moving = new Map<Player, number>()
 
 let request = 0
 let shift = 0
@@ -23,15 +27,26 @@ let media: MediaQueryList | undefined
 
 export const pointer = { x: 0, y: 0, active: false }
 
-/** In a crowd half of the bots move in each frame, so none of them stutters. */
-const onShift = (): Performer[] => {
-  const performers = [...moving.keys()]
+/** Give neighbours opposite turns, without slowing down the rest of the page. */
+export const takeTurns = (elements: readonly Element[]): void => {
+  for (const [index, element] of elements.entries()) {
+    const performer = cast.get(element)
+    if (performer) performer.shift = index % 2
+  }
+}
 
-  if (performers.length <= CROWD) return performers
-
+const onShift = (): Player[] => {
+  const performers: Player[] = []
+  const crowded = moving.size > CROWD
+  let index = 0
   shift = 1 - shift
 
-  return performers.filter((_, index) => index % 2 === shift)
+  for (const player of moving.keys()) {
+    const turn = player.shift ?? (crowded ? index++ % 2 : shift)
+    if (turn === shift) performers.push(player)
+  }
+
+  return performers
 }
 
 const tick = (now: number): void => {
@@ -47,34 +62,36 @@ const tick = (now: number): void => {
     if (last === undefined) continue
 
     moving.set(performer, now)
-    performer.step(clamp((now - last) / 1000, 0, LONGEST_FRAME))
+    const frames = performer.shift === undefined ? 1 : 2
+    performer.step(clamp((now - last) / 1000, 0, LONGEST_FRAME * frames))
   }
 }
 
-/** Give a fast scroll one frame without repainting the cast. Keep the current poses. */
-export const deferFrame = (): void => {
+/** Keep the current poses until the gap between scroll events has passed. */
+export const deferFrame = (delay = 0): void => {
   if (!request) return
 
+  const until = performance.now() + delay
+  const resume = (now: number): void => {
+    request = requestAnimationFrame(now < until ? resume : tick)
+  }
+
   cancelAnimationFrame(request)
-  request = requestAnimationFrame(() => {
-    request = requestAnimationFrame(tick)
-  })
+  request = requestAnimationFrame(resume)
 }
 
-export const isMoving = (performer: Performer): boolean => {
+export const isMoving = (performer: Player): boolean => {
   return moving.has(performer)
 }
 
-export const wake = (performer: Performer): void => {
+export const wake = (performer: Player): void => {
   if (!moving.has(performer)) moving.set(performer, performance.now())
 
   request ||= requestAnimationFrame(tick)
 }
 
-export const rest = (performer: Performer): void => {
-  moving.delete(performer)
-
-  if (moving.size) return
+export const rest = (performer: Player): void => {
+  if (!moving.delete(performer) || moving.size) return
 
   cancelAnimationFrame(request)
   request = 0
