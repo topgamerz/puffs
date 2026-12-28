@@ -132,7 +132,7 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "prepare": "npm run build",
+    "prepare": "tsdown --no-publint --no-attw --logLevel error",
     "hooks": "git config --local core.hooksPath .githooks",
     "dev": "vite site",
     "build": "tsdown",

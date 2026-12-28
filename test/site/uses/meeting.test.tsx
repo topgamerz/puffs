@@ -24,13 +24,16 @@ test('Should give the floor to anybody', () => {
 
 test('Should go on by itself, one after another', () => {
   const { speaker, wait } = visit(true)
-  const heard = Array.from({ length: 12 }, () => {
+  const heard = [speaker()]
+
+  for (let step = 0; step < 12 && heard.length < 3; step++) {
     wait(1.5)
+    const current = speaker()
 
-    return speaker()
-  })
+    if (current !== heard.at(-1)) heard.push(current)
+  }
 
-  expect([...new Set(heard)].slice(0, 3)).toEqual(['noor', 'leo', 'anna'])
+  expect(heard).toEqual(['noor', 'leo', 'anna'])
 })
 
 test('Should wait for the visitor when the page is paused', () => {
