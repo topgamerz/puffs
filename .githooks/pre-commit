@@ -1,0 +1,22 @@
+#!/bin/sh
+# Run local checks on the working tree, including any unstaged changes.
+
+set -e
+
+cd "$(git rev-parse --show-toplevel)"
+
+step() {
+	printf '\n\033[1m%s\033[0m\n' "$1"
+}
+
+step 'lint'
+npm run --silent lint
+
+step 'format'
+npm run --silent format:check
+
+step 'types'
+npm run --silent typecheck
+
+step 'tests and coverage'
+npm run --silent coverage -- --coverage.reporter=text-summary

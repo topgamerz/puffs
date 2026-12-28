@@ -1,0 +1,47 @@
+name: Feature request
+description: A new state, shape, finish or option
+labels: ['enhancement']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A botijo is one shape and two eyes. What else could they say with motion?
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you want
+      description: The change itself, in a couple of sentences.
+      placeholder: |
+        A state for an agent that is reading a long document.
+    validations:
+      required: true
+
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: What you are building, and what is awkward today.
+    validations:
+      required: true
+
+  - type: textarea
+    id: shape
+    attributes:
+      label: How it might work
+      description: |
+        For a state or a gesture, how the body and the eyes would move. For an option,
+        its name and values. If you got close with `defineState` or `defineShape`,
+        paste it.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: constraints
+    attributes:
+      label: Constraints
+      description: These are the shape of the project, not a test.
+      options:
+        - label: This needs no new runtime dependency (there are none, on purpose)
+        - label: This works on a server and with reduced motion
+        - label: I would be up for opening the pull request myself

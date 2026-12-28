@@ -1,0 +1,84 @@
+name: Bug report
+description: A botijo looks wrong, moves unexpectedly or does not show up
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use sample data and remove secrets from logs, screenshots and URLs.
+        For a security problem, use a [private report](https://github.com/zamarrowski/botijo/security/advisories/new).
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead. A screenshot or a video helps a lot.
+      placeholder: |
+        The eyes jump to the left when the state goes from thinking to speaking.
+    validations:
+      required: true
+
+  - type: textarea
+    id: code
+    attributes:
+      label: Code that shows it
+      description: The botijo with its options, or a link to a repository or a playground.
+      placeholder: |
+        <Botijo name="ada" state="thinking" finish="glass" size={96} />
+      render: tsx
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: botijo version
+      description: Output of `npm ls botijo`.
+      placeholder: '0.1.0'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: used-from
+    attributes:
+      label: How do you use it
+      options:
+        - React
+        - Vue
+        - Svelte
+        - Solid
+        - Preact
+        - mountBotijo
+        - renderBotijo or botijoDataUri
+        - recordBotijo
+        - Voice input (botijo/audio)
+        - The URL (botijo/server)
+        - Playground or documentation
+    validations:
+      required: true
+
+  - type: input
+    id: framework
+    attributes:
+      label: Versions of the framework around it
+      description: React, Vue, Svelte, Solid or Preact, and Next, Nuxt, Vite or whatever you build with.
+      placeholder: 'React 19.3, Next 16'
+    validations:
+      required: false
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS
+      placeholder: 'Safari 26 on iOS 26'
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console output
+      description: Anything the console says, such as a hydration warning.
+      render: shell
+    validations:
+      required: false

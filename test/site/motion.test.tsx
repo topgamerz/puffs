@@ -1,0 +1,108 @@
+import type { Gesture } from 'botijo'
+import { CATALOG, defineGesture } from 'botijo'
+import { act, useState } from 'react'
+import { expect, test, vi } from 'vitest'
+import { Motion } from '../../site/src/parts/motion.tsx'
+import { FIRST } from '../../site/src/recipe.ts'
+import { bring } from './uses/bring.tsx'
+
+const visit = () => {
+  const play = vi.fn<(gesture: Gesture) => void>()
+  const Panel = () => {
+    const [recipe, setRecipe] = useState(FIRST)
+    return (
+      <Motion
+        recipe={recipe}
+        onChange={(change) => setRecipe({ ...recipe, ...change })}
+        onPlay={play}
+      />
+    )
+  }
+  const page = bring(<Panel />, true)
+  const picker = page.host.querySelector<HTMLButtonElement>('.current-state')!
+  const reveal = vi.fn<() => void>()
+  picker.scrollIntoView = reveal
+
+  return {
+    ...page,
+    play,
+    picker,
+    reveal,
+    choose: () => act(() => picker.click()),
+    state: () => page.text('.current-state strong'),
+    fieldOf: (state: string) =>
+      page.host.querySelector<HTMLInputElement>(
+        `.all-states input[value="${state}"]`,
+      )!,
+  }
+}
+
+test('Should step through both ends of the state list and choose a thumbnail', () => {
+  const { state, press, choose, fieldOf, host, picker } = visit()
+  expect(state()).toBe('idle')
+  press('Previous state')
+  expect(state()).toBe(CATALOG.state.at(-1))
+  press('Next state')
+  expect(state()).toBe('idle')
+  choose()
+  expect(host.querySelectorAll('.all-states svg')).toHaveLength(
+    CATALOG.state.length,
+  )
+  act(() =>
+    fieldOf('love').dispatchEvent(
+      new MouseEvent('click', { bubbles: true, detail: 1 }),
+    ),
+  )
+  expect(state()).toBe('love')
+  expect(picker.getAttribute('aria-expanded')).toBe('false')
+  expect(document.activeElement).toBe(picker)
+})
+
+test('Should keep the grid open for keyboard changes until Enter or Escape', () => {
+  const { choose, fieldOf, picker, state, reveal } = visit()
+  const key = (value: string): void => {
+    act(() =>
+      fieldOf('happy').dispatchEvent(
+        new KeyboardEvent('keydown', { key: value, bubbles: true }),
+      ),
+    )
+  }
+  choose()
+  act(() => fieldOf('happy').click())
+  key('ArrowUp')
+  expect(state()).toBe('happy')
+  expect(picker.getAttribute('aria-expanded')).toBe('true')
+  key('Enter')
+  expect(document.activeElement).toBe(picker)
+  choose()
+  key('Escape')
+  expect(reveal).toHaveBeenCalledTimes(2)
+  expect(picker.getAttribute('aria-expanded')).toBe('false')
+})
+
+test('Should time gesture feedback at the chosen speed and keep the underlying state', () => {
+  const { host, play, press, state, button, text } = visit()
+  const slider = host.querySelector<HTMLInputElement>('input[type=range]')!
+  act(() => {
+    Reflect.set(HTMLInputElement.prototype, 'value', '2', slider)
+    slider.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  expect(text('output')).toBe('2×')
+  const shadow = host.querySelector<HTMLInputElement>(
+    '.behaviours label:last-child input',
+  )!
+  act(() => shadow.click())
+  expect(shadow.checked).toBe(true)
+  expect(host.querySelectorAll('.verbs svg')).toHaveLength(
+    CATALOG.gesture.length,
+  )
+  press('Next state')
+  press('spin')
+  expect(play).toHaveBeenCalledExactlyOnceWith('spin')
+  expect(button('spin').dataset.playing).toBe('true')
+  const gesture = defineGesture({ from: 'spin' })
+  act(() => vi.advanceTimersByTime(gesture.seconds * 500 + 2))
+  expect(button('spin').dataset.playing).toBe('false')
+  expect(text('.gesture-heading code')).toBe("botijo.play('spin')")
+  expect(state()).toBe(CATALOG.state[1])
+})

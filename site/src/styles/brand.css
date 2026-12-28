@@ -1,0 +1,35 @@
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 900;
+  letter-spacing: -0.033em;
+}
+
+.brand-bot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  background: var(--ink);
+  width: 1.23em;
+  height: 1.08em;
+  border-radius: 54% 46% 48% 52% / 60% 60% 40% 40%;
+  rotate: -8deg;
+  transition: rotate 0.4s cubic-bezier(0.18, 1.8, 0.45, 1);
+}
+
+.brand-bot::before,
+.brand-bot::after {
+  content: '';
+  width: 5px;
+  height: 10px;
+  border-radius: 99px;
+  background: var(--paper);
+}
+
+.brand:hover .brand-bot {
+  rotate: 12deg;
+}

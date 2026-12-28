@@ -1,0 +1,123 @@
+:root {
+  --ridge: clamp(34px, 5.6vw, 102px);
+  --cloud: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 58Q115 -12 246 39C303 2 398 -7 469 24Q540 55 619 40C760 11 808 -28 980 38C1053 65 1149 0 1214 4Q1350 2 1440 65V100H0Z'/%3E%3C/svg%3E");
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 12C200 65 280 95 495 57S803 -16 990 21S1270 98 1440 51V100H0Z'/%3E%3C/svg%3E");
+  --ears: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 86C112 86 177 8 257 6C322 4 347 54 454 46Q720 22 986 46C1093 54 1118 4 1183 6C1263 8 1328 86 1440 86V100H0Z'/%3E%3C/svg%3E");
+  --petals: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 54Q120 -45 240 54Q360 -45 480 54Q600 -45 720 54Q840 -45 960 54Q1080 -45 1200 54Q1320 -45 1440 54V100H0Z'/%3E%3C/svg%3E");
+  --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath d='M0 82C159 14 390 -23 590 27C633 38 674 57 720 57S807 38 850 27C1050 -23 1281 14 1440 82V100H0Z'/%3E%3C/svg%3E");
+}
+
+main {
+  padding-top: var(--ridge);
+}
+
+.names {
+  --tint: light-dark(#bcaaff, #39296d);
+  --crest: var(--cloud);
+  --hem: var(--wave);
+}
+
+.finishes {
+  --tint: var(--ink);
+  --hem: var(--petals);
+}
+
+.uses {
+  --tint: var(--surface);
+  --hem: var(--wave);
+}
+
+.maker {
+  --tint: light-dark(#ffdc63, #523b0d);
+  --rise: clamp(18px, 2.5vw, 42px);
+  --crest: var(--ears);
+  --hem: var(--cloud);
+}
+
+.voice {
+  --tint: light-dark(#ffa5cf, #652347);
+  --crest: var(--heart);
+  --hem: var(--petals);
+}
+
+.names,
+.maker,
+.uses,
+.voice,
+.finishes,
+footer {
+  position: relative;
+}
+
+.names::before,
+.maker::before,
+.voice::before,
+.names::after,
+.maker::after,
+.uses::after,
+.voice::after,
+.finishes::after,
+footer::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  bottom: calc(100% - 2px);
+  height: var(--rise, var(--ridge));
+  background: var(--tint);
+  mask: var(--crest) center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+
+.names::after,
+.maker::after,
+.uses::after,
+.voice::after,
+.finishes::after,
+footer::before {
+  inset-block: calc(100% - 2px) auto;
+  height: var(--ridge);
+  mask-image: var(--hem);
+  transform: rotate(180deg);
+}
+
+.finishes::after,
+.voice::after {
+  height: calc(var(--ridge) * 0.74);
+}
+
+.uses::after {
+  transform: scaleY(-1);
+}
+
+.states,
+.uses,
+.look,
+.sculptor,
+.link {
+  padding-top: calc(var(--ridge) + clamp(58px, 6.5vw, 110px));
+}
+
+.sculptor {
+  padding-bottom: calc(var(--ridge) + clamp(40px, 4.5vw, 80px));
+}
+
+footer {
+  padding-top: var(--ridge);
+}
+
+footer::before {
+  --tint: var(--paper);
+  --hem: var(--heart);
+  top: -2px;
+}
+
+.states .gestures {
+  padding-top: 22px;
+}
+
+@media (max-width: 760px) {
+  .names .picker {
+    margin-top: 36px;
+  }
+}

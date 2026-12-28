@@ -1,0 +1,150 @@
+.look {
+  --ball: light-dark(#dcf23c, #b9d30a);
+  --said: light-dark(#dcf23c, #5a6600);
+  --quiet: color-mix(in oklab, var(--paper) 66%, var(--ink));
+  --air: clamp(230px, 20vw, 380px);
+  --seat: clamp(112px, 13.6vw, 245px);
+  position: relative;
+  padding-bottom: 0;
+  overflow-x: clip;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.look :focus-visible {
+  outline-color: var(--paper);
+}
+
+.look h2 + p {
+  margin-top: 24px;
+  color: var(--quiet);
+}
+
+.orders {
+  container-type: inline-size;
+  display: grid;
+  justify-items: start;
+}
+
+.orders button {
+  min-height: 44px;
+  padding: 10px 0;
+  color: var(--quiet);
+  font: 500 min(4.82cqi, 28px) / 1.4 var(--mono);
+  letter-spacing: -0.02em;
+  white-space: pre;
+  text-align: left;
+}
+
+.orders button:hover,
+.orders [aria-pressed='true'] {
+  color: var(--paper);
+}
+
+.orders b {
+  font-weight: inherit;
+}
+
+.orders [aria-pressed='true'] span {
+  color: var(--said);
+}
+
+.court {
+  position: relative;
+  z-index: 1;
+  height: var(--air);
+  max-width: none;
+  margin-inline: calc(var(--side) * -1);
+}
+
+.tennis-ball {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(60px, 6vw, 130px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(66vw, calc(var(--air) - 80%));
+  cursor: grab;
+  touch-action: pinch-zoom;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tennis-ball:active {
+  cursor: grabbing;
+}
+
+.tennis-ball::before {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  border-radius: 50%;
+}
+
+.tennis-ball svg {
+  overflow: hidden;
+  border-radius: 50%;
+  fill: var(--ball);
+}
+
+.tennis-ball path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+
+.court-keys {
+  position: absolute;
+  top: 24px;
+  left: max(var(--side), 50% - 660px);
+  visibility: hidden;
+}
+
+.tennis-ball:focus-visible + .court-keys {
+  visibility: visible;
+}
+
+.crowd {
+  display: flow-root;
+  max-width: none;
+  margin-inline: calc(var(--side) * -1);
+  clip-path: inset(-100vh 0 -1px);
+}
+
+.tier {
+  --size: var(--seat);
+  display: flex;
+  justify-content: center;
+}
+
+.tier + .tier {
+  --size: calc(var(--seat) * 1.14);
+  margin-top: calc(var(--seat) * -0.42);
+  margin-bottom: calc(var(--seat) * -0.36);
+}
+
+.tier svg {
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  margin-inline: calc(var(--size) * -0.1);
+}
+
+.tier + .tier svg:nth-child(even) {
+  margin-top: calc(var(--size) * 0.08);
+}
+
+@media (max-width: 1799px) {
+  .tier svg:first-child,
+  .tier svg:last-child {
+    display: none;
+  }
+}
+
+@media (min-width: 1800px) {
+  .look {
+    --seat: max(11.2vw, 202px);
+  }
+}

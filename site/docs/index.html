@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API documentation · botijo</title>
+    <meta
+      name="description"
+      content="Install botijo, pick an entry point, connect an SVG avatar to your app and export a static or animated image."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="canonical" href="https://zamarrowski.github.io/botijo/docs/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="stylesheet" href="/src/guide.css" />
+    <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
+    <link
+      rel="alternate"
+      type="text/markdown"
+      href="/index.md"
+      title="Quick start in Markdown"
+    />
+    <meta property="og:title" content="API documentation · botijo" />
+    <meta
+      property="og:description"
+      content="Install botijo, pick an entry point, connect an SVG avatar to your app and export a static or animated image."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://zamarrowski.github.io/botijo/docs/"
+    />
+    <meta
+      property="og:image"
+      content="https://zamarrowski.github.io/botijo/og.png?v=2"
+    />
+  </head>
+  <body class="docs">
+    <header>
+      <a href="../" class="brand"
+        ><span class="brand-bot" aria-hidden="true"></span>botijo</a
+      >
+      <nav aria-label="Project">
+        <a href="../docs/" aria-current="page">Docs</a>
+        <a href="../about/">About</a>
+        <a href="../contact/">Contact</a>
+        <a href="../privacy/">Privacy</a>
+      </nav>
+    </header>
+    <main>
+      <h1>Botijo API guide</h1>
+
+      <p>
+        Give an avatar a stable name. Change its state as the work changes, and
+        the face stays familiar.
+      </p>
+      <h2 id="install">Install</h2>
+      <pre><code>npm i zamarrowski/botijo</code></pre>
+      <p>
+        This installs the development version from
+        <a href="https://github.com/zamarrowski/botijo">GitHub</a>. Use Git and
+        Node.js 24 to build it. To install a local copy, run
+        <code>npm ci</code> and <code>npm pack</code> in the repository, then
+        install the resulting <code>.tgz</code> file in your app.
+      </p>
+      <p>
+        You can also
+        <a href="../install.md">copy the installation prompt</a> for your coding
+        agent.
+      </p>
+      <h2 id="components">Use a component</h2>
+      <p>
+        In React, pass the same name on each render. Keep important status
+        updates in text so everyone can follow along.
+      </p>
+      <pre
+        tabindex="0"
+        role="region"
+        aria-labelledby="components"
+      ><code>import { Botijo } from 'botijo/react'
+
+export const Assistant = ({ busy }) =&gt; (
+  &lt;span role="status"&gt;
+    &lt;Botijo name="ada" size={48}
+      state={busy ? 'thinking' : 'idle'}
+    /&gt;
+    {busy ? 'Ada is thinking' : 'Ada is ready'}
+  &lt;/span&gt;
+)</code></pre>
+      <p>
+        For Vue, Svelte, Solid or Preact, import <code>Botijo</code> from
+        <code>botijo/vue</code>, <code>botijo/svelte</code>,
+        <code>botijo/solid</code> or <code>botijo/preact</code>.
+        <a href="../#start">Try each framework</a> with a working example.
+      </p>
+      <h2 id="javascript">Use plain JavaScript</h2>
+      <p>
+        Place <code>&lt;div id="avatar"&gt;&lt;/div&gt;</code> in your page,
+        then mount the avatar after the element exists.
+      </p>
+      <pre
+        tabindex="0"
+        role="region"
+        aria-labelledby="javascript"
+      ><code>import { mountBotijo } from 'botijo'
+
+const ada = mountBotijo('#avatar', {
+  name: 'ada', size: 64
+})
+
+ada.update({ state: 'thinking' })
+ada.play('hop')</code></pre>
+      <p>
+        Call <code>ada.destroy()</code> when the view is removed. A
+        <a href="../#states">state</a> lasts until you change it. A gesture such
+        as <code>hop</code> plays once.
+      </p>
+      <h2 id="appearance">Make it yours</h2>
+      <p>
+        Use <code>shape</code>, <code>color</code>, <code>eyes</code> and
+        <code>finish</code> to override the look. Set <code>animate</code> to
+        <code>false</code> for a still pose. Add a <code>label</code> if the
+        image carries meaning on its own.
+        <a href="../#make">Explore the editor</a> or
+        <a href="../#options">see all options</a>.
+      </p>
+      <h2 id="svg">Save an SVG</h2>
+      <pre
+        tabindex="0"
+        role="region"
+        aria-labelledby="svg"
+      ><code>import { renderBotijo, recordBotijo } from 'botijo'
+
+const still = renderBotijo({ name: 'ada' })
+const loop = recordBotijo({
+  name: 'ada', state: 'happy'
+})</code></pre>
+      <p>
+        Both functions return SVG strings. Write the one you want to a file at
+        build time and serve it on your static site. To generate a different
+        image for each request, mount <code>serveBotijo</code> from
+        <code>botijo/server</code> on your own server. The
+        <a href="../#url">preview on GitHub Pages</a> opens an HTML page.
+      </p>
+      <h2 id="agents">Use a browser agent</h2>
+      <p>
+        On the <a href="../">homepage</a>, browsers with WebMCP can read the
+        installation prompt with <code>get_botijo_install_prompt</code>. Use
+        <code>preview_botijo</code> to get a shareable preview and a code
+        snippet for a public name. Both tools run locally. Neither installs
+        packages or edits your project.
+      </p>
+      <p>
+        Try asking your agent to “preview a sky-blue botijo named Ada in the
+        thinking state and show me the React code.”
+      </p>
+      <h2 id="reference">Keep reading</h2>
+      <ul>
+        <li><a href="../llms-full.txt">Full API reference in plain text</a></li>
+        <li><a href="../index.md">Quick start in Markdown</a></li>
+        <li><a href="../llms.txt">Index for coding agents</a></li>
+        <li>
+          <a href="https://github.com/zamarrowski/botijo/blob/main/CHANGELOG.md"
+            >Changelog</a
+          >
+        </li>
+      </ul>
+    </main>
+    <footer>
+      <a href="../">← Back to botijo</a>
+      <a href="https://github.com/zamarrowski/botijo">GitHub</a>
+    </footer>
+  </body>
+</html>

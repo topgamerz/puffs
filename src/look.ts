@@ -1,0 +1,105 @@
+import { isHex, mix } from './core/color.ts'
+import { COLORS } from './core/colors.ts'
+import type { Mold } from './core/mold.ts'
+import { moldOf } from './core/shapes.ts'
+import type { Traits } from './core/traits.ts'
+import { WEIGHTS, traitsOf } from './core/traits.ts'
+import type { Paint } from './core/types.ts'
+import type { StateSpec } from './motion/states.ts'
+import { STATES } from './motion/states.ts'
+import type { BotijoOptions } from './options.ts'
+import { FINISHES } from './render/finishes.ts'
+import type { Glyph } from './render/glyphs.ts'
+import { GLYPHS } from './render/glyphs.ts'
+import type { Rig } from './render/rig.ts'
+import { tonesOf } from './render/tones.ts'
+
+export interface Look {
+  readonly rig: Rig
+  readonly state: StateSpec
+  /** What the state turns the eyes into, if it does. */
+  readonly glyph: Glyph | undefined
+  /** Changes when the drawing needs other elements. */
+  readonly structure: string
+  /** Changes when the bot becomes someone else, not while it is sculpted. */
+  readonly identity: string
+  /** Changes when the state does. */
+  readonly mood: string
+}
+
+const SMALL = 48
+
+export const isObject = <T>(value: T): value is T & object => {
+  return typeof value === 'object' && value !== null
+}
+
+export const known = <T extends string, Fallback>(
+  value: unknown,
+  table: Readonly<Record<T, unknown>>,
+  fallback: Fallback,
+): T | Fallback => {
+  return typeof value === 'string' && Object.hasOwn(table, value)
+    ? (value as T)
+    : fallback
+}
+
+const traitsFor = (
+  { name, shape, eyes }: BotijoOptions,
+  state: StateSpec,
+): Traits => {
+  const traits = traitsOf(name ?? '')
+  const own = known(eyes, WEIGHTS.eyes, traits.eyes)
+
+  return {
+    ...traits,
+    shape: known(shape, WEIGHTS.shape, traits.shape),
+    eyes: known(state.eyes, WEIGHTS.eyes, own),
+  }
+}
+
+const bodyOf = ({ shape }: BotijoOptions, traits: Traits): Mold => {
+  return isObject(shape) && 'radii' in shape ? shape : moldOf(traits.shape)
+}
+
+const stateOf = ({ state }: BotijoOptions): StateSpec => {
+  return isObject(state) ? state : STATES[known(state, STATES, 'idle')]
+}
+
+const paintOf = (
+  { color }: BotijoOptions,
+  traits: Traits,
+  { tint }: StateSpec,
+): Paint => {
+  const hexOf = (value: unknown): string => {
+    return isHex(value) ? value : COLORS[known(value, COLORS, traits.color)]
+  }
+  const [light, shade] = isObject(color) ? color : [color, color]
+  const own: Paint = [hexOf(light), hexOf(shade)]
+
+  return tint ? [mix(own[0], ...tint), mix(own[1], ...tint)] : own
+}
+
+export const lookOf = (options: BotijoOptions, id: string): Look => {
+  const state = stateOf(options)
+  const traits = traitsFor(options, state)
+  const finish = known(options.finish, FINISHES, 'gloss')
+  const shadow = Boolean(options.shadow)
+  const small = typeof options.size === 'number' && options.size < SMALL
+
+  return {
+    rig: {
+      id,
+      figure: { ...bodyOf(options, traits), gap: traits.gap },
+      traits,
+      tones: tonesOf(paintOf(options, traits, state), finish),
+      finish,
+      shadow,
+      small,
+    },
+    state,
+    glyph: known(state.eyes, GLYPHS, undefined),
+    structure: [finish, shadow, small].join(),
+    identity: [options.name, isObject(options.shape) || traits.shape].join(),
+    mood: JSON.stringify(options.state ?? 'idle'),
+  }
+}

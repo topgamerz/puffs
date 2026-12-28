@@ -1,0 +1,168 @@
+.studio {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(32px, 6vw, 112px);
+  align-items: start;
+  margin-top: clamp(40px, 5vw, 80px);
+}
+
+.modeler {
+  display: block;
+  margin-inline: auto;
+  max-width: 60svh;
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: var(--round);
+  background:
+    radial-gradient(circle, var(--line) 1.5px, transparent 0) 0 0 / 5% 5%,
+    var(--faint);
+  /* Chromium resolves touch-action on the outer SVG. Let gestures on the
+     empty canvas reach the page and capture drags only on the controls. */
+  pointer-events: none;
+  touch-action: none;
+}
+
+.modeler :is(.ball, .handle) {
+  pointer-events: auto;
+}
+
+.middle {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 0.5;
+}
+
+.ball {
+  fill: color-mix(in oklab, #ff7f32 34%, transparent);
+  stroke: #ff7f32;
+  stroke-width: 0.8;
+  cursor: grab;
+}
+
+.ball:active {
+  cursor: grabbing;
+}
+
+.ball:focus-visible {
+  outline: none;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.handle {
+  fill: var(--paper);
+  stroke: #ff7f32;
+  stroke-width: 1;
+  cursor: nwse-resize;
+}
+
+.tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.slider {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-weight: 600;
+}
+
+.slider input {
+  min-width: 0;
+  flex: 1;
+  accent-color: var(--ink);
+}
+
+.slider output {
+  min-width: 2em;
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.clay {
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  margin-bottom: 26px;
+}
+
+.clay > svg {
+  max-width: min(100%, 54svh, 460px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.tools [aria-pressed='true'] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+@media (max-width: 860px) {
+  .studio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    margin-top: 18px;
+  }
+
+  .sculpture {
+    display: contents;
+  }
+
+  .clay {
+    order: -1;
+    z-index: 2;
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    margin: 0;
+    padding: 10px 0;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    flex-wrap: wrap;
+    box-shadow: 0 1px var(--line);
+  }
+
+  .clay > svg {
+    width: min(44%, 23svh);
+  }
+
+  .modeler {
+    max-width: min(50svh, 400px);
+  }
+
+  .tools {
+    justify-items: center;
+  }
+
+  .clay .save {
+    padding-inline: 16px;
+  }
+
+  .tools .pills {
+    min-width: 0;
+    max-width: 100%;
+    justify-content: center;
+  }
+
+  .tools .slider {
+    min-width: 0;
+    width: min(100%, 450px);
+  }
+
+  .modeler,
+  .ball,
+  .tools button,
+  .tools input {
+    scroll-margin-top: calc(23svh + 32px);
+  }
+}

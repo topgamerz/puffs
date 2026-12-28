@@ -1,0 +1,80 @@
+@import './alone.css';
+@import './styles/parts.css';
+
+.viewer header {
+  justify-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: clamp(16px, 1.5vw, 20px);
+}
+
+.viewer header a:last-child {
+  padding-block: 8px;
+}
+
+#portrait {
+  place-self: center;
+  width: min(84vw, 59svh);
+  aspect-ratio: 1;
+}
+
+.viewer h1 {
+  font-size: clamp(
+    32px,
+    var(--room) / (var(--longest) * 0.5 + 0.4),
+    min(26cqi, 18svh, 180px)
+  );
+}
+
+.take {
+  display: flex;
+  gap: clamp(8px, 1.4vw, 18px);
+  justify-self: end;
+}
+
+#motion,
+.take .primary {
+  padding: 0 clamp(13px, 3.4vw, 24px);
+  min-height: clamp(46px, 7svh, 58px);
+  font-size: clamp(16px, 2vw, 20px);
+  gap: 10px;
+}
+
+#motion {
+  min-width: 5em;
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  font-weight: 600;
+}
+
+@media (max-width: 1000px) {
+  .viewer .heading {
+    justify-items: center;
+    text-align: center;
+  }
+
+  .take {
+    justify-self: center;
+  }
+
+  #portrait {
+    width: min(84vw, 52svh);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .viewer {
+    padding-block: 10px;
+  }
+
+  .take {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .take .primary {
+    padding-inline: 12px;
+  }
+}

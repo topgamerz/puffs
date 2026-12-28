@@ -1,0 +1,6 @@
+export { Botijo } from './botijo.ts'
+export type { BotijoExposed } from './botijo.ts'
+export type { BotijoElement } from '../engine/animate.ts'
+export type { Gesture, GestureSpec } from '../motion/gestures.ts'
+export type { State, StateSpec } from '../motion/states.ts'
+export type { BotijoOptions, Spot, Target } from '../options.ts'

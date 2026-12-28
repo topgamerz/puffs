@@ -1,0 +1,344 @@
+.blank label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.blank > div {
+  display: flex;
+  align-items: center;
+  border-radius: 13px;
+  box-shadow: inset 0 0 0 1.5px light-dark(#d7d6d5, #57575b);
+}
+
+.blank input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 17px;
+  background: none;
+  border: 0;
+  border-radius: inherit;
+}
+
+.blank input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.blank input:focus-visible {
+  outline: none;
+}
+
+.blank > div:has(input:focus),
+.blank[data-active] > div {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.door .live {
+  --danger: light-dark(#b42418, #ff9188);
+  grid-template: minmax(0, 1fr) auto auto / minmax(0, 1fr);
+  justify-items: center;
+  padding-block: 16px 24px;
+}
+
+.keeper {
+  display: flex;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 1;
+  grid-row: 1;
+  position: relative;
+}
+
+.keeper::before {
+  position: absolute;
+  content: '';
+  inset: auto 22% 4%;
+  height: 6%;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--bot) 28%, transparent);
+}
+
+.keeper svg {
+  position: relative;
+  width: 100%;
+  height: auto;
+}
+
+.door h3 {
+  margin: 2px 0 12px;
+  font-size: clamp(24px, 2vw, 30px);
+}
+
+.door .live:has(.blanks[inert]) {
+  grid-template-rows: minmax(0, 1fr) 0 auto;
+}
+
+.door .live:has(.blanks[inert]) h3 {
+  visibility: hidden;
+}
+
+.door form {
+  width: min(100%, 390px);
+}
+
+.papers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.papers > * {
+  grid-area: 1 / 1;
+}
+
+.blanks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.blanks[inert] {
+  visibility: hidden;
+}
+
+.reveal {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  color: var(--muted);
+}
+
+.reveal:hover {
+  color: var(--ink);
+}
+
+.greeting {
+  align-self: center;
+  text-align: center;
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  overflow: auto;
+  max-height: 146px;
+}
+
+.greeting span {
+  display: block;
+  text-transform: capitalize;
+}
+
+.problem {
+  min-height: 26px;
+  padding-top: 3px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--danger);
+}
+
+.blank > div:has([aria-invalid='true']) {
+  box-shadow: inset 0 0 0 2px var(--danger);
+}
+
+.login-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.login-actions button {
+  flex: 1;
+  white-space: nowrap;
+}
+
+.autofill {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 14px;
+  border-radius: 99px;
+  font-size: 17px;
+  font-weight: 600;
+  background: light-dark(var(--faint), #38383f);
+}
+
+.autofill:hover {
+  box-shadow: inset 0 0 0 2px;
+}
+
+.terms {
+  text-align: center;
+  max-width: 23em;
+  margin: 12px auto 0;
+  font-size: 15px;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+.terms strong {
+  color: var(--ink);
+}
+
+.chores .live {
+  grid-template: auto minmax(0, 1fr) auto auto / minmax(0, 1fr) auto;
+}
+
+.remaining {
+  align-self: center;
+  color: var(--muted);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.chores :is(.bed, ul, form) {
+  grid-column: 1 / -1;
+}
+
+.bed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding-block: 6px;
+}
+
+.bed svg {
+  width: auto;
+  min-height: 0;
+  max-height: 200px;
+  aspect-ratio: 1;
+}
+
+.bed p {
+  font-size: 18px;
+  font-weight: 500;
+  text-align: center;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+.chores ul {
+  max-height: 132px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+}
+
+.chores li {
+  max-height: 100px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+
+.chores li label {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 43px;
+  padding: 3px 6px;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.chores li input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--ink);
+}
+
+.chores li span {
+  overflow-wrap: anywhere;
+  line-height: 1.1;
+}
+
+.chores li :checked + span {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+.chores .blank {
+  padding-top: 20px;
+}
+
+.chores .blank > div {
+  padding: 5px;
+  border-radius: 17px;
+}
+
+.chores .pill {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  border-radius: 13px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.chores .pill:hover {
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .greeting span {
+    transition:
+      opacity 0.35s 0.3s,
+      translate 0.35s 0.3s;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 0.3em;
+    }
+  }
+
+  .chores li {
+    transition: max-height 0.35s;
+
+    @starting-style {
+      max-height: 0;
+    }
+  }
+
+  [data-leaving] li {
+    max-height: 0;
+    transition-delay: 2.4s;
+  }
+}
+
+@media (max-width: 540px) {
+  .door .live {
+    padding-block: 10px 16px;
+  }
+
+  .door h3 {
+    margin: 0 0 8px;
+  }
+
+  .blank input,
+  .door .login-actions button {
+    font-size: 16px;
+    padding-inline: 12px;
+  }
+
+  .terms {
+    margin-top: 10px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .door .login-actions button {
+    padding-inline: 8px;
+    gap: 5px;
+  }
+}

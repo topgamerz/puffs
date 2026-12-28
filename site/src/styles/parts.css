@@ -1,0 +1,386 @@
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pill {
+  position: relative;
+  padding: 8px 16px;
+  border-radius: 99px;
+  background: var(--chip, var(--faint));
+  font-size: 17px;
+  line-height: 1.3;
+  cursor: pointer;
+}
+
+.pill:hover {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.pill[aria-selected='true'],
+.pill:has(:checked) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.icon {
+  flex: none;
+}
+
+.round-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+
+.round-button:hover {
+  background: var(--faint);
+  border-color: var(--ink);
+}
+
+.primary,
+.install {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 56px;
+  gap: 18px;
+  padding: 0 26px;
+  border-radius: 99px;
+}
+
+.primary {
+  text-decoration: none;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 19px;
+  font-weight: 600;
+}
+
+.install {
+  position: relative;
+  border: 1px solid var(--line);
+  background: light-dark(#fff, #1d1d22);
+  font-size: 16px;
+}
+
+.install code span {
+  color: var(--dim);
+}
+
+.short-command {
+  display: none;
+}
+
+@media (max-width: 780px) {
+  .install code {
+    display: none;
+  }
+
+  .short-command {
+    display: inline;
+    font-size: clamp(13px, 1.05em, 16px);
+    font-weight: 600;
+  }
+}
+
+.install:hover {
+  border-color: var(--ink);
+}
+
+.copy {
+  border: 0;
+}
+
+.copy:hover {
+  background: var(--paper);
+}
+
+.copy-status {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  right: 0;
+  border-radius: 12px;
+  font: 500 15px/1.4 var(--sans);
+  background: var(--ink);
+  color: var(--paper);
+  white-space: nowrap;
+}
+
+.copy-status:not(:empty) {
+  padding: 6px 12px;
+}
+
+.code {
+  display: flex;
+  align-items: flex-start;
+  position: relative;
+  border-radius: 24px;
+  background: var(--code, var(--faint));
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.code pre {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+  padding: 22px 10px 22px 24px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+  border-radius: inherit;
+}
+
+.code .copy {
+  position: relative;
+  margin: 13px 12px 0 0;
+}
+
+.code .copy:hover {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.code-tag {
+  color: light-dark(#5a34d6, #b7a2ff);
+}
+
+.code-attr {
+  color: light-dark(#0b6a86, #7fd4ee);
+}
+
+.code-string {
+  color: light-dark(#a8371f, #ffb38f);
+}
+
+.code-keyword {
+  color: light-dark(#8a2a7c, #ff9ce0);
+}
+
+.code-comment {
+  color: var(--dim);
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font-size: 17px;
+  font-weight: 600;
+  border-radius: 99px;
+  padding: 12px 20px;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.switch input {
+  appearance: none;
+  width: 44px;
+  height: 26px;
+  margin: 0;
+  padding: 4px;
+  border-radius: 30px;
+  background: color-mix(in oklab, var(--ink) 24%, transparent);
+  cursor: pointer;
+}
+
+.switch input::before {
+  content: '';
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--paper);
+  transition: translate 0.2s;
+}
+
+.switch input:checked {
+  background: var(--ink);
+}
+
+.switch input:checked::before {
+  translate: 18px;
+}
+
+@media (max-width: 600px) {
+  .code {
+    font-size: 13px;
+    border-radius: 18px;
+  }
+
+  .code pre {
+    padding: 18px 0 18px 16px;
+  }
+
+  .code .copy {
+    margin: 8px 6px;
+  }
+
+  .pill {
+    font-size: 15px;
+    padding: 9px 13px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .primary,
+  .install,
+  .github,
+  .round-button,
+  .answer,
+  .save,
+  .surprise,
+  .icon {
+    transition:
+      transform 0.24s cubic-bezier(0.2, 1.55, 0.45, 1),
+      background-color 0.2s,
+      border-color 0.2s;
+  }
+
+  .dab {
+    transition: scale 0.18s;
+  }
+
+  .primary:hover .icon-arrow,
+  .next:hover .icon-arrow {
+    transform: translateX(4px);
+  }
+
+  .github:hover .icon-external {
+    transform: translate(2px, -2px);
+  }
+
+  .shuffle:hover .icon,
+  .surprise:hover .icon,
+  .theme:hover .icon {
+    transform: rotate(-15deg);
+  }
+
+  .scroll-cue:hover .icon,
+  .save:hover .icon {
+    transform: translateY(3px);
+  }
+
+  .primary:active,
+  .install:active,
+  .github:active,
+  .round-button:active,
+  .answer:active,
+  .save:active,
+  .surprise:active {
+    transform: scale(0.95);
+  }
+}
+
+.framework {
+  flex: none;
+  color: var(--brand);
+  --cutout: white;
+  --vue: light-dark(#34495e, #97b3c8);
+  --solid: light-dark(#233d78, #3567b1);
+  --letters: #171719;
+}
+
+.logo-react {
+  --brand: light-dark(#039ac9, #61dafb);
+}
+
+.logo-vue {
+  --brand: #39b17e;
+}
+
+.logo-svelte {
+  --brand: #ff3e00;
+}
+
+.logo-solid {
+  --brand: light-dark(#4b8fd4, #84bbef);
+}
+
+.logo-preact {
+  --brand: light-dark(#6935c9, #9361eb);
+}
+
+.logo-javascript {
+  --brand: #f7df1e;
+}
+
+.pill:has(.framework) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.44em;
+}
+
+.pill .framework {
+  font-size: 1.12em;
+}
+
+.pill[aria-selected='true'] .framework {
+  color: inherit;
+  --cutout: var(--ink);
+  --letters: var(--ink);
+  --vue: var(--dim);
+  --solid: var(--dim);
+}
+
+.start > .tabs {
+  container-type: inline-size;
+}
+
+@container (width < 810px) {
+  :is(.start, .snippets) .pills {
+    gap: 5px;
+  }
+
+  :is(.start, .snippets) .pill {
+    flex: 1 auto;
+    font-size: 15px;
+    padding: 10px 4px;
+  }
+}
+
+@container (width < 600px) {
+  :is(.start, .snippets) .pills {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  :is(.start, .snippets) .pill {
+    grid-column: span 3;
+    font-size: clamp(15px, 3.5cqi, 16px);
+    gap: 5px;
+  }
+
+  :is(.start, .snippets) .pill:nth-child(n + 5) {
+    grid-column: span 4;
+  }
+}
+
+@container (width < 345px) {
+  :is(.start, .snippets) .pill {
+    flex-direction: column;
+    border-radius: 12px;
+    font-size: 14px;
+  }
+}

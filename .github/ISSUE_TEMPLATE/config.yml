@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/zamarrowski/botijo/security/advisories/new
+    about: Share sensitive details privately with the maintainer.
+  - name: Contributing guide
+    url: https://github.com/zamarrowski/botijo/blob/main/CONTRIBUTING.md
+    about: How to set the project up, run the checks, and open a pull request.

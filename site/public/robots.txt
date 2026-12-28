@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /botijo/
+
+Sitemap: https://zamarrowski.github.io/botijo/sitemap.xml

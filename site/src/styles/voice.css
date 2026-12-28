@@ -1,0 +1,71 @@
+.voice {
+  background: var(--tint);
+  --code: color-mix(in oklab, var(--paper) 62%, transparent);
+}
+
+.flipped {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+}
+
+.voice h2 + p {
+  color: var(--ink);
+}
+
+.mouthpiece {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin-top: 32px;
+}
+
+.mouthpiece .slider {
+  flex: 1;
+  min-width: 176px;
+}
+
+.mouthpiece .round-button {
+  border-color: var(--ink);
+}
+
+.mouthpiece .round-button:disabled {
+  cursor: default;
+  opacity: 0.4;
+  background: none;
+}
+
+.hint {
+  font-size: 16px;
+  min-height: 1.45em;
+  margin: 12px 0;
+}
+
+@media (max-width: 760px) {
+  .flipped {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .flipped > div:first-child {
+    display: contents;
+  }
+
+  .voice h2,
+  .voice h2 + p {
+    order: -2;
+  }
+
+  .voice h2 + p {
+    margin-top: 16px;
+  }
+
+  .voice .stage {
+    order: -1;
+    width: min(64vw, 34svh, 300px);
+    margin: 12px auto;
+  }
+
+  .mouthpiece {
+    margin-top: 8px;
+  }
+}

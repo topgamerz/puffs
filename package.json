@@ -1,0 +1,292 @@
+{
+  "name": "botijo",
+  "version": "0.1.0",
+  "description": "Animated SVG avatars for React, Vue, Svelte, Solid, Preact and plain JavaScript. One shape, two eyes, 24 states and zero runtime dependencies.",
+  "keywords": [
+    "agent",
+    "ai",
+    "animated",
+    "animation",
+    "assistant",
+    "avatar",
+    "blob",
+    "bot",
+    "character",
+    "chatbot",
+    "identicon",
+    "loader",
+    "mascot",
+    "morph",
+    "preact",
+    "react",
+    "solid",
+    "solidjs",
+    "spring",
+    "svelte",
+    "svg",
+    "typescript",
+    "vue"
+  ],
+  "homepage": "https://zamarrowski.github.io/botijo/",
+  "bugs": "https://github.com/zamarrowski/botijo/issues",
+  "license": "MIT",
+  "author": "Sergio Zamarro (https://github.com/zamarrowski)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zamarrowski/botijo.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./vue": {
+      "import": {
+        "types": "./dist/vue.d.ts",
+        "default": "./dist/vue.js"
+      },
+      "require": {
+        "types": "./dist/vue.d.cts",
+        "default": "./dist/vue.cjs"
+      }
+    },
+    "./svelte": {
+      "types": "./dist/svelte/index.d.ts",
+      "svelte": "./dist/svelte/index.js",
+      "default": "./dist/svelte/index.js"
+    },
+    "./solid": {
+      "solid": {
+        "types": "./dist/solid.d.ts",
+        "default": "./dist/solid.jsx"
+      },
+      "import": {
+        "types": "./dist/solid.d.ts",
+        "worker": "./dist/solid-server.js",
+        "browser": "./dist/solid.js",
+        "node": "./dist/solid-server.js",
+        "default": "./dist/solid.js"
+      },
+      "require": {
+        "types": "./dist/solid.d.cts",
+        "worker": "./dist/solid-server.cjs",
+        "browser": "./dist/solid.cjs",
+        "node": "./dist/solid-server.cjs",
+        "default": "./dist/solid.cjs"
+      }
+    },
+    "./preact": {
+      "import": {
+        "types": "./dist/preact.d.ts",
+        "default": "./dist/preact.js"
+      },
+      "require": {
+        "types": "./dist/preact.d.cts",
+        "default": "./dist/preact.cjs"
+      }
+    },
+    "./audio": {
+      "import": {
+        "types": "./dist/audio.d.ts",
+        "default": "./dist/audio.js"
+      },
+      "require": {
+        "types": "./dist/audio.d.cts",
+        "default": "./dist/audio.cjs"
+      }
+    },
+    "./server": {
+      "import": {
+        "types": "./dist/server.d.ts",
+        "default": "./dist/server.js"
+      },
+      "require": {
+        "types": "./dist/server.d.cts",
+        "default": "./dist/server.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "prepare": "npm run build",
+    "hooks": "git config --local core.hooksPath .githooks",
+    "dev": "vite site",
+    "build": "tsdown",
+    "site": "vite build site",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "size": "size-limit",
+    "smoke": "node scripts/smoke.ts",
+    "art": "node scripts/art.ts",
+    "prepublishOnly": "npm run lint && npm run format:check && npm run typecheck && npm run coverage && npm run build && npm run size"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@fontsource-variable/gabarito": "^6.0.0",
+    "@fontsource-variable/spline-sans-mono": "^6.0.1",
+    "@preact/signals": "^2.12.0",
+    "@resvg/resvg-js": "^2.6.2",
+    "@size-limit/preset-small-lib": "^12.1.0",
+    "@solidjs/compiler": "^2.0.5",
+    "@solidjs/web": "^2.0.6",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitest/coverage-v8": "^4.1.12",
+    "jsdom": "^29.1.1",
+    "oxfmt": "^0.84.0",
+    "oxlint": "^1.99.0",
+    "oxlint-tsgolint": "^7.1.2000",
+    "preact": "^11.3.0",
+    "preact-10": "npm:preact@^10.29.8",
+    "preact-render-to-string": "^6.8.4",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "size-limit": "^12.1.0",
+    "solid-js": "^2.0.6",
+    "solid-js-1": "npm:solid-js@^1.9.21",
+    "svelte": "^5.63.0",
+    "tsdown": "^0.22.14",
+    "typescript": "~7.0",
+    "vite": "^8.4.6",
+    "vitest": "^4.1.12",
+    "vue": "^3.5.48"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "^2.0.0",
+    "preact": ">=10.7",
+    "react": ">=18",
+    "solid-js": "^1.8.0 || ^2.0.0",
+    "svelte": ">=5",
+    "vue": ">=3.3"
+  },
+  "peerDependenciesMeta": {
+    "@solidjs/web": {
+      "optional": true
+    },
+    "preact": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "solid-js": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  },
+  "size-limit": [
+    {
+      "name": "React component",
+      "path": "dist/react.js",
+      "import": "{ Botijo }",
+      "ignore": [
+        "react"
+      ],
+      "limit": "14.5 kB"
+    },
+    {
+      "name": "Vue component",
+      "path": "dist/vue.js",
+      "import": "{ Botijo }",
+      "ignore": [
+        "vue"
+      ],
+      "limit": "14.5 kB"
+    },
+    {
+      "name": "Svelte engine",
+      "path": "dist/svelte/engine.js",
+      "limit": "14.5 kB"
+    },
+    {
+      "name": "Solid component",
+      "path": "dist/solid.js",
+      "import": "{ Botijo }",
+      "ignore": [
+        "solid-js",
+        "@solidjs/web"
+      ],
+      "limit": "14.6 kB"
+    },
+    {
+      "name": "Preact component",
+      "path": "dist/preact.js",
+      "import": "{ Botijo }",
+      "ignore": [
+        "preact"
+      ],
+      "limit": "14.5 kB"
+    },
+    {
+      "name": "mountBotijo",
+      "path": "dist/index.js",
+      "import": "{ mountBotijo }",
+      "limit": "14.4 kB"
+    },
+    {
+      "name": "renderBotijo",
+      "path": "dist/index.js",
+      "import": "{ renderBotijo }",
+      "limit": "10 kB"
+    },
+    {
+      "name": "recordBotijo",
+      "path": "dist/index.js",
+      "import": "{ recordBotijo }",
+      "limit": "17 kB"
+    },
+    {
+      "name": "serveBotijo",
+      "path": "dist/server.js",
+      "import": "{ serveBotijo }",
+      "limit": "18 kB"
+    },
+    {
+      "name": "createMeter",
+      "path": "dist/audio.js",
+      "import": "{ createMeter }",
+      "limit": "600 B"
+    }
+  ],
+  "engines": {
+    "node": ">=18"
+  }
+}

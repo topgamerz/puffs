@@ -1,0 +1,136 @@
+footer {
+  overflow: clip;
+  background: var(--faint);
+  font-size: 17px;
+  color: var(--dim);
+}
+
+.credits {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 40px;
+  width: min(1320px, 100% - 2 * var(--side));
+  padding: 16px 0 20px;
+  margin-inline: auto;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 19px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.project {
+  display: grid;
+  gap: 6px;
+}
+
+.resources {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 20px;
+}
+
+.credits > .resources {
+  margin-left: auto;
+}
+
+.peek {
+  --count: 11;
+  --slot: min((100vw - max(28px, 3.75vw)) / var(--count), 22svh);
+  display: grid;
+  grid-template-columns: repeat(var(--count), var(--slot));
+  align-items: end;
+  justify-content: center;
+  height: calc(var(--slot) * 1.5);
+  padding-bottom: max(8px, 0.1 * var(--slot), env(safe-area-inset-bottom));
+}
+
+.peek button {
+  position: relative;
+  height: var(--slot);
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.peek svg {
+  position: absolute;
+  width: 112%;
+  height: 112%;
+  left: -6%;
+  top: -7%;
+  rotate: -7deg;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.peek button:nth-child(even) svg {
+  rotate: 9deg;
+  top: -4%;
+}
+
+.peek button:nth-child(3n) svg {
+  rotate: -2deg;
+  top: -10%;
+}
+
+.peek button[data-held] {
+  cursor: grabbing;
+  z-index: 2;
+}
+
+.peek button[data-held] svg {
+  translate: 0 -52%;
+}
+
+.peek button[data-swap] svg {
+  scale: 0.84;
+  translate: 0 6%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .peek.moving svg {
+    transition:
+      translate 0.32s cubic-bezier(0.18, 1.6, 0.42, 1),
+      scale 0.28s;
+  }
+
+  @media (hover: hover) {
+    .peek.moving:not(:has([data-held])) button:hover svg {
+      translate: 0 -7%;
+    }
+  }
+}
+
+@media (max-width: 960px) {
+  .credits {
+    padding-bottom: 38px;
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .credits > .resources {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 680px) {
+  .peek {
+    --count: 5;
+  }
+
+  .peek button:nth-child(-n + 3),
+  .peek button:nth-child(n + 9) {
+    display: none;
+  }
+}

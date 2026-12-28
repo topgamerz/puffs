@@ -1,0 +1,305 @@
+@import './maker/choices.css';
+@import './maker/motion.css';
+@import './maker/snippets.css';
+
+.maker {
+  background: var(--tint);
+  --code: var(--faint);
+  --chip: color-mix(in oklab, var(--paper) 72%, transparent);
+  padding-top: clamp(88px, 7.6vw, 134px);
+}
+
+.maker .heading p {
+  color: var(--ink);
+}
+
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(32px, 4vw, 84px);
+  align-items: start;
+  margin-top: clamp(40px, 4vw, 72px);
+}
+
+.result {
+  position: sticky;
+  top: 24px;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  align-self: start;
+}
+
+.result > svg {
+  max-width: min(100%, 56svh);
+  aspect-ratio: 1;
+  height: auto;
+}
+
+.maker .actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.maker .actions .round-button,
+.surprise {
+  background: var(--chip);
+  border-color: transparent;
+}
+
+.surprise {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  border-radius: 99px;
+  padding: 12px 20px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.surprise:hover,
+.maker .actions .round-button:hover {
+  background: var(--paper);
+}
+
+.editor {
+  --inset: clamp(18px, 2vw, 32px);
+  --chip: color-mix(in oklab, var(--ink) 5%, var(--paper));
+  --highlight: color-mix(in oklab, var(--tint) 58%, var(--paper));
+  --edge: clamp(11px, 3cqi, 20px);
+  position: relative;
+  padding: var(--inset);
+  background: var(--paper);
+  border-radius: var(--round);
+  container-type: inline-size;
+  font-size: 18px;
+}
+
+.use-bot {
+  position: absolute;
+  top: var(--inset);
+  right: var(--inset);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  padding-inline: 4px;
+  font-size: 17px;
+  font-weight: 600;
+  max-width: min(36cqi, 100cqi - 260px);
+  border-radius: 99px;
+}
+
+.use-bot span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.use-bot svg {
+  flex: none;
+}
+
+.use-bot:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.editor > .tabs {
+  gap: 22px;
+  min-height: 640px;
+  align-content: start;
+}
+
+.editor > .tabs > .pills {
+  width: fit-content;
+  gap: 0;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--chip);
+}
+
+.editor > .tabs > .pills .pill {
+  padding: 8px clamp(14px, 3cqi, 23px);
+  min-height: 40px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.editor > .tabs > .pills .pill:not([aria-selected='true']) {
+  background: none;
+}
+
+.editor > .tabs > .pills .pill:hover {
+  background: var(--highlight);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+@container (width < 460px) {
+  .editor > .tabs > .pills .pill {
+    padding-inline: 12px;
+    font-size: 16px;
+  }
+
+  .use-bot {
+    max-width: calc(100cqi - 223px);
+    font-size: 15px;
+    gap: 4px;
+    padding: 0;
+  }
+
+  .use-bot svg {
+    width: 28px;
+  }
+}
+
+@container (width < 310px) {
+  .use-bot {
+    max-width: 40px;
+  }
+
+  .use-bot span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+
+  .use-bot svg {
+    width: 40px;
+  }
+}
+
+@container (width < 295px) {
+  .editor > .tabs > .pills .pill {
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 860px) {
+  .bench {
+    --preview: min(50vw, 23svh, 240px);
+    --toolbar: calc(var(--preview) + 66px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 16px;
+  }
+
+  .result {
+    align-self: stretch;
+    top: 0;
+    z-index: 2;
+    padding: 8px 0 12px;
+    gap: 4px;
+    background: var(--tint);
+  }
+
+  .result > svg {
+    max-width: var(--preview);
+  }
+
+  .maker .actions {
+    gap: 6px;
+  }
+
+  .maker .actions button {
+    font-size: 15px;
+    gap: 6px;
+    padding: 10px 14px;
+  }
+
+  .maker .actions .round-button {
+    padding: 0;
+  }
+
+  .editor {
+    --inset: clamp(14px, 4vw, 28px);
+    font-size: 17px;
+    scroll-margin-top: var(--toolbar);
+  }
+
+  .editor button,
+  .editor label,
+  .editor input {
+    scroll-margin-top: calc(var(--toolbar) + 76px);
+  }
+
+  .editor > .tabs {
+    min-height: 0;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 860px) and (min-height: 620px) {
+  .editor {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .editor > .tabs,
+  .editor > .use-bot {
+    grid-area: 1 / 1;
+  }
+
+  .editor > .tabs > .pills,
+  .editor > .use-bot {
+    position: sticky;
+    top: calc(var(--toolbar) + 8px);
+    z-index: 1;
+  }
+
+  .editor > .use-bot {
+    justify-self: end;
+    right: auto;
+    z-index: 2;
+  }
+
+  .editor > .tabs > .pills::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -8px auto -8px -2px;
+    width: calc(100cqi + 4px);
+    background: var(--paper);
+  }
+}
+
+@media (max-width: 360px) {
+  .maker .actions button {
+    padding-inline: 8px;
+    gap: 4px;
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 861px) {
+  .result {
+    margin-top: 36px;
+  }
+}
+
+@media (min-width: 861px) and (max-height: 780px) {
+  .controls {
+    gap: 12px;
+  }
+
+  .bench {
+    margin-top: 24px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .thumb,
+  .variant,
+  .current-state {
+    transition: background-color 0.15s;
+  }
+}

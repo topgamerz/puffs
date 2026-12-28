@@ -1,0 +1,81 @@
+import type { BotijoOptions, Eyes, Finish, Shape, State, Tint } from 'botijo'
+import { CATALOG, traitsOf } from 'botijo'
+
+export interface Recipe {
+  readonly name?: string
+  readonly shape: Shape
+  readonly color: Tint
+  readonly shade: Tint | 'none'
+  readonly eyes: Eyes
+  readonly finish: Finish
+  readonly state: State
+  readonly speed: number
+  readonly follow: boolean
+  readonly interactive: boolean
+  readonly shadow: boolean
+}
+
+export const FIRST: Recipe = {
+  shape: 'cloud',
+  color: 'sky',
+  shade: 'lilac',
+  eyes: 'pill',
+  finish: 'gloss',
+  state: 'idle',
+  speed: 1,
+  follow: true,
+  interactive: true,
+  shadow: false,
+}
+
+const oneOf = <Value>(values: readonly Value[]): Value => {
+  return values[Math.floor(Math.random() * values.length)]!
+}
+
+export const surprise = (): Recipe => {
+  return {
+    ...FIRST,
+    shape: oneOf(CATALOG.shape),
+    color: oneOf(CATALOG.color),
+    shade: Math.random() < 0.5 ? 'none' : oneOf(CATALOG.color),
+    eyes: oneOf(CATALOG.eyes),
+    finish: oneOf(CATALOG.finish),
+  }
+}
+
+export const recipeFor = (name: string): Recipe => {
+  const { shape, color, eyes } = traitsOf(name)
+
+  return { ...FIRST, name, shape, color, eyes, shade: 'none' }
+}
+
+export const optionsOf = (recipe: Recipe): BotijoOptions => {
+  const {
+    name,
+    shape,
+    color,
+    shade,
+    eyes,
+    finish,
+    state,
+    speed,
+    follow,
+    interactive,
+    shadow,
+  } = recipe
+  const traits = name === undefined ? undefined : traitsOf(name)
+  const paint = shade === 'none' ? color : ([color, shade] as const)
+
+  return {
+    name,
+    shape: shape === traits?.shape ? undefined : shape,
+    color: paint === traits?.color ? undefined : paint,
+    eyes: eyes === traits?.eyes ? undefined : eyes,
+    finish: finish === 'gloss' ? undefined : finish,
+    state: state === 'idle' ? undefined : state,
+    speed: speed === 1 ? undefined : speed,
+    follow: follow || undefined,
+    interactive: interactive || undefined,
+    shadow: shadow || undefined,
+  }
+}

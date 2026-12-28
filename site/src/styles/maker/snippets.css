@@ -1,0 +1,49 @@
+.snippets {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.snippets .code {
+  min-height: 370px;
+}
+
+.snippets .setup,
+.snippets .setup a {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.snippets .setup {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.snippets .setup a {
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.snippets .setup a:hover {
+  text-decoration: underline;
+}
+
+.snippets .install {
+  min-height: 44px;
+  font-size: 14px;
+  padding-inline: 16px;
+}
+
+@container (width < 460px) {
+  .snippets .code {
+    min-height: 0;
+    font-size: 13px;
+  }
+
+  .snippets .setup {
+    justify-content: center;
+    gap: 16px;
+  }
+}

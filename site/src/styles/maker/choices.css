@@ -1,0 +1,208 @@
+.controls {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.choice {
+  min-width: 0;
+}
+
+.choice legend,
+.state-stepper,
+.speed label {
+  font-weight: 600;
+}
+
+.choice legend,
+.state-stepper {
+  margin-bottom: 7px;
+  padding: 0;
+}
+
+.choice output,
+.state-stepper span span {
+  margin-left: 6px;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--dim);
+}
+
+.choice input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice label {
+  position: relative;
+}
+
+.choice .dab,
+.choice svg {
+  pointer-events: none;
+}
+
+.choice label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.thumbs,
+.variants,
+.all-states:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.thumbs {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+
+.thumb,
+.variant {
+  display: grid;
+  justify-items: center;
+  padding: 4px;
+  border-radius: var(--edge);
+  background: var(--chip);
+  cursor: pointer;
+}
+
+.thumb {
+  aspect-ratio: 1;
+}
+
+.variant {
+  padding-bottom: 8px;
+  font-size: clamp(14px, 2.8cqi, 16px);
+  line-height: 1.1;
+  font-weight: 500;
+}
+
+.variant svg {
+  max-width: 10cqi;
+  margin-bottom: 2px;
+}
+
+.thumb:hover,
+.variant:hover {
+  background: var(--highlight);
+}
+
+.thumb:has(:checked),
+.variant:has(:checked) {
+  background: var(--highlight);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(18, minmax(0, 1fr));
+}
+
+.swatches .swap {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.swatches .swap:hover:enabled {
+  background: var(--highlight);
+}
+
+.swatches .swap:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.swatch {
+  display: grid;
+  padding: clamp(4px, 0.8cqi, 6px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.swatch:has(:checked),
+.swatch.chosen {
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.swatch:hover .dab {
+  scale: 1.1;
+}
+
+.dab {
+  display: block;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 8%, transparent);
+}
+
+.none {
+  background: linear-gradient(
+    135deg,
+    transparent calc(50% - 1px),
+    var(--ink) 0 calc(50% + 1px),
+    transparent 0
+  );
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.wheel {
+  background: conic-gradient(
+    #ff6a69,
+    #ffed35,
+    #62eea9,
+    #55baff,
+    #9761ff,
+    #ff6a69
+  );
+}
+
+.wheel::after {
+  display: block;
+  content: '';
+  margin: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: white;
+}
+
+@container (width < 530px) {
+  .swatches {
+    grid-template-columns: repeat(9, minmax(0, 40px));
+    gap: 1px;
+  }
+
+  .variant svg {
+    max-width: 100%;
+  }
+
+  .all-states:not([hidden]) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (width < 460px) {
+  .thumbs {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@container (width < 345px) {
+  .variant {
+    padding-inline: 1px;
+    font-size: 13px;
+  }
+}
+
+@container (width < 295px) {
+  .variant {
+    font-size: 12px;
+  }
+}

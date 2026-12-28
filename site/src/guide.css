@@ -1,0 +1,150 @@
+@import '@fontsource-variable/gabarito/wght.css';
+@import '@fontsource-variable/spline-sans-mono/wght.css';
+@import './styles/base.css';
+@import './styles/brand.css';
+
+body {
+  --face: #b29aff;
+  --shape: 52% 48% 42% 58% / 54% 61% 39% 46%;
+  padding: 0 var(--side);
+}
+
+.docs {
+  --face: #74e8b9;
+  --shape: 34%;
+}
+
+.contact {
+  --face: #ff9478;
+  --shape: 52% 48% 42% 30% / 50% 50% 48% 15%;
+}
+
+.privacy {
+  --face: #ffcd4b;
+  --shape: 46% 54% 50% 50% / 36% 36% 65% 65%;
+}
+
+header,
+nav,
+footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px clamp(13px, 2.6vw, 30px);
+  font-weight: 550;
+  font-size: clamp(16px, 2.4vw, 18px);
+}
+
+header,
+footer {
+  justify-content: space-between;
+  max-width: 1160px;
+  margin-inline: auto;
+  padding-block: clamp(20px, 3vw, 38px);
+}
+
+header a {
+  padding-block: 8px;
+  text-decoration: none;
+}
+
+nav a[aria-current],
+nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+nav a[aria-current] {
+  text-decoration-thickness: 3px;
+  text-decoration-color: var(--face);
+}
+
+main {
+  max-width: 36em;
+  margin: clamp(32px, 6vw, 96px) auto clamp(60px, 9vw, 144px);
+}
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  font-size: clamp(32px, 7.35vw, 72px);
+  font-weight: 850;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  line-height: 1;
+}
+
+h1::before {
+  content: '';
+  flex: none;
+  width: 1.02em;
+  height: 1em;
+  border-radius: var(--shape);
+  rotate: -10deg;
+  background:
+    radial-gradient(0.058em 0.11em at 36% 48%, #171719 88%, transparent),
+    radial-gradient(0.058em 0.11em at 64% 48%, #171719 88%, transparent),
+    var(--face);
+}
+
+h1 + p {
+  font-size: clamp(22px, 3vw, 28px);
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  margin-top: 26px;
+}
+
+h2 {
+  margin: 1.6em 0 0.45em;
+  font-size: clamp(26px, 3.5vw, 36px);
+  line-height: 1.1;
+  scroll-margin-top: 30px;
+}
+
+p,
+h2 + p,
+li {
+  max-width: none;
+  font-size: inherit;
+  color: inherit;
+  line-height: 1.55;
+  text-wrap: pretty;
+  margin-top: 0.7em;
+}
+
+main a:hover {
+  text-decoration-thickness: 2px;
+}
+
+code {
+  font-family: var(--mono);
+  font-size: 0.82em;
+}
+
+p code {
+  padding: 0.1em 0.25em;
+  background: var(--faint);
+  border-radius: 0.33em;
+  overflow-wrap: anywhere;
+}
+
+pre {
+  padding: clamp(18px, 3vw, 30px);
+  line-height: 1.4;
+  background: var(--faint);
+  border-radius: 22px;
+  overflow-x: auto;
+  tab-size: 2;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 550px) {
+  nav {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

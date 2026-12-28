@@ -1,0 +1,64 @@
+import type { ReactElement } from 'react'
+import { useEffect, useState } from 'react'
+import { copyText } from '../copy-text.ts'
+import { Icon } from './icon.tsx'
+
+interface CopyProps {
+  readonly text: string
+  readonly command?: boolean
+  readonly link?: boolean
+}
+
+export const Copy = ({
+  text,
+  command = false,
+  link = false,
+}: CopyProps): ReactElement => {
+  const [status, setStatus] = useState('')
+  const label = link
+    ? 'Copy link'
+    : command
+      ? `Copy npm command, ${text}`
+      : 'Copy code'
+
+  useEffect(() => {
+    if (!status) return undefined
+
+    const timer = setTimeout(() => setStatus(''), 1800)
+
+    return () => clearTimeout(timer)
+  }, [status])
+
+  const handleClick = async (): Promise<void> => {
+    const value = link ? new URL(text, document.baseURI).href : text
+    setStatus((await copyText(value)) ? 'Copied!' : 'Copy failed')
+  }
+
+  return (
+    <button
+      type="button"
+      className={command || link ? 'install' : 'copy round-button'}
+      aria-label={status ? `${label}. ${status}` : label}
+      onClick={() => void handleClick()}
+    >
+      {link && label}
+      {command && (
+        <>
+          <code>
+            <span aria-hidden="true">$ </span>
+            {text}
+          </code>
+          <span className="short-command">Copy npm command</span>
+        </>
+      )}
+      <Icon name={status === 'Copied!' ? 'check' : 'copy'} size={19} />
+      <span role="status" className="copy-status">
+        {status}
+      </span>
+    </button>
+  )
+}
+
+export const Install = (): ReactElement => (
+  <Copy text="npm i zamarrowski/botijo" command />
+)

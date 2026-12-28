@@ -1,0 +1,4 @@
+* text=auto eol=lf
+art/** linguist-generated
+site/public/*.png linguist-generated
+site/public/favicon.svg linguist-generated

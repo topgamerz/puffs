@@ -1,0 +1,362 @@
+.heading {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 20px clamp(24px, 4vw, 76px);
+  align-items: center;
+}
+
+.heading h2 + p {
+  margin: 0;
+}
+
+.states {
+  padding-bottom: 0;
+}
+
+.expressions {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(20px, 3svh, 32px) clamp(28px, 5vw, 80px);
+  align-items: start;
+  margin-top: clamp(36px, 5svh, 64px);
+}
+
+.performer {
+  display: grid;
+  grid-row: span 2;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+  position: sticky;
+  top: 24px;
+}
+
+.performer > figure {
+  text-align: center;
+}
+
+.performer > figure svg {
+  margin: 0 auto 16px;
+  max-width: min(80%, 41svh, 400px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.performer h3 {
+  font-size: clamp(30px, 3.2vw, 48px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.performer p {
+  margin-top: 10px;
+  font-size: clamp(17px, 1.44vw, 19px);
+  color: var(--dim);
+  text-wrap: balance;
+}
+
+.expression-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  justify-self: center;
+  gap: 12px;
+  width: min(100%, 456px);
+  container-type: inline-size;
+}
+
+.state-code {
+  --inset: clamp(14px, 4cqi, 20px);
+  --copy-gap: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  font: 400 clamp(12px, 3.38cqi, 15px) / 1.6 var(--mono);
+}
+
+.state-code::before,
+.state-code .code {
+  grid-area: 1 / 1;
+  font: inherit;
+}
+
+.state-code::before,
+.state-code .code pre {
+  padding: 17px 2px 17px var(--inset);
+  white-space: pre-wrap;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.state-code::before {
+  content: attr(data-example);
+  visibility: hidden;
+  padding-right: calc(2px + 42px + var(--copy-gap));
+}
+
+.state-code .code,
+.gesture-heading .code {
+  align-items: center;
+}
+
+.state-code .copy {
+  margin: 0 var(--copy-gap) 0 0;
+}
+
+.specimens {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+.specimens label {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  position: relative;
+  padding: clamp(4px, 1svh, 12px) 0;
+  border-radius: clamp(16px, 2vw, 32px);
+  font-size: clamp(15px, 1.2vw, 18px);
+  font-weight: 550;
+  cursor: pointer;
+}
+
+.specimens label:hover {
+  background: var(--faint);
+}
+
+.specimens label:has(:checked) {
+  background: var(--tint);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.specimens label:has(:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.specimens input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.specimens svg {
+  width: min(86%, 11.5svh, 108px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.gestures {
+  container-type: inline-size;
+  min-width: 0;
+}
+
+.gesture-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.gesture-heading p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.gesture-heading strong {
+  font-weight: 600;
+}
+
+.gesture-heading p span {
+  font-size: 16px;
+  color: var(--dim);
+}
+
+.gesture-heading .code {
+  width: calc(25ch + 66px);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.gesture-heading .code pre {
+  padding: 10px 0 10px 15px;
+}
+
+.gesture-heading .code .copy {
+  margin: 1px 3px 1px 0;
+}
+
+.verbs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 0;
+}
+
+.verbs button {
+  display: grid;
+  place-items: center;
+  gap: 4px;
+  font-size: clamp(15px, 3cqi, 19px);
+  font-weight: 550;
+  min-height: 42px;
+  border-radius: 99px;
+  background: var(--faint);
+  scroll-margin-bottom: 64px;
+}
+
+.verbs button:hover {
+  background: var(--tint);
+}
+
+.verbs button:active,
+.verbs button[data-playing='true'] {
+  color: var(--paper);
+  background: var(--ink);
+}
+
+.verbs button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+@container (width < 465px) {
+  .gesture-heading p {
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.15;
+    font-size: 17px;
+  }
+
+  .gesture-heading p span {
+    font-size: 14px;
+  }
+
+  .gesture-heading .code {
+    font-size: 12px;
+  }
+
+  .verbs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .verbs button {
+    font-size: clamp(13px, 4cqi, 16px);
+    min-height: 44px;
+  }
+}
+
+@container (width < 338px) {
+  .gesture-heading {
+    flex-wrap: wrap;
+  }
+
+  .gesture-heading p {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .gesture-heading .code {
+    width: 100%;
+  }
+
+  .verbs button {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .heading {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .expressions {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 24px;
+    gap: 16px;
+  }
+
+  .performer {
+    display: contents;
+  }
+
+  .performer > figure {
+    display: flex;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    padding-block: clamp(12px, 3.4svh, 36px) 12px;
+    gap: 16px;
+    z-index: 2;
+    background: var(--paper);
+    text-align: left;
+    box-shadow: 0 1px var(--line);
+  }
+
+  .performer > figure svg {
+    margin: 0;
+    width: min(42%, 26svh, 210px);
+    flex: none;
+  }
+
+  .performer p {
+    line-height: 1.3;
+  }
+
+  .expression-tools {
+    grid-row: 4;
+    margin-top: 12px;
+  }
+
+  .specimens {
+    gap: 6px 2px;
+  }
+
+  .specimens label {
+    font-size: clamp(14px, 3.8vw, 18px);
+    padding-block: 10px;
+  }
+
+  .specimens label,
+  .specimens input,
+  .states .verbs button {
+    scroll-margin-top: calc(30svh + 20px);
+  }
+}
+
+@media (max-width: 560px) {
+  .specimens {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .performer p {
+    min-height: 2lh;
+    font-size: clamp(15px, 4.4vw, 17px);
+  }
+}
+
+@media (min-width: 1001px) {
+  .states {
+    padding-top: clamp(58px, 9svh, 128px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .verbs button {
+    transition:
+      transform 0.24s cubic-bezier(0.2, 1.55, 0.45, 1),
+      color 0.12s,
+      background-color 0.12s;
+  }
+
+  .verbs button:active {
+    transform: scale(0.93);
+  }
+}

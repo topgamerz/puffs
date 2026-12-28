@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found · botijo</title>
+    <meta name="robots" content="noindex" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      try {
+        const theme = localStorage.getItem('theme')
+
+        if (theme) document.documentElement.dataset.theme = theme
+      } catch {}
+    </script>
+  </head>
+  <body class="alone">
+    <header>
+      <a class="brand" href="%BASE_URL%">
+        <span class="brand-bot" aria-hidden="true"></span>
+        botijo
+      </a>
+    </header>
+    <main>
+      <button type="button" id="bot" aria-label="Play with the botijo"></button>
+      <div class="heading">
+        <h1 id="name">Nobody</h1>
+        <p>
+          No page lives here, but a botijo does. Change the address to meet
+          another one, <a href="%BASE_URL%#url">see how it works</a> or
+          <a href="%BASE_URL%docs/">read the docs</a>.
+        </p>
+      </div>
+    </main>
+    <script type="module" src="/src/alone.ts"></script>
+  </body>
+</html>

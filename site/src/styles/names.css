@@ -1,0 +1,231 @@
+.names {
+  background: var(--tint);
+  --code: color-mix(in oklab, var(--paper) 74%, transparent);
+  padding-top: clamp(86px, 9vw, 152px);
+  padding-bottom: clamp(32px, 4vw, 72px);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: clamp(24px, 5vw, 96px);
+  align-items: center;
+}
+
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+
+.stage > svg {
+  max-width: min(100%, 54svh);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.names h2 + p {
+  color: var(--ink);
+}
+
+.name {
+  margin-top: clamp(26px, 2.4vw, 48px);
+}
+
+.name label {
+  font-weight: 600;
+}
+
+.name > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 3px solid var(--ink);
+}
+
+.name input {
+  width: 100%;
+  min-width: 0;
+  padding: 0 0 0.06em;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font-size: clamp(54px, 7.7vw, 118px);
+  font-weight: 850;
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+}
+
+.name input::placeholder {
+  font-size: 0.7em;
+}
+
+.name input:focus-visible {
+  outline: none;
+}
+
+.name > div:has(input:focus-visible) {
+  box-shadow: 0 3px var(--ink);
+}
+
+.name .round-button,
+.picker .round-button {
+  background: var(--code);
+  border-color: transparent;
+}
+
+.name .round-button:hover,
+.picker .round-button:hover {
+  background: var(--paper);
+}
+
+.name .round-button {
+  width: clamp(44px, 4.6vw, 64px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.traits {
+  margin: 18px 0;
+  font-size: clamp(17px, 1.5vw, 21px);
+  overflow-wrap: anywhere;
+}
+
+.picker {
+  margin-top: clamp(36px, 5vw, 72px);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.picker > :first-child svg {
+  rotate: 180deg;
+}
+
+.crew {
+  display: flex;
+  min-width: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+
+.crew li {
+  flex: 0 0 calc(100% / var(--count, 12));
+  scroll-snap-align: start;
+  padding: 12px 4px;
+}
+
+.crew label {
+  display: grid;
+  position: relative;
+  cursor: pointer;
+  justify-items: center;
+  width: 100%;
+  gap: 6px;
+  padding-bottom: 6px;
+  font-size: 15px;
+  border-radius: 20px;
+}
+
+.crew input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.crew label:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.crew label svg {
+  width: min(100%, 92px);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+.crew label:has(:checked) {
+  background: var(--code);
+  font-weight: 650;
+}
+
+@media (max-width: 1200px) {
+  .crew {
+    --count: 9;
+  }
+}
+
+@media (max-width: 900px) {
+  .crew {
+    --count: 7;
+  }
+}
+
+@media (max-width: 760px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .names {
+    padding-top: 92px;
+  }
+
+  .names .split {
+    gap: 0;
+  }
+
+  .naming {
+    display: contents;
+  }
+
+  .naming h2 {
+    order: -3;
+  }
+
+  .naming h2 + p {
+    order: -2;
+    margin-top: 16px;
+  }
+
+  .names .stage {
+    order: -1;
+    margin: 12px auto;
+    gap: 6px;
+    width: min(58vw, 30svh, 270px);
+  }
+
+  .picker {
+    gap: 2px;
+    margin-top: 20px;
+  }
+
+  .crew {
+    --count: 5;
+  }
+
+  .crew label {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 525px) {
+  .crew {
+    --count: 3;
+  }
+}
+
+@media (max-width: 360px) {
+  .crew {
+    --count: 2;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crew {
+    scroll-behavior: auto;
+  }
+}

@@ -1,0 +1,82 @@
+import type { Point } from '../core/types.ts'
+import type { Look } from '../look.ts'
+import type { Form } from '../motion/form.ts'
+import { formOf } from '../motion/form.ts'
+import type { Pose } from '../motion/pose.ts'
+import { motionless } from '../motion/springs.ts'
+import type { BotijoOptions, Target } from '../options.ts'
+import type { Gaze } from '../render/eyes.ts'
+import { gazeOf } from '../render/eyes.ts'
+import type { Frame } from '../render/nodes.ts'
+import type { Tones } from '../render/tones.ts'
+import { levelOf, stillPose } from '../still.ts'
+import type { Act } from './acts.ts'
+import type { Nodes } from './dom.ts'
+import type { Skin } from './skin.ts'
+import { SMOOTH } from './skin.ts'
+
+interface Fade {
+  readonly from: Tones
+  readonly progress: number
+}
+
+/** Everything that moves in a bot, and how fast it does. */
+export interface Posture {
+  look: Look
+  pose: Pose
+  speed: Pose
+  form: Form
+  gaze: Gaze
+  lid: number
+  /** Second of its life when its eyes last leapt to look elsewhere. */
+  leapt: number
+  skin: Skin
+  tones: Tones
+  fade: Fade | undefined
+  acts: readonly Act[]
+  /** Seconds the bot has been alive. */
+  time: number
+  /** Seconds since the state began. */
+  since: number
+}
+
+export interface Puppet extends Posture {
+  readonly svg: Element
+  readonly id: string
+  options: BotijoOptions
+  hovered: boolean
+  /** Direction the bot is being pressed from. */
+  pressed: number | undefined
+  /** What `lookAt` was last called with. It goes before the option. */
+  target: Target | null
+  /** Where the bot looks, from -1 to 1. */
+  attention: Point | undefined
+  frame: Frame
+  nodes: Nodes
+}
+
+/** The posture of the still drawing, where all movement starts. */
+export const postureOf = ({
+  look,
+  options,
+  attention,
+}: Pick<Puppet, 'look' | 'options' | 'attention'>): Posture => {
+  const pose = stillPose(look, levelOf(options), attention)
+  const time = look.state.still ?? 0
+
+  return {
+    look,
+    pose,
+    speed: motionless(),
+    form: formOf(look.rig.figure),
+    gaze: gazeOf(look.rig.traits.eyes, pose, time, look.glyph),
+    lid: 0,
+    leapt: -Infinity,
+    skin: SMOOTH,
+    tones: look.rig.tones,
+    fade: undefined,
+    acts: [],
+    time,
+    since: 0,
+  }
+}
