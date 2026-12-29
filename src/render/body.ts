@@ -17,6 +17,8 @@ export interface Body {
   readonly edge: readonly Point[]
   /** Angle of the first ray. */
   readonly turn: number
+  /** Horizontal and vertical stretch of the material. */
+  readonly stretch: Point
   /** Middle of the body once everything has moved it. */
   readonly middle: Point
   /** Carries a point of the resting body along with it. */
@@ -96,6 +98,7 @@ export const bodyOf = (
     outline: edge.map(([x, y]) => carry(x, y)),
     edge,
     turn: pose.roll + lean,
+    stretch: [width, height],
     middle: settle(0, 0),
     carry,
   }

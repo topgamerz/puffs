@@ -1,4 +1,4 @@
-import type { Color, Eyes, Shape, StateSpec } from 'botijo'
+import type { Color, Eyes, Finish, Shape, StateSpec } from 'botijo'
 import { defineState } from 'botijo'
 
 type Look = readonly [shape: Shape, color: Color, eyes: Eyes]
@@ -7,6 +7,7 @@ export interface Place {
   readonly place: string
   readonly label: string
   readonly looks: readonly Look[]
+  readonly finish?: Finish
   readonly state?: StateSpec
   readonly wave?: number
   readonly on?: string
@@ -106,6 +107,7 @@ export const LAST: readonly Place[] = [
   {
     place: 'last-o',
     label: 'the last o',
+    finish: 'plush',
     delay: 65,
     idle: ['squircle', 14500],
     looks: [

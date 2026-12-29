@@ -33,22 +33,26 @@ test('Should give an agent a face that reflects the status of a chat', () => {
 test('Should shut its eyes on the password and open one when it is shown', () => {
   const { host, button, press } = bring(<SignIn step="asking" />)
   const password = host.querySelector<HTMLInputElement>('[name=password]')!
-  const face = (): string => host.querySelector('svg')!.innerHTML
+  const face = (): (string | null)[] => {
+    return ['eyeL', 'eyeR'].map((eye) =>
+      host.querySelector(`svg [data-b=${eye}]`)!.getAttribute('d'),
+    )
+  }
   const awake = face()
 
   act(() => password.focus())
   const shy = face()
 
-  expect(shy).not.toBe(awake)
+  expect(shy).not.toEqual(awake)
   act(() => button('Show password').focus())
-  expect(face()).toBe(shy)
+  expect(face()).toEqual(shy)
 
   press('Show password')
   expect(password.type).toBe('text')
-  expect([awake, shy]).not.toContain(face())
+  expect([awake, shy]).not.toContainEqual(face())
 
   act(() => button('Hide password').blur())
-  expect(face()).toBe(awake)
+  expect(face()).toEqual(awake)
 })
 
 test('Should leave the caret where it was when the password is shown', () => {

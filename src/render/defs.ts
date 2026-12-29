@@ -1,6 +1,8 @@
 import { FINISHES } from './finishes.ts'
+import { TUFT, WISP, coatOf } from './fur.ts'
 import type { Attrs, Frame } from './nodes.ts'
 import { live, tag } from './nodes.ts'
+import { outlineMarkup } from './outline.ts'
 import type { Rig } from './rig.ts'
 
 const SCREEN = 'userSpaceOnUse'
@@ -34,17 +36,20 @@ const radial = (id: string, attrs: Attrs, stops: string[]): string => {
   )
 }
 
-const blur = (id: string, amount: number, margin: number): string => {
-  const size = `${100 + margin * 2}%`
-
+const blur = (
+  id: string,
+  amount: number,
+  aside: number,
+  above = aside,
+): string => {
   return tag(
     'filter',
     {
       id,
-      x: `-${margin}%`,
-      y: `-${margin}%`,
-      width: size,
-      height: size,
+      x: `-${aside}%`,
+      y: `-${above}%`,
+      width: `${100 + aside * 2}%`,
+      height: `${100 + above * 2}%`,
       'color-interpolation-filters': 'sRGB',
     },
     tag('feGaussianBlur', { stdDeviation: amount }),
@@ -61,34 +66,109 @@ const bodyPaint = ({ id, finish }: Rig, frame: Frame): string => {
   ])
 }
 
-const volumePaints = ({ id }: Rig, frame: Frame): string => {
-  const along = { x1: 24, y1: 12, x2: 76, y2: 102 }
+/** The way the light falls on every body. */
+export const ALONG = { x1: 24, y1: 12, x2: 76, y2: 102 }
+
+const lightPaint = ({ id }: Rig, frame: Frame): string => {
+  return frame.light
+    ? radial(`${id}-l`, { cx: 50, cy: 52, r: 46 }, [
+        stop(frame, 'rim', 0, 0.9),
+        stop(frame, 'rim', 1, 0),
+      ])
+    : ''
+}
+
+/** The lights of a smooth body, and what clips them. */
+const edgePaints = (rig: Rig, frame: Frame): string => {
+  const { id, small } = rig
 
   return [
-    linear(`${id}-r`, along, [
-      stop(frame, 'rim', 0, 0.85),
-      stop(frame, 'rim', 0.36, 0),
-      stop(frame, 'dark', 0.42, 0),
-      stop(frame, 'dark', 0.9, 1),
-    ]),
-    linear(`${id}-e`, along, [
+    linear(`${id}-e`, ALONG, [
       stop(frame, 'rim', 0, 1),
       stop(frame, 'rim', 0.33, 0),
       stop(frame, 'glow', 0.5, 0),
       stop(frame, 'glow', 0.9, 1),
     ]),
-    frame.light
-      ? radial(`${id}-l`, { cx: 50, cy: 52, r: 46 }, [
-          stop(frame, 'rim', 0, 0.9),
-          stop(frame, 'rim', 1, 0),
-        ])
-      : '',
+    lightPaint(rig, frame),
     tag(
       'clipPath',
       { id: `${id}-c` },
       live(frame, 'skin', 'path', { id: `${id}-p` }),
     ),
+    small ? '' : blur(`${id}-f`, 4.4, 10) + blur(`${id}-h`, 1.5, 4),
   ].join('')
+}
+
+/** The same hair, long enough to be seen on a small bot. */
+const SMALL_TUFT = {
+  d: TUFT,
+  transform: 'scale(1.7)',
+  'fill-opacity': 0.75,
+}
+
+/** Hair for every point of an outline, and how to wear it. */
+const tuftPaint = (id: string, hair: Attrs): string => {
+  return tag(
+    'marker',
+    {
+      id,
+      orient: 'auto',
+      markerUnits: SCREEN,
+      overflow: 'visible',
+      fill: '#fff',
+    },
+    tag('path', hair),
+  )
+}
+
+const wearing = (id: string): Attrs => {
+  return { 'marker-mid': `url(#${id})`, 'marker-end': `url(#${id})` }
+}
+
+/** A body that hair grows out of, and the hair that lies on it. */
+const furPaints = (rig: Rig, frame: Frame): string => {
+  const { id, small } = rig
+  const wisps = live(
+    frame,
+    'wisps',
+    'g',
+    // Some programs draw no hair on a path that has no fill at all.
+    { 'fill-opacity': 0, ...wearing(`${id}-w`) },
+    outlineMarkup(rig, frame, {}),
+  )
+
+  return [
+    lightPaint(rig, frame),
+    tuftPaint(`${id}-k`, small ? SMALL_TUFT : { d: TUFT }),
+    small ? '' : tuftPaint(`${id}-w`, { d: WISP, 'fill-opacity': 0.5 }),
+    live(
+      frame,
+      'fabric',
+      'mask',
+      {
+        id: `${id}-c`,
+        maskUnits: SCREEN,
+        'mask-type': 'alpha',
+        fill: '#fff',
+        ...wearing(`${id}-k`),
+      },
+      live(frame, 'skin', 'path', { id: `${id}-p` }) + (small ? '' : wisps),
+    ),
+    tag('path', { id: `${id}-h`, d: coatOf(small) }),
+    small ? '' : blur(`${id}-f`, 1.1, 20, 100),
+  ].join('')
+}
+
+const volumePaints = (rig: Rig, frame: Frame): string => {
+  const shade = linear(`${rig.id}-r`, ALONG, [
+    stop(frame, 'rim', 0, 0.85),
+    stop(frame, 'rim', 0.36, 0),
+    stop(frame, 'dark', 0.42, 0),
+    stop(frame, 'dark', 0.9, 1),
+  ])
+  const paints = rig.finish === 'plush' ? furPaints : edgePaints
+
+  return shade + paints(rig, frame)
 }
 
 const polishPaints = ({ id }: Rig, frame: Frame): string => {
@@ -122,17 +202,15 @@ const shadowPaint = ({ id }: Rig, frame: Frame): string => {
 
 /** Gradients, clips and filters the drawing refers to. */
 export const defsMarkup = (rig: Rig, frame: Frame): string => {
-  const { id, finish, shadow, small } = rig
-  const { rim, polish } = FINISHES[finish]
+  const { rim, polish } = FINISHES[rig.finish]
 
   return tag(
     'defs',
     {},
     [
       bodyPaint(rig, frame),
-      shadow ? shadowPaint(rig, frame) : '',
+      rig.shadow ? shadowPaint(rig, frame) : '',
       rim ? volumePaints(rig, frame) : '',
-      rim && !small ? blur(`${id}-f`, 4.4, 10) + blur(`${id}-h`, 1.5, 4) : '',
       polish ? polishPaints(rig, frame) : '',
     ].join(''),
   )

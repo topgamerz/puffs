@@ -10,7 +10,9 @@
 }
 
 .states {
+  --tint: color-mix(in oklab, var(--bot) 30%, var(--paper));
   padding-bottom: 0;
+  transition: --bot 0.6s;
 }
 
 .expressions {
@@ -34,7 +36,7 @@
   text-align: center;
 }
 
-.performer > figure svg {
+.performer > figure .bot {
   margin: 0 auto 16px;
   max-width: min(80%, 41svh, 400px);
   height: auto;
@@ -143,7 +145,7 @@
   pointer-events: none;
 }
 
-.specimens svg {
+.specimens .bot {
   width: min(86%, 11.5svh, 108px);
   height: auto;
   aspect-ratio: 1;
@@ -300,7 +302,7 @@
     box-shadow: 0 1px var(--line);
   }
 
-  .performer > figure svg {
+  .performer > figure .bot {
     margin: 0;
     width: min(42%, 26svh, 210px);
     flex: none;

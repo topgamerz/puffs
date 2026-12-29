@@ -59,7 +59,9 @@ export const fakeScreen = (): FakeScreen => {
     observed: () => targets.size,
     show: (visible) => {
       const entries = [...targets].map((target) => {
-        return { target, isIntersecting: visible }
+        const boundingClientRect = target.getBoundingClientRect()
+
+        return { target, isIntersecting: visible, boundingClientRect }
       })
 
       notify?.(
@@ -183,6 +185,7 @@ export const frameOf = (
       time: 0,
       dent: INTACT,
       gleam: 0,
+      lag: [0, 0],
       ...moment,
     },
     blob,

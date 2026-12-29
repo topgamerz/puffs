@@ -57,3 +57,19 @@ test('Should keep the loudness between silence and full volume', () => {
   ])
   expect(levelOf({})).toBeUndefined()
 })
+
+const idsOf = (markup: string): string[] => {
+  return [...markup.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id!)
+}
+
+test('Should tell apart the ids of two equal bots by their mark', () => {
+  const [plain, one, two] = [undefined, 'r1', 'r2'].map((mark) => {
+    return stillMarkup({ name: 'ada' }, undefined, mark)
+  }) as [string, string, string]
+
+  expect(plain).toBe(stillMarkup({ name: 'ada' }))
+  expect(one.replaceAll('r1', '')).toBe(plain)
+  expect(new Set([...idsOf(one), ...idsOf(two)]).size).toBe(
+    idsOf(plain).length * 2,
+  )
+})

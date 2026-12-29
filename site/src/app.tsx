@@ -1,8 +1,7 @@
-import type { ReactElement } from 'react'
-import { useEffect, useState } from 'react'
+import type { ReactElement, ReactNode } from 'react'
+import { Children, Suspense, useEffect, useState } from 'react'
 import { useReducedMotion } from './calm.ts'
 import { travel } from './journey.ts'
-import { paintOf } from './paint.ts'
 import { Moving } from './parts/bot.tsx'
 import { Finishes } from './sections/finishes.tsx'
 import { Footer } from './sections/footer.tsx'
@@ -17,6 +16,11 @@ import { Start } from './sections/start.tsx'
 import { States } from './sections/states.tsx'
 import { Uses } from './sections/uses.tsx'
 import { Voice } from './sections/voice.tsx'
+
+/** Each one wakes up on its own, so the page can answer in between. */
+const OneByOne = ({ children }: { children: ReactNode }): ReactNode => {
+  return Children.map(children, (child) => <Suspense>{child}</Suspense>)
+}
 
 export const App = (): ReactElement => {
   const [name, setName] = useState('ada')
@@ -33,10 +37,6 @@ export const App = (): ReactElement => {
     return () => document.documentElement.removeAttribute('data-paused')
   }, [moving])
 
-  useEffect(() => {
-    document.documentElement.style.setProperty('--bot', paintOf(name))
-  }, [name])
-
   return (
     <Moving value={moving}>
       <header className="hero" id="top">
@@ -45,18 +45,22 @@ export const App = (): ReactElement => {
         <div id="drop" aria-hidden="true" />
       </header>
       <main>
-        <Names name={name} onName={setName} />
-        <States name={name} />
-        <Finishes name={name} />
-        <Uses />
-        <Look />
-        <Maker name={name} framework={framework} />
-        <Sculptor />
-        <Voice name={name} />
-        <Link name={name} />
-        <Start framework={framework} />
+        <OneByOne>
+          <Names name={name} onName={setName} />
+          <States name={name} />
+          <Finishes name={name} />
+          <Uses />
+          <Look />
+          <Maker name={name} framework={framework} />
+          <Sculptor />
+          <Voice name={name} />
+          <Link name={name} />
+          <Start framework={framework} />
+        </OneByOne>
       </main>
-      <Footer />
+      <Suspense>
+        <Footer />
+      </Suspense>
     </Moving>
   )
 }

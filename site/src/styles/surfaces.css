@@ -40,6 +40,7 @@ main {
   --hem: var(--petals);
 }
 
+/* Their edges hang over the sections next to them. */
 .names,
 .maker,
 .uses,
@@ -47,6 +48,11 @@ main {
 .finishes,
 footer {
   position: relative;
+  z-index: 1;
+}
+
+.finishes {
+  z-index: 2;
 }
 
 .names::before,
@@ -65,7 +71,8 @@ footer::before {
   bottom: calc(100% - 2px);
   height: var(--rise, var(--ridge));
   background: var(--tint);
-  mask: var(--crest) center / 100% 100% no-repeat;
+  /* Without `none`, those with no crest would lose the size too. */
+  mask: var(--crest, none) center / 100% 100% no-repeat;
   pointer-events: none;
 }
 

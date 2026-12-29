@@ -51,7 +51,7 @@
   box-shadow: 0 2px 4px #00000014;
 }
 
-.contacts svg {
+.contacts .bot {
   grid-row: 1 / -1;
   width: 100%;
   height: auto;
@@ -64,7 +64,7 @@
   align-self: end;
 }
 
-.contacts label > span {
+.contacts strong + span {
   color: var(--muted);
   align-self: start;
   font-size: 14px;
@@ -110,6 +110,10 @@
 
 .recipient .round-button {
   margin-left: auto;
+}
+
+.agent {
+  flex: none;
 }
 
 .messages {
@@ -251,11 +255,11 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .contacts label:hover svg {
+  .contacts label:hover .bot {
     scale: 1.08;
   }
 
-  .contacts svg {
+  .contacts .bot {
     transition: scale 0.18s;
   }
 
@@ -291,7 +295,7 @@
   }
 
   .chat h3,
-  .contacts label > span {
+  .contacts strong + span {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -313,7 +317,7 @@
     border-radius: 14px;
   }
 
-  .contacts svg {
+  .contacts .bot {
     grid-row: 1;
     max-width: 44px;
   }
@@ -337,7 +341,7 @@
     padding-block: 3px;
   }
 
-  .recipient > svg {
+  .agent svg {
     width: 54px;
     height: 54px;
   }

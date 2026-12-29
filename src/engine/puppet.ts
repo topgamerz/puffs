@@ -8,25 +8,33 @@ import { blinkAt, ease, lidAt, noise } from '../motion/life.ts'
 import type { Pose } from '../motion/pose.ts'
 import { integrate, isCalm } from '../motion/springs.ts'
 import type { BotijoOptions } from '../options.ts'
+import type { Body } from '../render/body.ts'
 import type { Pen } from '../render/eyes.ts'
-import { gazeOf } from '../render/eyes.ts'
-import { paintFrame } from '../render/frame.ts'
-import type { Frame } from '../render/nodes.ts'
+import { FINISHES } from '../render/finishes.ts'
+import { bodyFor, paintFrame } from '../render/frame.ts'
+import type { Attrs, Frame } from '../render/nodes.ts'
 import type { Rig } from '../render/rig.ts'
 import { sceneMarkup } from '../render/scene.ts'
 import { mixTones } from '../render/tones.ts'
 import { gleamOf, ongoing, turnsOf } from './acts.ts'
+import { decalOf, grainOf, placeOf } from './decal.ts'
 import { collect, patch } from './dom.ts'
-import { blinking, chaseGaze } from './gaze.ts'
+import type { Shot } from './drift.ts'
+import { driftOf } from './drift.ts'
+import { blinking, chaseGaze, goalOf } from './gaze.ts'
 import { isInvited, targetOf } from './intent.ts'
 import type { Puppet } from './posture.ts'
 import { postureOf } from './posture.ts'
+import { isSafari, layOut } from './safari.ts'
 import { watch } from './sight.ts'
 import { giveWay } from './skin.ts'
+import { follow } from './trail.ts'
 
 const FADE = 0.5
 const GAZE_RATE = 26
 const LID_RATE = 70
+/** Closing the eyes less than this does not show. */
+const OPEN = 0.001
 const PAUSE = 2
 const DEGREES = 360
 const RECOIL = 0.1
@@ -42,40 +50,106 @@ export const rigOf = ({ look, form, tones, id }: Puppet): Rig => {
   return { ...look.rig, id, tones, figure: form.figure }
 }
 
-/** Draws a bot the way it is right now. */
-export const frameOf = <Ink>(puppet: Puppet, pen: Pen<Ink>): Frame<Ink> => {
-  const { look, pose, gaze, lid, skin, acts, time } = puppet
-  const shown: Pose = {
+/** The pose of a bot, with the whole turns that no spring knows of. */
+const shownBy = ({ pose, acts, time }: Puppet): Pose => {
+  return {
     ...pose,
     yaw: pose.yaw + turnsOf(acts, time, 'spins') * TAU,
     tilt: pose.tilt + turnsOf(acts, time, 'flips') * DEGREES,
   }
+}
 
-  return paintFrame(
-    rigOf(puppet),
-    shown,
-    {
+const shotOf = (puppet: Puppet): Shot => {
+  const { look, gaze, lid, skin, trail, acts, time } = puppet
+
+  return {
+    rig: rigOf(puppet),
+    pose: shownBy(puppet),
+    moment: {
       gaze: blinking(gaze, lid),
       glyph: look.glyph,
       time,
       dent: skin.dent,
       gleam: gleamOf(acts, time),
+      lag: trail.lag,
     },
-    pen,
-  )
+  }
+}
+
+/** Draws a bot the way it is right now. */
+export const frameOf = <Ink>(puppet: Puppet, pen: Pen<Ink>): Frame<Ink> => {
+  const { rig, pose, moment } = shotOf(puppet)
+
+  return paintFrame(rig, pose, moment, pen)
+}
+
+/** Small bots have nothing that takes long to draw. */
+const hasDecals = ({ look }: Puppet): boolean => {
+  return isSafari() && !look.rig.small
+}
+
+/** Safari would take its time to paint a light that is off. */
+const shown = (attrs: Attrs = {}): Attrs => {
+  return { ...attrs, visibility: attrs['fill-opacity'] ? 'visible' : 'hidden' }
+}
+
+/** The lights go along with the body, until it bends too much for them. */
+const light = (puppet: Puppet, frame: Frame, { outline }: Body): Frame => {
+  const place = puppet.decal && placeOf(puppet.decal, outline)
+
+  if (!place) puppet.decal = decalOf(outline)
+
+  return {
+    ...frame,
+    decal: { d: puppet.decal!.path },
+    lights: { transform: place ?? 'translate(0)' },
+    light: shown(frame.light),
+    gleam: shown(frame.gleam),
+  }
+}
+
+const develop = (puppet: Puppet): Frame => {
+  const shot = shotOf(puppet)
+  const { rig, pose, moment } = shot
+  const body = bodyFor(rig, pose, moment)
+  const frame = paintFrame(rig, pose, moment, blob, body)
+  const isLit = hasDecals(puppet) && FINISHES[rig.finish].rim
+
+  puppet.shot = shot
+
+  return isLit ? light(puppet, frame, body) : frame
 }
 
 const rebuild = (puppet: Puppet): void => {
-  puppet.frame = frameOf(puppet, blob)
-  puppet.svg.innerHTML = sceneMarkup(rigOf(puppet), puppet.frame)
+  const frame = develop(puppet)
+  const rig = {
+    ...rigOf(puppet),
+    grain: hasDecals(puppet) ? grainOf(puppet.svg) : undefined,
+  }
+
+  puppet.frame = frame
+  puppet.svg.innerHTML = sceneMarkup(rig, frame)
   puppet.nodes = collect(puppet.svg)
 }
 
-const repaint = (puppet: Puppet): void => {
-  const next = frameOf(puppet, blob)
+/** How far a bot is from the way it was last drawn. */
+export const changeIn = (puppet: Puppet): number => {
+  return driftOf(puppet.shot!, shotOf(puppet))
+}
 
-  patch(puppet.nodes, puppet.frame, next)
-  puppet.frame = next
+/** Draws a bot again, the way it is now. */
+export const repaint = (puppet: Puppet): void => {
+  const { frame, nodes } = puppet
+
+  if (!frame || !nodes) {
+    rebuild(puppet)
+
+    return
+  }
+
+  puppet.frame = develop(puppet)
+  patch(nodes, frame, puppet.frame)
+  layOut(puppet.svg)
 }
 
 const chase = (rate: number, seconds: number): number => {
@@ -99,13 +173,15 @@ const blinkOf = (puppet: Puppet, leap: number): number => {
 }
 
 const moveEyes = (puppet: Puppet, seconds: number, leap: number): void => {
-  const { look, pose, time, gaze, lid } = puppet
+  const { look, pose, time, gaze, goal, lid } = puppet
   const { eyes } = look.rig.traits
   const blink = canBlink(puppet) ? blinkOf(puppet, leap) : 0
-  const goal = gazeOf(eyes, pose, time, look.glyph)
+  const next = lid + (blink - lid) * chase(LID_RATE, seconds)
+  const aim = goalOf(goal, eyes, pose, time, look.glyph)
 
-  puppet.lid = lid + (blink - lid) * chase(LID_RATE, seconds)
-  puppet.gaze = chaseGaze(gaze, goal, chase(GAZE_RATE, seconds))
+  puppet.lid = next < OPEN ? 0 : next
+  puppet.goal = aim
+  puppet.gaze = chaseGaze(gaze, aim.gaze, chase(GAZE_RATE, seconds))
 }
 
 const recolor = (puppet: Puppet, seconds: number): void => {
@@ -150,11 +226,7 @@ const passTime = (puppet: Puppet, seconds: number): void => {
 }
 
 /** Moves a bot forward in time. Returns `false` once it has nothing to do. */
-export const advance = (
-  puppet: Puppet,
-  elapsed: number,
-  show = repaint,
-): boolean => {
+export const advance = (puppet: Puppet, elapsed: number): boolean => {
   const { pose, speed, form, look, pressed, attention } = puppet
   const seconds = elapsed * Math.max(0, puppet.options.speed ?? 1)
   const target = targetOf(puppet)
@@ -168,7 +240,12 @@ export const advance = (
 
   puppet.skin = giveWay(puppet.skin, pressed, seconds)
   passTime(puppet, seconds)
-  show(puppet)
+  puppet.trail = follow(
+    puppet.trail,
+    shownBy(puppet),
+    form.figure.room,
+    seconds,
+  )
 
   return (
     isInvited(puppet) ||
@@ -184,13 +261,16 @@ export const advance = (
 export const snap = (puppet: Puppet): void => {
   watch(puppet)
   Object.assign(puppet, postureOf(puppet))
-  repaint(puppet)
+
+  if (changeIn(puppet)) repaint(puppet)
 }
 
+/** A bot that is drawn already stays as it is until it has to change. */
 export const createPuppet = (
   svg: Element,
   options: BotijoOptions,
   id: string,
+  isDrawn = false,
 ): Puppet => {
   const attention = undefined
   const puppet: Puppet = {
@@ -202,11 +282,14 @@ export const createPuppet = (
     pressed: undefined,
     target: null,
     attention,
-    frame: {},
-    nodes: {},
+    shot: undefined,
+    frame: undefined,
+    nodes: undefined,
+    decal: undefined,
   }
 
-  rebuild(puppet)
+  if (isDrawn) puppet.shot = shotOf(puppet)
+  else rebuild(puppet)
 
   return puppet
 }
@@ -239,8 +322,10 @@ export const act = (puppet: Puppet, gesture: Gesture | GestureSpec): void => {
   if (spec) push(puppet, spec)
 }
 
+/** Forgets the turns that do not show. On fur, any but a whole one does. */
 const unroll = ({ look, pose }: Puppet): void => {
-  const lap = TAU / look.rig.figure.sides
+  const { figure, finish } = look.rig
+  const lap = finish === 'plush' ? TAU : TAU / figure.sides
 
   pose.roll -= Math.round(pose.roll / lap) * lap
 }
@@ -252,6 +337,7 @@ export const direct = (puppet: Puppet, options: BotijoOptions): void => {
 
   puppet.options = options
   puppet.look = look
+  puppet.goal = undefined
 
   if (look.rig.tones.paint.join() !== previous.rig.tones.paint.join()) {
     puppet.fade = { from: puppet.tones, progress: 0 }

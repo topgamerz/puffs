@@ -47,7 +47,9 @@ checkout. Skip this step if you already use a hook manager.
 Start at `src/look.ts` to see how options turn into a character. Each frame,
 `motion/aim.ts` picks the target pose, `motion/springs.ts` moves towards it
 and `render/frame.ts` computes SVG attributes. The browser writes the changes
-in `engine/dom.ts`. The renderer also works on the server.
+in `engine/dom.ts`, but only when `engine/drift.ts` says that they would show and
+`engine/stage.ts` still has time for them in that frame. The renderer also works
+on the server.
 
 ## Add a state, gesture or look
 

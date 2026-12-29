@@ -16,16 +16,21 @@ const reachOf = ([shape]: readonly Outline[]): number => {
 }
 
 /** The shape of an outline, which never changes if it can be helped. */
-export const shapePart = ({ shapes }: Movement, loop: Loop): Part => {
+export const shapePart = (
+  { shapes }: Movement,
+  loop: Loop,
+  close?: string,
+  tolerance = BEND,
+): Part => {
   const bend: Track = {
     attribute: 'd',
     numbers: shapes.map((points) => points.flat()),
-    tolerance: BEND,
-    write: (frame) => pathOf(shapes[frame]!),
+    tolerance,
+    write: (frame) => pathOf(shapes[frame]!, close),
   }
 
   return {
-    attrs: { d: pathOf(shapes[0]!) },
+    attrs: { d: pathOf(shapes[0]!, close) },
     animations: shapes.length > 1 ? animationOf(bend, loop) : '',
   }
 }

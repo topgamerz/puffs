@@ -62,11 +62,12 @@ const stillFrame = ({ rig, state, glyph }: Look, pose: Pose): Frame => {
       time,
       dent: INTACT,
       gleam: 0,
+      lag: [0, 0],
     },
     blob,
   )
 
-  if (!frame.light?.opacity) delete frame.light
+  if (!frame.light?.['fill-opacity']) delete frame.light
 
   delete frame.gleam
 
@@ -77,9 +78,14 @@ const PLACEHOLDER = 'botijo'
 
 /**
  * Ids are a hash of the drawing itself. Two bots can only share an id when
- * they are identical, so gradients never leak between islands or roots.
+ * they are identical, so gradients never leak between islands or roots. With
+ * a `mark` of its own, not even then.
  */
-export const stillDrawing = (options: BotijoOptions, attention?: Point) => {
+export const stillDrawing = (
+  options: BotijoOptions,
+  attention?: Point,
+  mark = '',
+) => {
   const look = lookOf(options, PLACEHOLDER)
   const pose = stillPose(look, levelOf(options), attention)
   const rig = { ...look.rig, still: true }
@@ -87,7 +93,10 @@ export const stillDrawing = (options: BotijoOptions, attention?: Point) => {
   const markup = sceneMarkup(rig, frame)
 
   return {
-    markup: markup.replaceAll(PLACEHOLDER, `b${hash(markup).toString(36)}`),
+    markup: markup.replaceAll(
+      PLACEHOLDER,
+      `b${hash(markup).toString(36)}${mark}`,
+    ),
     outline: frame.skin!.d as string,
     pose,
   }
@@ -96,6 +105,7 @@ export const stillDrawing = (options: BotijoOptions, attention?: Point) => {
 export const stillMarkup = (
   options: BotijoOptions,
   attention?: Point,
+  mark?: string,
 ): string => {
-  return stillDrawing(options, attention).markup
+  return stillDrawing(options, attention, mark).markup
 }

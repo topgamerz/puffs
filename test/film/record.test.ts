@@ -1,8 +1,8 @@
 // @vitest-environment node
 import { expect, test } from 'vitest'
+import { middleOf } from '../../src/core/matrix.ts'
 import type { Puppet } from '../../src/engine/posture.ts'
 import { direct } from '../../src/engine/puppet.ts'
-import { middleOf } from '../../src/film/outline.ts'
 import type { Film } from '../../src/film/record.ts'
 import { record } from '../../src/film/record.ts'
 import type { Outline } from '../../src/render/eyes.ts'

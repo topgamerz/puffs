@@ -1,12 +1,18 @@
 import type { Outline } from '../render/eyes.ts'
 import { FINISHES } from '../render/finishes.ts'
+import { fabricOf } from '../render/fur.ts'
 import type { Attrs, Frame } from '../render/nodes.ts'
 import { tag } from '../render/nodes.ts'
 import { sceneMarkup } from '../render/scene.ts'
 import { unite } from './body.ts'
 import { movementLoop } from './movement-loop.ts'
 import type { Movement } from './movement.ts'
-import { anchorPart, outlinePart, shapePart } from './outline-part.ts'
+import {
+  anchorPart,
+  outlinePart,
+  placePart,
+  shapePart,
+} from './outline-part.ts'
 import type { Part } from './part.ts'
 import { join } from './part.ts'
 import type { Film } from './record.ts'
@@ -15,19 +21,22 @@ import { writtenPart } from './written-part.ts'
 
 type Steps = readonly Frame<Outline>[string][]
 
+/** Nobody sees where hair grows as well as they see a clean edge. */
+const FUZZY = 0.5
+
 const PART = /<(\w+) data-b="(\w+)"([^>]*?)(\/?)>/g
 /** Gradients that are seen on the body, and would move with it. */
 const PAINTS = /(<\w+Gradient )(id="[^"]+-[brel]")/g
 
 const movementIn = (
-  key: string,
   steps: Steps,
   last: number,
+  rolls = false,
 ): Movement | undefined => {
   const outlines = steps.map(({ d }) => d as Outline | '')
 
   return outlines.some((outline) => typeof outline === 'object')
-    ? movementLoop(outlines, last, key === 'skin')
+    ? movementLoop(outlines, last, rolls)
     : undefined
 }
 
@@ -60,22 +69,31 @@ export const filmMarkup = ({ rig, seconds, times, frames }: Film): string => {
   const loop: Loop = { seconds, times: times.slice(0, last + 1) }
   const parts = new Map<string, Part>()
   const body = movementIn(
-    'skin',
     frames.map(({ skin }) => skin!),
     last,
+    // Fur does not look the same after rolling to another side.
+    rig.finish !== 'plush',
   )!
 
   for (const key of Object.keys(frames[0]!)) {
     const steps = frames.map((shown) => shown[key]!)
 
-    if (steps.every(({ opacity }) => opacity === 0)) continue
+    if (steps.every((attrs) => attrs['fill-opacity'] === 0)) continue
 
-    const movement = key === 'skin' ? body : movementIn(key, steps, last)
+    const movement = key === 'skin' ? body : movementIn(steps, last)
 
     parts.set(key, partOf(steps, movement, loop))
   }
 
-  if (FINISHES[rig.finish].rim) parts.set('skin', shapePart(body, loop))
+  if (rig.finish === 'plush') {
+    parts.set('skin', shapePart(body, loop, '', FUZZY))
+    parts.set('fabric', { attrs: fabricOf(body.shapes.flat()), animations: '' })
+    // The body moves in one piece, and takes the coat that grows on it along.
+    parts.set('hide', placePart(body, loop))
+    parts.set('pelt', join([]))
+  } else if (FINISHES[rig.finish].rim) {
+    parts.set('skin', shapePart(body, loop))
+  }
 
   const frame = Object.fromEntries(
     [...parts].map(([key, { attrs }]) => [key, attrs]),

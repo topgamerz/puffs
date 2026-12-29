@@ -10,7 +10,7 @@ import { mixValues, parse, print } from './values.ts'
 const SLIP = 0.15
 
 const TOLERANCES: Readonly<Record<string, number>> = {
-  opacity: 0.03,
+  'fill-opacity': 0.03,
   fill: 5,
   'stop-color': 5,
 }
@@ -23,7 +23,7 @@ const fadeOut = (dots: string): string => {
 /** What cannot be seen stays where it was. */
 const textsOf = (steps: readonly Attrs[], attribute: string): string[] => {
   const texts = steps.map((attrs) => {
-    const isHidden = attrs.opacity === 0 && attribute !== 'opacity'
+    const isHidden = attrs['fill-opacity'] === 0 && attribute !== 'fill-opacity'
 
     return isHidden ? '' : String(attrs[attribute])
   })

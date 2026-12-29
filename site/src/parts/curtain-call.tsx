@@ -202,7 +202,7 @@ export const CurtainCall = (): ReactElement => {
         ref={row}
       >
         {seen &&
-          cast.map(({ place, looks }) => {
+          cast.map(({ place, looks, finish }) => {
             const [shape, color, eyes] = looks[0]!
 
             return (
@@ -228,6 +228,7 @@ export const CurtainCall = (): ReactElement => {
                   shape={shape}
                   color={color}
                   eyes={eyes}
+                  finish={finish}
                   size="100%"
                   follow
                 />

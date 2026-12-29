@@ -1,6 +1,13 @@
+import {
+  carry,
+  fitOf,
+  middleOf,
+  ORIGIN,
+  SAME,
+  spreadOf,
+} from '../core/matrix.ts'
 import type { Outline } from '../render/eyes.ts'
-import { carry, fitOf, ORIGIN, SAME, spreadOf } from './matrix.ts'
-import { middleOf, readFrom } from './outline.ts'
+import { readFrom } from './outline.ts'
 
 const ALIKE = 0.25
 

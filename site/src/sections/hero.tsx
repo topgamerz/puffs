@@ -76,7 +76,7 @@ export const Hero = ({ onSelect }: HeroProps): ReactElement => {
       <div className="hero-foot">
         <ul className="facts">
           <li title="React component, minified and Brotli-compressed">
-            14.1 kB
+            17.6 kB
           </li>
           <li>Zero dependencies</li>
           <li>MIT</li>

@@ -86,6 +86,17 @@ test.each(CATALOG.state)('Should move like the engine in %s', (state) => {
   expect(strayOf(right!, truths, 'eyeR')).toBeLessThan(0.6)
 })
 
+test.each(['searching', 'working', 'excited'] as const)(
+  'Should move a plush body like the engine in %s',
+  (state) => {
+    const { svg, truths } = show({ state, finish: 'plush', shape: 'bunny' })
+    const outline = svg.querySelector('mask path')!
+    const fur = svg.querySelector('[mask]')!
+
+    expect(strayOf(outline, truths, 'skin', fur)).toBeLessThan(0.6)
+  },
+)
+
 test.each(CATALOG.state)(
   'Should light a body in %s from one place',
   (state) => {

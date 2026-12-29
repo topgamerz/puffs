@@ -62,7 +62,7 @@
   background: color-mix(in oklab, var(--bot) 28%, transparent);
 }
 
-.keeper svg {
+.keeper .bot {
   position: relative;
   width: 100%;
   height: auto;
@@ -209,7 +209,7 @@
   padding-block: 6px;
 }
 
-.bed svg {
+.bed .bot {
   width: auto;
   min-height: 0;
   max-height: 200px;

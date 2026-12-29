@@ -24,7 +24,7 @@ test.each(CATALOG.color)('Should light %s from one side', (color) => {
 })
 
 test.each(CATALOG.color)('Should draw eyes that stand out on %s', (color) => {
-  for (const finish of ['gloss', 'pearl', 'flat'] as const) {
+  for (const finish of ['gloss', 'pearl', 'flat', 'plush'] as const) {
     const hex = COLORS[color]
     const { base, ink } = tonesOf([hex, hex], finish)
 

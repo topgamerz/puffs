@@ -91,7 +91,7 @@ test('Should animate only the selected and hovered previews while at rest', () =
     return previews.flatMap((bot, index) =>
       before[index] === bot.innerHTML
         ? []
-        : [bot.nextElementSibling!.textContent],
+        : [bot.closest('label')!.textContent],
     )
   }
 

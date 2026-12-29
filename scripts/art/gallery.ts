@@ -123,6 +123,7 @@ const FINISH_LOOKS: readonly BotijoOptions[] = [
   { shape: 'circle', color: 'sky', eyes: 'pill' },
   { shape: 'star', color: 'leaf', eyes: 'block' },
   { shape: 'cat', color: 'tangerine', eyes: 'tall' },
+  { shape: 'pebble', color: 'rose', eyes: 'oval' },
 ]
 
 /** Half light, half dark, so that glass has something to show through. */

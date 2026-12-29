@@ -8,6 +8,7 @@ export default defineConfig({
   environments: { client: { resolve: { conditions: ['browser'] } } },
   test: {
     environment: 'jsdom',
+    setupFiles: ['test/setup.ts'],
     server: {
       deps: {
         inline: [

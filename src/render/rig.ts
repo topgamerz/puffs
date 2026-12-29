@@ -19,4 +19,6 @@ export interface Rig {
   readonly small: boolean
   /** Nobody will patch it, so its outline can be written only once. */
   readonly still?: boolean
+  /** If there is one, what is slow to draw is drawn apart, and blurs smaller. */
+  readonly grain?: number | undefined
 }

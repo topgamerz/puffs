@@ -7,7 +7,8 @@ test('Should list every value of every option', () => {
   expect(CATALOG.shape).toHaveLength(18)
   expect(CATALOG.color).toHaveLength(16)
   expect(CATALOG.eyes).toHaveLength(6)
-  expect(CATALOG.finish).toHaveLength(6)
+  expect(CATALOG.finish).toHaveLength(7)
+  expect(CATALOG.finish).toContain('plush')
 })
 
 test('Should list the colours that can be looked up', () => {

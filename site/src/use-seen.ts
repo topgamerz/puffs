@@ -1,5 +1,5 @@
 import type { RefObject } from 'react'
-import { useEffect, useState } from 'react'
+import { startTransition, useEffect, useState } from 'react'
 
 export const useSeen = (
   element: RefObject<Element | null>,
@@ -19,7 +19,8 @@ export const useSeen = (
       ([entry]) => {
         const visible = (entry?.intersectionRatio ?? 0) >= 0.3
 
-        setSeen(visible)
+        // What shows up then is built bit by bit, between frames.
+        startTransition(() => setSeen(visible))
         if (once && visible) observer.disconnect()
       },
       { threshold: 0.3 },

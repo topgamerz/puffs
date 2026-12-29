@@ -85,9 +85,11 @@ const show = (match: Match): void => {
 
   if (match.target !== undefined) return
 
-  const spot = spotOf(match)
+  // Finding the ball takes a look at the page, but it still is there after it
+  // scrolls. A spot is not.
+  const target = isMoving(match) ? spotOf(match) : ball
 
-  for (const bot of watching) bot.lookAt(spot)
+  for (const bot of watching) bot.lookAt(target)
 }
 
 const carry = ({ state, corner, hand }: Match): void => {
@@ -141,14 +143,20 @@ const move = (match: Match, seconds: number): void => {
   match.headed = false
 }
 
-const tick = (match: Match, seconds: number): void => {
+/** The ball never waits for its turn to be drawn. */
+const step = (match: Match, seconds: number): number => {
   carry(match)
 
   if (!match.hand && !match.waits) move(match, seconds)
 
+  match.elapsed += seconds
+
+  return Infinity
+}
+
+const draw = (match: Match): void => {
   show(match)
 
-  match.elapsed += seconds
   if (match.elapsed < TELLING) return
 
   match.elapsed = 0
@@ -168,6 +176,7 @@ export const play = (match: Match): void => {
 
 export const pause = (match: Match): void => {
   rest(match)
+  show(match)
 }
 
 /** Draws everything as it is, unless the next frame is going to. */
@@ -263,7 +272,8 @@ export const matchOf = (pitch: Pitch): Match => {
     measure: () => {
       if (match.scrolled) locate(match)
     },
-    step: (seconds) => tick(match, seconds),
+    step: (seconds) => step(match, seconds),
+    draw: () => draw(match),
     state: { x: 0, y: 0, speedX: 0, speedY: 0, angle: 0.4 },
     court: { width: 0, floor: 0, radius: 1 },
     corner: { x: 0, y: 0 },

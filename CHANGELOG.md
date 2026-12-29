@@ -5,6 +5,25 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the version
 [Semantic Versioning](https://semver.org). While they start with `0.`, a breaking change
 moves the middle number.
 
+## Unreleased
+
+### Added
+
+- A `plush` finish that covers the body in thick, soft fur that swings as it
+  moves, available in the playground, components and SVG exports.
+
+### Changed
+
+- A page full of botijos moves smoothly on a phone. Each one is drawn again only
+  when the difference shows, and between all of them they never take more than a
+  few milliseconds of a frame.
+- Safari draws the lights and the fur of a botijo once and then moves them along
+  with it.
+- What the server renders stays on the page until it has to move, so hydration
+  takes less.
+- The components weigh about 3.5 kB more, minified and compressed. Half of that is
+  the fur.
+
 ## 0.1.0 (2026-12-28)
 
 ### Added

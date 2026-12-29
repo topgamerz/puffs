@@ -1,4 +1,11 @@
-export type Finish = 'gloss' | 'matte' | 'pearl' | 'glass' | 'flat' | 'line'
+export type Finish =
+  | 'gloss'
+  | 'matte'
+  | 'pearl'
+  | 'glass'
+  | 'flat'
+  | 'line'
+  | 'plush'
 
 export interface Recipe {
   /** Opacity of the body: where the light falls, in the middle and away. */
@@ -20,4 +27,5 @@ export const FINISHES: Readonly<Record<Finish, Recipe>> = {
   glass: { body: [0.42, 0.26, 0.5], rim: 0.85, edge: 1, polish: 0.95 },
   flat: { body: SOLID, rim: 0, edge: 0, polish: 0 },
   line: { body: SOLID, rim: 0, edge: 0, polish: 0 },
+  plush: { body: SOLID, rim: 1, edge: 0, polish: 0 },
 }

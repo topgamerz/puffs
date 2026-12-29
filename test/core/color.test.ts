@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest'
 import {
+  coated,
   isHex,
   mix,
   toHex,
@@ -66,4 +67,10 @@ test('Should keep the hue of a colour that fades to grey', () => {
 
   expect(toOklch(mix('#3b6cff', '#808080', 0.5))[2]).toBeCloseTo(hue, 1)
   expect(toOklch(mix('#808080', '#3b6cff', 0.5))[2]).toBeCloseTo(hue, 1)
+})
+
+test('Should coat a colour the way a browser paints one over another', () => {
+  expect(coated('#000000', '#ffffff', 0.25)).toBe('#404040')
+  expect(coated('#fff', '#204060', 0.5)).toBe('#90a0b0')
+  expect(coated('#123456', '#ffffff', 0)).toBe('#123456')
 })

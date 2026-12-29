@@ -1,6 +1,8 @@
 import type { Point } from './core/types.ts'
+import { known } from './look.ts'
 import { attentionOf } from './motion/attention.ts'
 import type { BotijoOptions, Spot } from './options.ts'
+import { FLUFF, SWING } from './render/fur.ts'
 import { tag } from './render/nodes.ts'
 import { OUTLINE } from './render/scene.ts'
 import { DEFAULT_SIZE, svgAttrs } from './render/svg.ts'
@@ -24,13 +26,16 @@ export const attentionWithin = (options: BotijoOptions): Point | undefined => {
   return spot && attentionOf(side, spot.x - side / 2, spot.y - side / 2)
 }
 
+/** How far a finish draws past the edge of the body, if it does. */
+const MARGINS = { gloss: 0, line: OUTLINE / 2, plush: FLUFF + SWING }
+
 /** A file of its own, with room for all the coordinates of its body. */
 export const svgMarkup = (
   options: BotijoOptions,
   drawing: string,
   coordinates: readonly number[],
 ): string => {
-  const margin = options.finish === 'line' ? OUTLINE / 2 : 0
+  const margin = MARGINS[known(options.finish, MARGINS, 'gloss')]
   const attrs = {
     ...svgAttrs(options),
     viewBox: viewBoxFor(coordinates, margin),

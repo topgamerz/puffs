@@ -2,6 +2,7 @@ import type { ForwardRefExoticComponent, RefAttributes, SVGProps } from 'react'
 import {
   forwardRef,
   useEffect,
+  useId,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -37,11 +38,17 @@ export const Botijo: ForwardRefExoticComponent<
   const [options, rest] = splitOptions(props)
   const element = useRef<BotijoElement>(null)
   const animation = useRef<Animation>(null)
-  const [markup] = useState(() => ({ __html: stillMarkup(options) }))
+  const mark = useId().replaceAll(/\W/g, '')
+  // It is only drawn if somebody reads it. When hydrating, nobody does.
+  const [markup] = useState(() => ({
+    __html: { toString: () => stillMarkup(options, undefined, mark) },
+  }))
   const label = options.label ?? props['aria-label']
 
   useIsomorphicLayoutEffect(() => {
-    animation.current = animateBotijo(element.current!, options)
+    const isDrawn = !animation.current
+
+    animation.current = animateBotijo(element.current!, options, isDrawn)
 
     return animation.current.stop
   }, [])

@@ -21,7 +21,7 @@ export const isSound = (value: unknown): value is number => {
 
 const at = (x: number, y: number): string => `${round(x)} ${round(y)}`
 
-export const blob = (points: readonly Point[]): string => {
+export const blob = (points: readonly Point[], close = 'Z'): string => {
   const [startX, startY] = points[0]!
   const [endX, endY] = points.at(-1)!
   let path = `M${at((endX + startX) / 2, (endY + startY) / 2)}`
@@ -34,5 +34,5 @@ export const blob = (points: readonly Point[]): string => {
     path += index ? `T${middle}` : `Q${at(x, y)} ${middle}`
   }
 
-  return `${path}Z`
+  return path + close
 }

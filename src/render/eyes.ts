@@ -10,8 +10,8 @@ import type { Rig } from './rig.ts'
 
 export type Outline = readonly Point[]
 
-/** Draws an outline, as text or as anything else. */
-export type Pen<Ink> = (outline: Outline) => Ink
+/** Draws an outline, as text or as anything else, and how to close it. */
+export type Pen<Ink> = (outline: Outline, close?: string) => Ink
 
 export type Gaze = readonly [left: Outline, right: Outline]
 

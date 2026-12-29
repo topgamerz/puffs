@@ -40,12 +40,6 @@ const WARM_UP = 1
 const SEAM = 0.4 * STEPS
 const LONGEST = 8
 
-/** Nobody watches while a film is recorded. */
-const STAND_IN = {
-  innerHTML: '',
-  querySelectorAll: () => [],
-} as unknown as Element
-
 const keep = (outline: Outline): Outline => outline
 
 /** A bot as it is now. The engine changes its pose and its form in place. */
@@ -54,7 +48,7 @@ const freeze = (puppet: Puppet): Puppet => {
 }
 
 const step = (puppet: Puppet): void => {
-  advance(puppet, 1 / STEPS, () => undefined)
+  advance(puppet, 1 / STEPS)
 }
 
 const play = (puppet: Puppet, count: number, cues: readonly Cue[]): Shot[] => {
@@ -92,7 +86,8 @@ const cut = (shots: readonly Shot[], length: number): Shot[] => {
 /** Records a bot with the engine that moves it on a page. */
 export const record = ({ id, options, seconds, cues = [] }: Scene): Film => {
   const alive: BotijoOptions = { ...options, animate: true, speed: 1 }
-  const puppet = createPuppet(STAND_IN, alive, id)
+  // Nobody watches while a film is recorded, so nothing is ever drawn.
+  const puppet = createPuppet({} as Element, alive, id, true)
   const length = Math.round(seconds * STEPS)
 
   puppet.attention = attentionWithin(options)

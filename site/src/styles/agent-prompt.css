@@ -143,7 +143,7 @@ body:has(.prompt-dialog[open]) {
     padding: 16px;
   }
 
-  .prompt-heading > svg {
+  .prompt-heading > .bot {
     width: 48px;
     height: 48px;
   }

@@ -18,3 +18,16 @@ test('Should not say on the server where it looks', () => {
     expect(renderToString(<Botijo name="ada" lookAt={lookAt} />)).toBe(ahead)
   }
 })
+
+test('Should not share the ids of a drawing with an equal bot', () => {
+  const html = renderToString(
+    <>
+      <Botijo name="ada" />
+      <Botijo name="ada" />
+    </>,
+  )
+  const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id)
+
+  expect(ids.length).toBeGreaterThan(0)
+  expect(new Set(ids).size).toBe(ids.length)
+})

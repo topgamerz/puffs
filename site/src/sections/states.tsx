@@ -1,9 +1,10 @@
 import type { State } from 'botijo'
 import { CATALOG } from 'botijo'
 import type { BotijoElement } from 'botijo/react'
-import type { ReactElement } from 'react'
+import type { CSSProperties, ReactElement } from 'react'
 import { useId, useRef, useState } from 'react'
 import { EXAMPLES } from '../expressions.ts'
+import { paintOf } from '../paint.ts'
 import { Bot } from '../parts/bot.tsx'
 import { Code } from '../parts/code.tsx'
 import { Gestures } from '../parts/gestures.tsx'
@@ -23,7 +24,11 @@ export const States = ({ name }: StatesProps): ReactElement => {
   const options = { name, state }
 
   return (
-    <section className="states" id="states">
+    <section
+      className="states"
+      id="states"
+      style={{ '--bot': paintOf(name) } as CSSProperties}
+    >
       <div className="heading">
         <h2>It’s all in the eyes</h2>
         <p>

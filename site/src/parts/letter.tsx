@@ -186,11 +186,12 @@ export const Letter = ({
         ref={element}
         name={place}
         size="100%"
-        follow={follow || Boolean(part.wave && moving && shown)}
+        follow={follow || Boolean(part.wave && moving)}
         interactive
         shape={idle && resting && morph ? idle[0] : shape}
         color={color}
         eyes={eyes}
+        finish={part.finish}
         state={state}
       />
     </button>

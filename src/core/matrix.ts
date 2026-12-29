@@ -1,5 +1,6 @@
-import type { Point } from '../core/types.ts'
-import type { Outline } from '../render/eyes.ts'
+import type { Point } from './types.ts'
+
+type Outline = readonly Point[]
 
 /** `[a, b, c, d]` takes `[x, y]` to `[a x + c y, b x + d y]`. */
 export type Matrix = readonly [a: number, b: number, c: number, d: number]
@@ -23,6 +24,18 @@ export const multiply = (
   [e, f, g, h]: Matrix,
 ): Matrix => {
   return [a * e + c * f, b * e + d * f, a * g + c * h, b * g + d * h]
+}
+
+export const middleOf = (outline: Outline): Point => {
+  let x = 0
+  let y = 0
+
+  for (const point of outline) {
+    x += point[0]
+    y += point[1]
+  }
+
+  return [x / outline.length, y / outline.length]
 }
 
 /** Takes an outline from its middle through a matrix. */

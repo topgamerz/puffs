@@ -5,7 +5,8 @@ import { lookOf } from '../../src/look.ts'
 import type { Pose } from '../../src/motion/pose.ts'
 import type { BotijoOptions } from '../../src/options.ts'
 import { sceneMarkup } from '../../src/render/scene.ts'
-import { frameOf } from '../helpers.ts'
+import type { Spot } from '../helpers.ts'
+import { frameOf, spotsOf } from '../helpers.ts'
 
 const draw = (options: BotijoOptions, pose?: Partial<Pose>): Element => {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
@@ -13,6 +14,13 @@ const draw = (options: BotijoOptions, pose?: Partial<Pose>): Element => {
   svg.innerHTML = sceneMarkup(lookOf(options, 'id').rig, frameOf(options, pose))
 
   return svg
+}
+
+const PLUSH = { shape: 'circle', finish: 'plush' } as const
+
+/** Where a patch of the fur of a round bot is on its body. The last is in front. */
+const coatAt = (pose: Partial<Pose>, patch = 2): Spot => {
+  return spotsOf(String(frameOf(PLUSH, pose)[`coat${patch}`]!.transform))[0]!
 }
 
 const count = (svg: Element, selector: string): number => {
@@ -73,6 +81,110 @@ test('Should only leave out the reflections of a matte bot', () => {
   expect(count(draw({ finish: 'gloss' }), '[data-b=streak]')).toBe(1)
 })
 
+test('Should cut the fur of a plush bot with an edge of hair', () => {
+  const svg = draw({ finish: 'plush', shadow: true })
+  const edge = svg.querySelector('mask')!
+  const loose = edge.querySelector('[data-b=wisps]')!
+  const fur = svg.querySelector(`[mask="url(#${edge.id})"]`)!
+  const tufts = [...svg.querySelectorAll('marker')].map(({ id }) => id)
+
+  expect(tufts).toHaveLength(2)
+  expect(count(loose, '[data-b=skin]')).toBe(1)
+  expect(count(edge, '[data-b=skin]')).toBe(2)
+
+  for (const [index, part] of [edge, loose].entries()) {
+    expect(part.getAttribute('marker-mid')).toBe(`url(#${tufts[index]})`)
+    expect(part.getAttribute('marker-end')).toBe(`url(#${tufts[index]})`)
+  }
+
+  expect(count(fur, '[data-b^=coat] use')).toBeGreaterThan(0)
+  expect(count(fur, '[data-b=eyeL], [data-b=eyeR], [data-b=shadow]')).toBe(0)
+  expect(count(svg, '[data-b=streak], [data-b=spot]')).toBe(0)
+  expect(count(draw({ finish: 'matte' }), 'mask, marker')).toBe(0)
+})
+
+test('Should not take the pointer beyond the body of a plush bot', () => {
+  const fur = draw({ finish: 'plush' }, { glow: 1 }).querySelector('[mask]')!
+  const touchable = fur.querySelectorAll('[pointer-events=auto]')
+
+  expect(fur.getAttribute('pointer-events')).toBe('none')
+  expect(touchable).toHaveLength(1)
+  expect(touchable[0]!.innerHTML).toMatch(/^<rect [^<]*data-b="fabric"/)
+  expect(count(touchable[0]!, '*')).toBe(1)
+})
+
+test('Should leave the outline of a plush bot open, and only that one', () => {
+  expect(frameOf({ finish: 'plush' }).skin!.d).not.toContain('Z')
+  expect(frameOf({ finish: 'matte' }).skin!.d).toMatch(/Z$/)
+})
+
+test('Should sink the eyes into the fur', () => {
+  const svg = draw({ finish: 'plush' })
+  const [hollow, eyes] = svg.querySelectorAll('[data-b=eyeL]')
+  const around = hollow!.closest('[data-b=shade]')!
+
+  expect(hollow!.getAttribute('d')).toBe(eyes!.getAttribute('d'))
+  expect(around.getAttribute('fill-opacity')).toBe('0')
+  expect(around.getAttribute('stroke')).toMatch(/^#/)
+  expect(eyes!.closest('[data-b=shade]')).toBe(null)
+  expect(count(svg, '[data-b=sparks]')).toBe(1)
+})
+
+test('Should turn the fur with the body and slide it with the face', () => {
+  const [x, y] = coatAt({})
+  const [right, down] = coatAt({ yaw: 0.6, pitch: -0.3 })
+  const [farthest] = coatAt({ yaw: Math.PI / 2 })
+  const { pelt } = frameOf(PLUSH, { tilt: 16, squash: 0.15 })
+
+  expect(right).toBeGreaterThan(x + 5)
+  expect(down).toBeGreaterThan(y + 5)
+  expect(farthest).toBeGreaterThan(20)
+  expect(farthest).toBeLessThan(22)
+  expect(pelt!.transform).toContain('rotate(16)')
+  expect(pelt!.transform).toMatch(/scale\(1\.\d+ 0\.\d+\)/)
+})
+
+test('Should keep the fur under the face while the body rolls', () => {
+  const [x, y] = coatAt({ yaw: 0.6 })
+  const [rolledX, rolledY] = coatAt({ yaw: 0.6, roll: Math.PI / 2 })
+
+  expect(rolledX).toBeCloseTo(y, 1)
+  expect(rolledY).toBeCloseTo(-x, 1)
+})
+
+test('Should take the front of the fur farther than the edge', () => {
+  const ways = [0, 1, 2].map((patch) => {
+    return coatAt({ yaw: 0.6 }, patch)[0] - coatAt({}, patch)[0]
+  })
+  const [still, turned] = [{}, { yaw: 0.6 }].map((pose) => {
+    const spots = spotsOf(String(frameOf(PLUSH, pose).skin!.d))
+
+    return spots.reduce((top, spot) => (spot[1] < top[1] ? spot : top))[0]
+  })
+
+  expect(ways[0]).toBeGreaterThan(2)
+  expect(ways[1]).toBeGreaterThan(ways[0]! + 2)
+  expect(ways[2]).toBeGreaterThan(ways[1]! + 2)
+  expect(turned).not.toBeCloseTo(still!, 0)
+})
+
+test('Should let loose hair stay behind the body', () => {
+  const { wisps, skin } = frameOf(PLUSH, {}, { lag: [1.5, -0.5] })
+
+  expect(wisps!.transform).toBe('translate(1.5 -0.5)')
+  expect(skin).toEqual(frameOf(PLUSH).skin)
+})
+
+test('Should give small plush bots less hair to draw', () => {
+  const [large, small] = [48, 24].map((size) => draw({ ...PLUSH, size }))
+  const hairIn = (svg: Element) => count(svg, '[data-b^=coat] use')
+
+  expect(hairIn(small!)).toBeGreaterThan(0)
+  expect(hairIn(small!)).toBeLessThan(hairIn(large!))
+  expect(count(small!, '[data-b=wisps]')).toBe(0)
+  expect(small!.outerHTML.length).toBeLessThan(large!.outerHTML.length * 0.7)
+})
+
 test('Should draw nothing but an outline and two eyes in line', () => {
   const svg = draw({ finish: 'line' })
   const body = svg.querySelector('[data-b=skin]')!
@@ -82,11 +194,19 @@ test('Should draw nothing but an outline and two eyes in line', () => {
   expect(body.getAttribute('stroke')).toBe('url(#id-b)')
 })
 
-test('Should skip the expensive filters at small sizes', () => {
-  expect(count(draw({ size: 96 }), 'filter')).toBe(2)
-  expect(count(draw({ size: 24 }), 'filter')).toBe(0)
-  expect(draw({ size: 24 }).innerHTML).not.toContain('filter=')
-})
+test.each([
+  ['gloss', 2],
+  ['plush', 1],
+] as const)(
+  'Should skip the expensive filters on small %s bots',
+  (finish, filters) => {
+    const small = draw({ finish, size: 24 })
+
+    expect(count(draw({ finish, size: 48 }), 'filter')).toBe(filters)
+    expect(count(small, 'filter')).toBe(0)
+    expect(small.innerHTML).not.toContain('filter=')
+  },
+)
 
 test('Should make room for the shadow only when there is one', () => {
   expect(count(draw({}), '[data-b=shadow]')).toBe(0)
@@ -98,7 +218,7 @@ test('Should shrink and fade the shadow as the bot jumps', () => {
   const air = frameOf({ shadow: true }, { y: -20 }).shadow!
 
   expect(air.rx).toBeLessThan(Number(ground.rx))
-  expect(air.opacity).toBeLessThan(Number(ground.opacity))
+  expect(air['fill-opacity']).toBeLessThan(Number(ground['fill-opacity']))
   expect(air.cy).toBe(ground.cy)
 })
 
@@ -117,8 +237,8 @@ test('Should sweep the light across the body', () => {
     return frameOf({}, {}, { gleam }).gleam!
   })
 
-  expect(start!.opacity).toBe(0)
-  expect(middle!.opacity).toBeGreaterThan(0)
+  expect(start!['fill-opacity']).toBe(0)
+  expect(middle!['fill-opacity']).toBeGreaterThan(0)
   expect(later!.transform).not.toBe(middle!.transform)
-  expect(end!.opacity).toBe(0)
+  expect(end!['fill-opacity']).toBe(0)
 })

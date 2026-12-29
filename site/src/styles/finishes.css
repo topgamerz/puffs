@@ -3,12 +3,13 @@
 }
 
 .samples {
-  --columns: 6;
+  --columns: 7;
   --size: min((100vw - 2 * var(--side)) / var(--columns) * 0.92, 250px);
   isolation: isolate;
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   max-width: none;
   margin: clamp(40px, 5vw, 80px) calc(var(--side) * -1) 0;
   padding: 0 var(--side);
@@ -30,6 +31,7 @@
 }
 
 .samples li {
+  width: calc(100% / var(--columns));
   min-width: 0;
   display: grid;
   align-content: start;
@@ -39,7 +41,7 @@
   text-align: center;
 }
 
-.samples svg {
+.samples .bot {
   width: var(--size);
   height: var(--size);
   margin-bottom: 18px;
@@ -51,7 +53,7 @@
   font-weight: 600;
 }
 
-.samples span {
+.samples code + span {
   text-wrap: balance;
   max-width: 11em;
   opacity: 0.72;
@@ -61,11 +63,11 @@
 
 @media (max-width: 1000px) {
   .samples {
-    --columns: 3;
+    --columns: 4;
     padding: 0;
   }
 
-  .samples svg {
+  .samples .bot {
     color: var(--paper);
   }
 }

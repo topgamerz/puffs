@@ -1,14 +1,15 @@
 import { expect, test } from 'vitest'
-import type { Point } from '../../src/core/types.ts'
-import type { Matrix } from '../../src/film/matrix.ts'
+import type { Matrix } from '../../src/core/matrix.ts'
 import {
   carry,
   fitOf,
   inverse,
+  middleOf,
   multiply,
   sizeOf,
   spreadOf,
-} from '../../src/film/matrix.ts'
+} from '../../src/core/matrix.ts'
+import type { Point } from '../../src/core/types.ts'
 import type { Outline } from '../../src/render/eyes.ts'
 
 const SHAPE: Outline = [
@@ -27,6 +28,10 @@ const near = (numbers: readonly number[]) => {
 test('Should know how much bigger a matrix makes things', () => {
   expect(sizeOf([2, 0, 0, 3])).toBe(6)
   expect(sizeOf([1, 2, 1, 2])).toBe(0)
+})
+
+test('Should find the middle of an outline', () => {
+  expect(middleOf([...SHAPE, [10, 20]])).toEqual([2, 4])
 })
 
 test('Should undo a matrix with its inverse', () => {

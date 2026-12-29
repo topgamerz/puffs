@@ -58,7 +58,7 @@ beforeEach(() => {
         <h2 data-y="1560" style="font-size:78px">Every name has one</h2>
         <div class="picker" data-y="2100"></div>
       </section>
-      <section><h2 data-y="2540" style="font-size:72px">Six finishes, one light</h2></section>
+      <section><h2 data-y="2540" style="font-size:72px">Seven finishes, one light</h2></section>
       <section><h2 data-y="4190" style="font-size:74px">Make one yourself</h2></section>
       <div class="good">
         <dt style="font-size:26px" data-y="5090">First</dt>
@@ -200,6 +200,46 @@ test('Should let galleries remember their size before skipping off-screen drawin
   expect(ready()).toBe(true)
   reset()
   expect(ready()).toBe(false)
+})
+
+test('Should work out each bot ahead while there is time to spare, and stop on pause', () => {
+  const jobs: IdleRequestCallback[] = []
+  const cancel = vi.fn<(id: number) => void>()
+  const asked: string[] = []
+  const spend = (milliseconds: number): void => {
+    jobs.shift()!({ didTimeout: false, timeRemaining: () => milliseconds })
+  }
+
+  for (const id of ['ada', 'bob', 'eve']) {
+    const bot = document.createElement('span')
+
+    bot.className = 'bot'
+    bot.getBoundingClientRect = () => {
+      asked.push(id)
+
+      return new DOMRect()
+    }
+    host.append(bot)
+  }
+
+  reset()
+  vi.stubGlobal('cancelIdleCallback', cancel)
+  vi.stubGlobal('requestIdleCallback', (job: IdleRequestCallback) => {
+    return jobs.push(job)
+  })
+  reset = travel()
+  frames(1)
+  expect(jobs).toHaveLength(0)
+  frames(1)
+  expect(asked).toEqual([])
+  spend(1)
+  expect(asked).toEqual(['ada'])
+  spend(20)
+  expect(asked).toEqual(['ada', 'bob', 'eve'])
+  expect(jobs).toHaveLength(0)
+  expect(cancel).not.toHaveBeenCalled()
+  reset()
+  expect(cancel).toHaveBeenCalledExactlyOnceWith(1)
 })
 
 test('Should keep falling when the mobile toolbar retracts and still land at the bottom', () => {

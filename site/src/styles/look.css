@@ -42,6 +42,14 @@
 }
 
 .orders b {
+  --digits: 3;
+  /* They change on every frame. In a box of a known size, that does not lay
+     out the page again. */
+  contain: strict;
+  display: inline-block;
+  width: calc(var(--digits) * (1ch - 0.02em));
+  height: 1lh;
+  vertical-align: top;
   font-weight: inherit;
 }
 
@@ -125,7 +133,7 @@
   margin-bottom: calc(var(--seat) * -0.36);
 }
 
-.tier svg {
+.tier .bot {
   flex: none;
   width: var(--size);
   height: var(--size);
@@ -133,17 +141,25 @@
 }
 
 /* Keep alternating spectators from repainting their overlapping neighbours. */
-.look[data-playing='true'] .tier svg {
+.look[data-playing='true'] .tier .bot {
   will-change: transform;
 }
 
-.tier + .tier svg:nth-child(even) {
+.tier + .tier .bot:nth-child(even) {
   margin-top: calc(var(--size) * 0.08);
 }
 
 @media (max-width: 1799px) {
-  .tier svg:first-child,
-  .tier svg:last-child {
+  .tier .bot:first-child,
+  .tier .bot:last-child {
+    display: none;
+  }
+}
+
+/* A phone only has room for half of them. */
+@media (max-width: 480px) {
+  .tier .bot:nth-child(-n + 3),
+  .tier .bot:nth-last-child(-n + 3) {
     display: none;
   }
 }

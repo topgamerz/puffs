@@ -119,6 +119,24 @@ test('Should add bots to the title as the page scrolls and clear them on the way
   expect(letters()).toHaveLength(6)
 })
 
+test('Should not draw again the bots that fall into the title', () => {
+  const drawings = (): (Element | null)[] =>
+    [...host.querySelectorAll('.wordmark button svg')].map(
+      (svg) => svg.firstElementChild,
+    )
+
+  flying()
+  render(true)
+  const before = drawings()
+  window.dispatchEvent(
+    new PointerEvent('pointermove', { clientX: 900, clientY: 40 }),
+  )
+  scroll(300)
+  expect(host.querySelectorAll('.wordmark button:enabled')).toHaveLength(11)
+  expect(drawings()).toEqual(before)
+  expect(drawings().every((node, index) => node === before[index])).toBe(true)
+})
+
 test('Should go straight to the gallery with motion turned off', () => {
   const target = (): string | null =>
     host.querySelector('.scroll-cue')!.getAttribute('href')
@@ -145,6 +163,16 @@ test('Should let a visitor change a single letter or shuffle the whole cast whil
 
   act(() => host.querySelector<HTMLButtonElement>('.shuffle')!.click())
   expect(color('last-o')).not.toBe(last)
+})
+
+test('Should keep the last o plush when its shape changes', () => {
+  render(false)
+  const last = host.querySelector<HTMLButtonElement>('.last-o')!
+
+  expect(host.querySelector('.first-o mask')).toBeNull()
+  expect(last.querySelector('mask')).not.toBeNull()
+  act(() => last.click())
+  expect(last.querySelector('mask')).not.toBeNull()
 })
 
 test('Should squash the supporting letter when a new bot lands and cancel on rewind', () => {
@@ -324,14 +352,18 @@ test('Should open the matching code sample from each logo', () => {
   }
 })
 
+/** How far to the right an eye of the wordmark looks. */
+const gaze = (): number => {
+  const eye = host.querySelector('.first-o [data-b=eyeL]')!
+
+  return Number(eye.getAttribute('d')!.match(/-?[\d.]+/)![0])
+}
+
 test('Should let the eyes follow a pointer and then relax even without a visibility observer', () => {
   vi.useFakeTimers()
   vi.stubGlobal('IntersectionObserver', undefined)
   render(true)
 
-  const eye = host.querySelector('.first-o [data-b=eyeL]')!
-  const gaze = (): number =>
-    Number(eye.getAttribute('d')!.match(/-?[\d.]+/)![0])
   act(() => {
     vi.advanceTimersByTime(32)
   })

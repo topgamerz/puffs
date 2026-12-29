@@ -59,7 +59,7 @@
   background: var(--faint);
 }
 
-.owner svg {
+.owner .bot {
   width: 48px;
   height: 48px;
 }

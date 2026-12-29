@@ -11,6 +11,7 @@ import { GESTURES } from '../../src/motion/gestures.ts'
 import type { Pose } from '../../src/motion/pose.ts'
 import type { BotijoOptions } from '../../src/options.ts'
 import { renderBotijo } from '../../src/render-string.ts'
+import { stillMarkup } from '../../src/still.ts'
 import type { FakeScreen, Spot } from '../helpers.ts'
 import {
   boxOf,
@@ -67,6 +68,11 @@ const bring = (options: BotijoOptions = {}): Scene => {
   scene.screen.show(true)
 
   return scene
+}
+
+/** How many degrees there are between two turns, by the shortest way. */
+const apart = (from: number, to: number): number => {
+  return Math.abs(((((to - from) % 360) + 540) % 360) - 180)
 }
 
 const attr = (svg: Element, key: string, name: string): string => {
@@ -615,6 +621,97 @@ test('Should give way where it is pressed and hop when released', () => {
   expect(heightOf(svg)).toBeLessThan(-3)
 })
 
+test('Should take its fur along when it is pressed and let go', () => {
+  const { svg } = bring({ finish: 'plush', interactive: true })
+  const hair = svg.querySelector('[data-b=coat0] use')!
+  const tallness = () => numbersOf(attr(svg, 'pelt', 'transform'))[3]!
+  const resting = tallness()
+
+  svg.dispatchEvent(pointAt('pointerdown', 40, 0))
+  frames(15)
+  svg.dispatchEvent(pointAt('pointerup', 40, 0))
+
+  const bounce = Array.from({ length: 30 }, () => {
+    frames(1)
+
+    return Math.abs(tallness() - resting)
+  })
+
+  frames(90)
+
+  expect(Math.max(...bounce)).toBeGreaterThan(0.05)
+  expect(tallness()).toBeCloseTo(resting, 1)
+  expect(hair).toBeInstanceOf(SVGElement)
+  expect(svg.querySelector('[data-b=coat0] use')).toBe(hair)
+})
+
+test('Should let loose hair trail behind a hop and settle down', () => {
+  const { svg } = bring({ finish: 'plush' })
+  const lagOf = () => numbersOf(attr(svg, 'wisps', 'transform'))[1]!
+
+  frames(30)
+  svg.play('hop')
+
+  const lags = Array.from({ length: 60 }, () => {
+    frames(1)
+
+    return lagOf()
+  })
+
+  frames(120)
+
+  expect(Math.max(...lags)).toBeGreaterThan(1)
+  expect(Math.min(...lags)).toBeLessThan(-1)
+  expect(Math.abs(lagOf())).toBeLessThan(0.3)
+})
+
+test('Should roll upright when its work is over, without a jump', () => {
+  const look = { name: 'ada', shape: 'star', finish: 'plush' } as const
+  const { svg, animation } = bring({ ...look, state: 'working' })
+  const turnOf = () => {
+    const [, turn] = /rotate\(([^)]+)\)/.exec(attr(svg, 'pelt', 'transform'))!
+
+    return Number(turn)
+  }
+
+  frames(115)
+
+  const turns = [turnOf()]
+
+  animation.update({ ...look, state: 'idle' })
+
+  for (let frame = 0; frame < 120; frame++) {
+    frames(1)
+    turns.push(turnOf())
+  }
+
+  const steps = turns.slice(1).map((turn, index) => apart(turns[index]!, turn))
+
+  expect(apart(turns[0]!, 0)).toBeGreaterThan(60)
+  expect(Math.max(...steps)).toBeLessThan(40)
+  expect(apart(turns.at(-1)!, 0)).toBeLessThan(2)
+})
+
+test('Should dye the fur along with the rest', () => {
+  const { svg, animation } = bring({ finish: 'plush', color: 'sky' })
+  const before = attr(svg, 'shine', 'stroke')
+
+  animation.update({ name: 'ada', finish: 'plush', color: 'cherry' })
+  frames(10)
+
+  const halfway = attr(svg, 'shine', 'stroke')
+
+  frames(60)
+
+  expect(halfway).not.toBe(before)
+  expect(attr(svg, 'shine', 'stroke')).not.toBe(halfway)
+
+  const { svg: fresh } = bring({ finish: 'plush', color: 'cherry' })
+
+  expect(attr(svg, 'shine', 'stroke')).toBe(attr(fresh, 'shine', 'stroke'))
+  expect(attr(svg, 'lit', 'stop-color')).toBe(attr(fresh, 'lit', 'stop-color'))
+})
+
 test('Should not mind being pressed unless it is interactive', () => {
   const { svg } = bring({ shape: 'circle' })
 
@@ -767,4 +864,83 @@ test('Should give every living bot its own ids', () => {
   expect(svg.querySelector('clipPath')!.id).not.toBe(
     twin.querySelector('clipPath')!.id,
   )
+})
+
+/** Brings to life a bot that a server has drawn. */
+const wakeUp = (options: BotijoOptions = {}): Scene => {
+  const screen = fakeScreen()
+  const svg = createSvg() as BotijoElement
+
+  svg.innerHTML = stillMarkup({ name: 'ada', ...options })
+
+  const animation = animateBotijo(svg, { name: 'ada', ...options }, true)
+
+  running.push(animation)
+
+  return { svg, animation, screen }
+}
+
+test('Should leave a drawing alone until it has to change', () => {
+  const { svg, screen } = wakeUp({ state: 'idle' })
+  const drawing = svg.innerHTML
+
+  frames(5)
+  expect(svg.innerHTML).toBe(drawing)
+
+  screen.show(false)
+  frames(5)
+  expect(svg.innerHTML).toBe(drawing)
+
+  screen.show(true)
+  frames(30)
+  expect(svg.innerHTML).not.toBe(drawing)
+})
+
+test('Should not draw again a bot that is drawn and does not move', () => {
+  const { svg, animation, screen } = wakeUp({ animate: false })
+  const drawing = svg.innerHTML
+
+  screen.show(true)
+  frames(30)
+  expect(svg.innerHTML).toBe(drawing)
+
+  animation.update({ name: 'ada', animate: false, state: 'love' })
+  expect(svg.innerHTML).not.toBe(drawing)
+})
+
+test('Should jump from the drawing that was there', () => {
+  const { svg, screen } = wakeUp({ state: 'idle', shape: 'circle' })
+
+  screen.show(true)
+  svg.play('hop')
+  frames(12)
+
+  expect(heightOf(svg)).toBeLessThan(-3)
+})
+
+/** How many times a calm bot of some width is drawn in a second. */
+const drawingsOf = (width: number): number => {
+  const { svg, animation, screen } = wait({ state: 'idle', shape: 'circle' })
+  const drawings = new Set<string>()
+
+  vi.spyOn(svg, 'getBoundingClientRect').mockReturnValue(
+    new DOMRect(0, 0, width, width),
+  )
+  screen.show(true)
+
+  for (let frame = 0; frame < 60; frame++) {
+    frames(1)
+    drawings.add(svg.innerHTML)
+  }
+
+  animation.stop()
+
+  return drawings.size
+}
+
+test('Should not draw what nobody can see on a small bot', () => {
+  const [small, large] = [drawingsOf(20), drawingsOf(900)]
+
+  expect(small).toBeGreaterThan(2)
+  expect(small).toBeLessThan(large / 2)
 })

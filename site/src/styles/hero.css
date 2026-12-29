@@ -126,7 +126,7 @@
   transition: none;
 }
 
-.letter > svg {
+.letter > .bot {
   rotate: var(--tilt, 0deg);
 }
 
