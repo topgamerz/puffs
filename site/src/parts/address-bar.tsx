@@ -17,6 +17,9 @@ const LISTS: Readonly<Record<string, readonly string[]>> = {
   shape: CATALOG.shape,
   eyes: CATALOG.eyes,
   finish: CATALOG.finish,
+  badge: CATALOG.badge,
+  badgeCorner: CATALOG.badgeCorner,
+  badgeColor: CATALOG.color,
 }
 
 /** What an address can say, and how it starts. */
@@ -28,6 +31,9 @@ const PARAMS = [
   ['eyes', 'big'],
   ['finish', 'pearl'],
   ['shadow', ''],
+  ['badge', 'dot'],
+  ['badgeCorner', 'bottom-right'],
+  ['badgeColor', 'cherry'],
 ] as const
 
 /** Longer lines scroll, instead of making all the others small. */

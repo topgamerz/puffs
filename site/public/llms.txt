@@ -6,6 +6,7 @@
 
 - For a profile or a team list, use a stable ID as the `name` of each `Botijo`. In plain JavaScript, call `mountBotijo`. The library draws the avatar locally without an image service or API key.
 - For a chat assistant, map the app’s existing status to a state such as `thinking`, `speaking` or `idle`. Keep the status readable in text.
+- Pin a notification with `badge="dot"` and `badgeCorner="top-right"`. For a logo, pass a contour or radii to `defineShape`. Call `poseOf` for plain geometry and colours outside the browser.
 - For a static site or README, save the SVG returned by `renderBotijo` for a still pose or `recordBotijo` for a loop. To generate images from URL parameters, use `serveBotijo` from `botijo/server` on your own server.
 
 ## Integration

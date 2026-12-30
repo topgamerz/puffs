@@ -1,6 +1,6 @@
 import { TAU } from './geometry.ts'
 import type { Field } from './sculpt.ts'
-import { RAYS, cast, fieldOf, nearest } from './sculpt.ts'
+import { DIRECTIONS, RAYS, cast, fieldOf, nearest } from './sculpt.ts'
 import type { Point } from './types.ts'
 
 /**
@@ -38,9 +38,9 @@ const COMPASS: readonly Point[] = [
 /** Points of the edge of a body, one per ray. */
 const edgeOf = (radii: readonly number[]): Point[] => {
   return radii.map((radius, ray) => {
-    const angle = (ray / RAYS) * TAU
+    const [cos, sin] = DIRECTIONS[ray]!
 
-    return [Math.cos(angle) * radius, Math.sin(angle) * radius]
+    return [cos * radius, sin * radius]
   })
 }
 
@@ -90,9 +90,8 @@ const roomiest = (radii: readonly number[], roomAt: Field): Point => {
   return spot
 }
 
-/** Measures a body and fits it to the canvas. */
-export const pour = (field: Field, sides: number): Mold => {
-  const rough = cast(field)
+/** Fits one distance per ray to the canvas and finds room for the face. */
+export const fitRadii = (rough: readonly number[], sides = 1): Mold => {
   const outline = edgeOf(rough)
   const [x, halfWidth] = middleOf(outline.map((point) => point[0]))
   const [y, halfHeight] = middleOf(outline.map((point) => point[1]))
@@ -111,4 +110,9 @@ export const pour = (field: Field, sides: number): Mold => {
     room: roomAt(...face),
     sides,
   }
+}
+
+/** Measures a body and fits it to the canvas. */
+export const pour = (field: Field, sides: number): Mold => {
+  return fitRadii(cast(field), sides)
 }

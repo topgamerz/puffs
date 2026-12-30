@@ -1,7 +1,9 @@
 import { TAU, lerp } from '../core/geometry.ts'
 import type { Eyes } from '../core/traits.ts'
+import type { Badge } from '../render/badge.ts'
 import type { Glyph } from '../render/glyphs.ts'
 import type { Gesture, GestureSpec } from './gestures.ts'
+import { CHEER, POKE, SHINE } from './gestures.ts'
 import { babble, ease, noise, pace, trace, wave } from './life.ts'
 import type { Pose } from './pose.ts'
 
@@ -18,6 +20,7 @@ export type State =
   | 'confused'
   | 'success'
   | 'error'
+  | 'warning'
   | 'sleeping'
   | 'offline'
   | 'happy'
@@ -54,6 +57,8 @@ export interface StateSpec {
   readonly motion?: Motion
   /** Turns the eyes into something else, or into another pair of eyes. */
   readonly eyes?: Glyph | Eyes
+  /** Default corner sign, which the bot's own `badge` option can change. */
+  readonly badge?: Badge
   /** Hex colour that washes over the body, and how much, from 0 to 1. */
   readonly tint?: readonly [color: string, amount: number]
   /** Gesture performed when the state begins, built in or your own. */
@@ -221,8 +226,8 @@ const confused: StateSpec = {
 }
 
 const success: StateSpec = {
-  enter: 'cheer',
-  every: ['shine', 2.9],
+  enter: CHEER,
+  every: [SHINE, 2.9],
   still: 0.36,
   pose: { arc: 1 },
   motion: (pose, { time }) => {
@@ -245,6 +250,20 @@ const error: StateSpec = {
 
     pose.x += glitch ? wave(time, 0.07) * 1.7 : 0
     pose.tilt += glitch ? wave(time, 0.09) * 2.4 : 0
+  },
+}
+
+const warning: StateSpec = {
+  badge: 'warning',
+  enter: 'shake',
+  still: 0.4,
+  pose: { slant: -0.52, grow: 1.12, open: 0.94 },
+  motion: (pose, { time }) => {
+    const check = wave(time, 3.2)
+
+    pose.yaw = check * 0.32
+    pose.tilt = check * -6
+    pose.glow = 0.2 + wave(time, 0.8) * 0.18
   },
 }
 
@@ -279,7 +298,7 @@ const happy: StateSpec = {
 }
 
 const excited: StateSpec = {
-  enter: 'cheer',
+  enter: CHEER,
   every: ['spin', 5],
   eyes: 'star',
   blinks: false,
@@ -388,7 +407,7 @@ const surprised: StateSpec = {
 }
 
 const angry: StateSpec = {
-  enter: 'poke',
+  enter: POKE,
   tint: ['#f5333f', 0.86],
   still: 0.3,
   pose: { slant: 1, open: 0.9, wide: 1.2, grow: 1.1, glint: 0 },
@@ -428,6 +447,7 @@ export const STATES: Readonly<Record<State, StateSpec>> = {
   confused,
   success,
   error,
+  warning,
   sleeping,
   offline,
   happy,

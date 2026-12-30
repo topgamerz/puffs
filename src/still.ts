@@ -36,8 +36,8 @@ export const stillPose = (
   { rig, state }: Look,
   level?: number,
   attention?: Point,
+  time = state.still ?? 0,
 ): Pose => {
-  const time = state.still ?? 0
   const pose = aim(state, rig.traits, {
     time,
     since: time,
@@ -54,7 +54,7 @@ export const stillPose = (
 const stillFrame = ({ rig, state, glyph }: Look, pose: Pose): Frame => {
   const time = state.still ?? 0
   const frame = paintFrame(
-    rig,
+    { ...rig, still: true },
     pose,
     {
       gaze: gazeOf(rig.traits.eyes, pose, time, glyph),
@@ -97,8 +97,8 @@ export const stillDrawing = (
       PLACEHOLDER,
       `b${hash(markup).toString(36)}${mark}`,
     ),
-    outline: frame.skin!.d as string,
-    pose,
+    frame,
+    rig,
   }
 }
 

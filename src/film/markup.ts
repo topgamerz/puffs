@@ -40,14 +40,20 @@ const movementIn = (
     : undefined
 }
 
+/** What goes around with the stitches of a knitted body. */
+const STITCH = /^(strand|fibre)/
+
 const partOf = (
   steps: Steps,
   movement: Movement | undefined,
   loop: Loop,
+  isStitch: boolean,
 ): Part => {
   const written = Object.keys(steps[0]!)
     .filter((attribute) => !movement || attribute !== 'd')
-    .map((attribute) => writtenPart(steps as Attrs[], attribute, loop))
+    .map((attribute) =>
+      writtenPart(steps as Attrs[], attribute, loop, isStitch),
+    )
 
   return join(movement ? [...written, outlinePart(movement, loop)] : written)
 }
@@ -76,12 +82,24 @@ export const filmMarkup = ({ rig, seconds, times, frames }: Film): string => {
     !fabric,
   )!
 
+  const anchor = anchorPart('gradientTransform', body, loop)
+
   if (fabric) {
-    parts.set('skin', shapePart(body, loop, '', FUZZY))
+    const { pelt, knit } = frames[last]!
+    const still = [anchor.attrs.gradientTransform, pelt!.transform].join(' ')
+
+    parts.set(
+      'skin',
+      knit ? shapePart(body, loop) : shapePart(body, loop, '', FUZZY),
+    )
+    if (knit) parts.set('knit', { attrs: knit as Attrs, animations: '' })
     parts.set('fabric', { attrs: fabricOf(body.shapes.flat()), animations: '' })
     // The body moves in one piece, taking the fabric along with it.
     parts.set('hide', placePart(body, loop))
-    parts.set('pelt', join([]))
+    parts.set(
+      'pelt',
+      knit ? { attrs: { transform: still }, animations: '' } : join([]),
+    )
   } else if (rim) {
     parts.set('skin', shapePart(body, loop))
   }
@@ -95,18 +113,17 @@ export const filmMarkup = ({ rig, seconds, times, frames }: Film): string => {
 
     const movement = key === 'skin' ? body : movementIn(steps, last)
 
-    parts.set(key, partOf(steps, movement, loop))
+    parts.set(key, partOf(steps, movement, loop, STITCH.test(key)))
   }
 
   const frame = Object.fromEntries(
     [...parts].map(([key, { attrs }]) => [key, attrs]),
   )
   const scene = unite(sceneMarkup({ ...rig, still: true }, frame), body, loop)
-  const { attrs, animations } = anchorPart('gradientTransform', body, loop)
   const light = tag(
     'linearGradient',
-    { id: `${rig.id}-t`, ...attrs },
-    animations,
+    { id: `${rig.id}-t`, ...anchor.attrs },
+    anchor.animations,
   )
 
   return (

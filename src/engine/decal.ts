@@ -1,23 +1,13 @@
 import { blob, clamp } from '../core/geometry.ts'
-import type { Matrix } from '../core/matrix.ts'
-import {
-  ORIGIN,
-  SAME,
-  carry,
-  fitOf,
-  middleOf,
-  spreadOf,
-} from '../core/matrix.ts'
+import type { Cast } from '../core/matrix.ts'
+import { SAME, castOf, gapOf, moveOf } from '../core/matrix.ts'
 import type { Point } from '../core/types.ts'
 import { ALONG } from '../render/defs.ts'
+import { shifted } from '../render/fur.ts'
 
-/** The lights of a body, as they were when they were last drawn. */
-export interface Decal {
+/** The lights of a body, and the edge they were drawn along. */
+export interface Decal extends Cast {
   readonly path: string
-  readonly middle: Point
-  /** The edge they were drawn along, around its middle. */
-  readonly shape: readonly Point[]
-  readonly spread: Matrix
 }
 
 /** How far lights can be from the edge. They are too soft to tell. */
@@ -40,46 +30,31 @@ export const grainOf = (svg: Element): number => {
   return clamp(WIDE / (width * devicePixelRatio), FINEST, 1)
 }
 
-export const decalOf = (outline: readonly Point[]): Decal => {
-  const middle = middleOf(outline)
-  const spread = spreadOf(outline, middle)
+/** Lights that go along an outline, or a bit inside of it. */
+export const decalOf = (outline: readonly Point[], inset = 0): Decal => {
+  const edge = inset ? shifted(outline, () => -inset) : outline
 
-  return {
-    path: blob(outline),
-    middle,
-    shape: carry(SAME, outline, middle),
-    spread,
-  }
+  return { path: blob(edge), ...castOf(outline) }
 }
 
 /** What takes a decal to a body, unless the body has moved too much for it. */
 export const placeOf = (
-  { middle, shape, spread }: Decal,
+  decal: Decal,
   outline: readonly Point[],
 ): string | undefined => {
-  const goal = middleOf(outline)
-  const fit = fitOf(shape, spread, outline, goal)
+  const { fit, transform, spots } = moveOf(decal, outline)
+  const [middleX, middleY] = decal.middle
   const isLike = fit.every((value, index) => {
     return Math.abs(value - SAME[index]!) < BEND
   })
-  const isNear = carry(fit, shape, ORIGIN).every(([x, y], index) => {
-    const [edgeX, edgeY] = outline[index]!
-    const [fromX, fromY] = shape[index]!
-    const right = x + goal[0] - fromX - middle[0]
-    const down = y + goal[1] - fromY - middle[1]
+  const isNear = spots.every((spot, index) => {
+    const [fromX, fromY] = decal.shape[index]!
+    const right = spot[0] - fromX - middleX
+    const down = spot[1] - fromY - middleY
     const shift = right * Math.cos(FALL) + down * Math.sin(FALL)
 
-    return (
-      Math.abs(shift) < SHIFT &&
-      Math.hypot(x + goal[0] - edgeX, y + goal[1] - edgeY) < LOOSE
-    )
+    return Math.abs(shift) < SHIFT && gapOf(spot, outline[index]!) < LOOSE
   })
 
-  if (!isLike || !isNear) return undefined
-
-  const [[x, y]] = carry(fit, [middle], ORIGIN) as [Point]
-
-  const place = [...fit, goal[0] - x, goal[1] - y]
-
-  return `matrix(${place.map((value) => +value.toFixed(4)).join(' ')})`
+  return isLike && isNear ? transform : undefined
 }

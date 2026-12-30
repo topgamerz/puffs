@@ -89,3 +89,52 @@ export const fitOf = (
 ): Matrix => {
   return multiply(productOf(shape, outline, middle), inverse(spread))
 }
+
+/** An outline, kept to find out later where it has gone. */
+export interface Cast {
+  readonly middle: Point
+  /** The same outline, around its middle. */
+  readonly shape: Outline
+  readonly spread: Matrix
+}
+
+export const castOf = (outline: Outline): Cast => {
+  const middle = middleOf(outline)
+
+  return {
+    middle,
+    shape: carry(SAME, outline, middle),
+    spread: spreadOf(outline, middle),
+  }
+}
+
+interface Move {
+  readonly fit: Matrix
+  readonly transform: string
+  /** Where it leaves each point. */
+  readonly spots: Outline
+}
+
+/** What takes an outline as close as it gets to another one. */
+export const moveOf = (
+  { middle, shape, spread }: Cast,
+  outline: Outline,
+): Move => {
+  const [goalX, goalY] = middleOf(outline)
+  const fit = fitOf(shape, spread, outline, [goalX, goalY])
+  const [[x, y]] = carry(fit, [middle], ORIGIN) as [Point]
+  const place = [...fit, goalX - x, goalY - y]
+
+  return {
+    fit,
+    transform: `matrix(${place.map((value) => +value.toFixed(4)).join(' ')})`,
+    spots: carry(fit, shape, ORIGIN).map(([right, down]): Point => {
+      return [right + goalX, down + goalY]
+    }),
+  }
+}
+
+/** How far it is from one point to another. */
+export const gapOf = ([x, y]: Point, [toX, toY]: Point): number => {
+  return Math.hypot(toX - x, toY - y)
+}

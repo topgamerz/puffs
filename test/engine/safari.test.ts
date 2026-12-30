@@ -3,6 +3,7 @@ import type { Animation, BotijoElement } from '../../src/engine/animate.ts'
 import { animateBotijo } from '../../src/engine/animate.ts'
 import { isSafari, layOut } from '../../src/engine/safari.ts'
 import { recordBotijo } from '../../src/index.ts'
+import { SHINE } from '../../src/motion/gestures.ts'
 import type { BotijoOptions } from '../../src/options.ts'
 import {
   createSvg,
@@ -115,22 +116,25 @@ test.each([
   },
 )
 
-test('Should keep the hair of a plush bot, one patch at a time', () => {
-  const svg = bring({ finish: 'plush' })
-  const patches = [...svg.querySelectorAll('[data-b^=coat]')]
+test.each(['plush', 'fuzz'] as const)(
+  'Should keep the hair of a %s bot, one patch at a time',
+  (finish) => {
+    const svg = bring({ finish })
+    const patches = [...svg.querySelectorAll('[data-b^=coat]')]
 
-  expect(patches).toHaveLength(3)
-  expect(svg.querySelectorAll('[data-b=bot] use')).toHaveLength(0)
+    expect(patches).toHaveLength(3)
+    expect(svg.querySelectorAll('[data-b=bot] use')).toHaveLength(0)
 
-  for (const patch of patches) {
-    const id = patch.getAttribute('marker-start')!.slice(5, -1)
-    const hair = svg.querySelector(`[id="${id}"] [data-b=shine]`)!
+    for (const patch of patches) {
+      const id = patch.getAttribute('marker-start')!.slice(5, -1)
+      const hair = svg.querySelector(`[id="${id}"] [data-b=shine]`)!
 
-    expect(hair.querySelectorAll('use').length).toBeGreaterThan(0)
-    // Only what goes through a filter is kept.
-    expect(hair.hasAttribute('filter')).toBe(true)
-  }
-})
+      expect(hair.querySelectorAll('use').length).toBeGreaterThan(0)
+      // Only what goes through a filter is kept.
+      expect(hair.closest('[filter]')).not.toBe(null)
+    }
+  },
+)
 
 test.each(['flat', 'line'] as const)(
   'Should draw a %s bot as anywhere else',
@@ -193,7 +197,7 @@ test('Should not paint a light that is off', () => {
   expect(attr(svg, 'light', 'visibility')).toBe('hidden')
   expect(attr(svg, 'gleam', 'visibility')).toBe('hidden')
 
-  svg.play('shine')
+  svg.play(SHINE)
 
   for (let frame = 0; frame < 90; frame++) {
     frames(1)

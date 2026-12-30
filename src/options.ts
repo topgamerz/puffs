@@ -3,6 +3,7 @@ import type { Mold } from './core/mold.ts'
 import type { Shape } from './core/shapes.ts'
 import type { Eyes } from './core/traits.ts'
 import type { State, StateSpec } from './motion/states.ts'
+import type { Badge, BadgeCorner } from './render/badge.ts'
 import type { Finish } from './render/finishes.ts'
 
 /** A colour name or any hex. */
@@ -36,6 +37,12 @@ export interface BotijoOptions {
   eyes?: Eyes
   /** What the bot is made of. Default: `'gloss'`. */
   finish?: Finish
+  /** A dot or sign in the body's finish. Use `'none'` to hide a state's own badge. */
+  badge?: Badge
+  /** Which corner the badge follows. Defaults to `'top-right'`. */
+  badgeCorner?: BadgeCorner
+  /** A separate colour for the badge. A palette name or a hex value. */
+  badgeColor?: Tint
   /** Leaves room for a shadow under the bot. Default: `false`. */
   shadow?: boolean
   /** Width and height. Numbers are pixels. Default: `64`. */

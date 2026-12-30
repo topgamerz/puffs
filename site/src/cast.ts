@@ -1,5 +1,5 @@
 import type { Color, Eyes, Finish, Shape, StateSpec } from 'botijo'
-import { defineState } from 'botijo'
+import { defineGesture, defineState } from 'botijo'
 
 type Look = readonly [shape: Shape, color: Color, eyes: Eyes]
 
@@ -17,6 +17,13 @@ export interface Place {
   readonly idle?: readonly [shape: Shape, delay: number]
 }
 
+/** What a letter does when it changes. */
+export const WIGGLE = defineGesture({
+  seconds: 1.19,
+  kick: { ripple: 9 },
+  track: { tilt: [0, 15, 0, -14, 0, 11, 0, -8, 0, 5, 0, -2, 0, 0, 0] },
+})
+
 export const FIRST: readonly Place[] = [
   {
     place: 'perch',
@@ -25,7 +32,7 @@ export const FIRST: readonly Place[] = [
     alternate: 'glass',
     on: '.type-b',
     delay: 120,
-    state: defineState({ every: ['wiggle', 8.7] }),
+    state: defineState({ every: [WIGGLE, 8.7] }),
     looks: [
       ['star', 'lilac', 'oval'],
       ['cat', 'cobalt', 'dot'],

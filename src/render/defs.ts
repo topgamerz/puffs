@@ -1,7 +1,7 @@
-import { STITCH, crochetPaints } from './crochet.ts'
+import { crochetPaints } from './crochet.ts'
 import { FINISHES } from './finishes.ts'
-import { TUFT, WISP, coatOf } from './fur.ts'
-import { fuzzPaints, fuzzTuft } from './fuzz.ts'
+import { LARGER, TUFT, WISP, coatOf } from './fur.ts'
+import { fluffOf, fluffStroke, fuzzPaints } from './fuzz.ts'
 import type { Attrs, Frame } from './nodes.ts'
 import { live, tag } from './nodes.ts'
 import { outlineMarkup } from './outline.ts'
@@ -101,14 +101,6 @@ const edgePaints = (rig: Rig, frame: Frame): string => {
   ].join('')
 }
 
-/** The same hair, long enough to be seen on a small bot. */
-const SMALL_TUFT = {
-  d: TUFT,
-  transform: 'scale(1.7)',
-  'fill-opacity': 0.75,
-}
-
-/** A stitch or tuft at every point of the outline. */
 const tuftPaint = (id: string, tuft: Attrs): string => {
   return tag(
     'marker',
@@ -127,38 +119,95 @@ const wearing = (id: string): Attrs => {
   return { 'marker-mid': `url(#${id})`, 'marker-end': `url(#${id})` }
 }
 
-const threadsOf = (rig: Rig): readonly [edge: Attrs, pattern: string] => {
-  const { finish, id, small } = rig
+const TENTH = { transform: 'scale(.1)' }
 
-  if (finish === 'crochet') return [STITCH, crochetPaints(rig)]
-  if (finish === 'fuzz') return [fuzzTuft(rig), fuzzPaints(rig)]
+/** The hair of a plush. Only what is long swings loose. */
+const furMarkup = (rig: Rig, frame: Frame): string => {
+  const { id, small, still } = rig
 
-  return [
-    small ? SMALL_TUFT : { d: TUFT },
-    tag('path', { id: `${id}-h`, d: coatOf(small) }),
-  ]
+  if (still) {
+    // Some programs draw no hair on a path that has no fill at all.
+    const loose = { 'fill-opacity': 0, ...wearing(`${id}-w`) }
+
+    return small
+      ? ''
+      : live(frame, 'wisps', 'g', loose, outlineMarkup(rig, frame, {}))
+  }
+
+  const wisp = live(frame, 'wisp', 'path', { ...TENTH, 'fill-opacity': 0.6 })
+
+  return small
+    ? ''
+    : live(frame, 'wisps', 'g', {}, live(frame, 'cut', 'g', {}, wisp))
 }
 
-/** The cut edge and the threads of a fabric. Only long fur swings loose. */
+/** The edge of a body fades away among the fluff that grows on it. */
+const softMarkup = (rig: Rig, frame: Frame): string => {
+  const soft = [
+    [0.8, 0.5],
+    [1.6, 0.35],
+    [2.6, 0.2],
+  ].map(([width, opacity]) => {
+    return outlineMarkup(rig, frame, {
+      fill: 'none',
+      stroke: '#fff',
+      'stroke-width': width,
+      'stroke-opacity': opacity,
+      'marker-mid': 'none',
+      'marker-end': 'none',
+    })
+  })
+
+  return soft.join('')
+}
+
+/** What is left to see of a fabric. All of it goes along with the body. */
+const cutMarkup = (rig: Rig, frame: Frame): string => {
+  const { id, finish, small, still } = rig
+  const isFuzz = finish === 'fuzz'
+  const skin =
+    live(frame, 'skin', 'path', { id: `${id}-p` }) +
+    (isFuzz ? softMarkup(rig, frame) : '')
+
+  if (still) return skin
+
+  const hair = isFuzz
+    ? fluffStroke(small)
+    : { ...TENTH, 'fill-opacity': small ? 0.75 : undefined }
+
+  return live(frame, 'cut', 'g', {}, skin + live(frame, 'fringe', 'path', hair))
+}
+
+/** Markers are the shortest way to put a tuft on every point of an edge. */
+const tuftPaints = ({ id, finish, small, still }: Rig): string => {
+  if (!still) return ''
+  if (finish === 'fuzz') {
+    return tuftPaint(`${id}-k`, {
+      d: fluffOf(small).fringe(0),
+      ...fluffStroke(small),
+    })
+  }
+
+  // The same hair, long enough to be seen on a small bot.
+  const larger = { transform: `scale(${LARGER})`, 'fill-opacity': 0.75 }
+
+  return (
+    tuftPaint(`${id}-k`, { d: TUFT, ...(small && larger) }) +
+    (small ? '' : tuftPaint(`${id}-w`, { d: WISP, 'fill-opacity': 0.5 }))
+  )
+}
+
+/** The cut edge and the threads of a fabric. */
 const fabricPaints = (rig: Rig, frame: Frame): string => {
-  const { id, small } = rig
-  const [edge, pattern] = threadsOf(rig)
-  const loose = rig.finish === 'plush' && !small
-  const wisps = loose
-    ? live(
-        frame,
-        'wisps',
-        'g',
-        // Some programs draw no hair on a path that has no fill at all.
-        { 'fill-opacity': 0, ...wearing(`${id}-w`) },
-        outlineMarkup(rig, frame, {}),
-      )
-    : ''
+  const { id, small, still } = rig
+  const isFuzz = rig.finish === 'fuzz'
 
   return [
     lightPaint(rig, frame),
-    tuftPaint(`${id}-k`, edge),
-    loose ? tuftPaint(`${id}-w`, { d: WISP, 'fill-opacity': 0.5 }) : '',
+    tuftPaints(rig),
+    isFuzz
+      ? fuzzPaints(rig, frame)
+      : tag('path', { id: `${id}-h`, d: coatOf(small) }),
     live(
       frame,
       'fabric',
@@ -168,11 +217,25 @@ const fabricPaints = (rig: Rig, frame: Frame): string => {
         maskUnits: SCREEN,
         'mask-type': 'alpha',
         fill: '#fff',
-        ...wearing(`${id}-k`),
+        ...(still && wearing(`${id}-k`)),
       },
-      live(frame, 'skin', 'path', { id: `${id}-p` }) + wisps,
+      cutMarkup(rig, frame) + (isFuzz ? '' : furMarkup(rig, frame)),
     ),
-    pattern,
+    small ? '' : blur(`${id}-f`, 1.1, 20, 100),
+  ].join('')
+}
+
+const yarnPaints = (rig: Rig, frame: Frame): string => {
+  const { id, small } = rig
+
+  return [
+    lightPaint(rig, frame),
+    tag(
+      'clipPath',
+      { id: `${id}-c` },
+      live(frame, 'skin', 'path', { id: `${id}-p` }),
+    ),
+    crochetPaints(rig, frame),
     small ? '' : blur(`${id}-f`, 1.1, 20, 100),
   ].join('')
 }
@@ -184,6 +247,9 @@ const volumePaints = (rig: Rig, frame: Frame): string => {
     stop(frame, 'dark', 0.42, 0),
     stop(frame, 'dark', 0.9, 1),
   ])
+
+  if (rig.finish === 'crochet') return shade + yarnPaints(rig, frame)
+
   const paints = FINISHES[rig.finish].fabric ? fabricPaints : edgePaints
 
   return shade + paints(rig, frame)

@@ -1,11 +1,12 @@
+import { resample, traceContour } from './contour.ts'
 import { clamp } from './geometry.ts'
 import type { Mold } from './mold.ts'
-import { pour } from './mold.ts'
+import { fitRadii, pour } from './mold.ts'
 import type { Ball, Field, Part } from './sculpt.ts'
 import { fieldOf, melt, nearest } from './sculpt.ts'
 import type { Point } from './types.ts'
 
-/** What a body of your own is made of. */
+/** Balls and necks that melt into a single body. */
 export interface CustomShape {
   /**
    * `[x, y, radius]` for a ball, or `[x, y, radius, x, y, radius]` for a neck
@@ -15,7 +16,30 @@ export interface CustomShape {
   readonly parts: readonly Part[]
   /** How much the parts melt together, from `1` to `12`. Default: `3`. */
   readonly softness?: number
+  readonly contour?: never
+  readonly radii?: never
 }
+
+/** A closed outline, such as a logo. */
+export interface ContourShape {
+  /** Ordered [x, y] vertices in either direction. The last joins the first. */
+  readonly contour: readonly Point[]
+  /** Where to measure from. The centroid is used when it can see the outline. */
+  readonly center?: Point
+  readonly parts?: never
+  readonly radii?: never
+}
+
+/** A body measured from the inside out. */
+export interface RadialShape {
+  /** Positive distances at equal angles, clockwise from the right. */
+  readonly radii: readonly number[]
+  readonly parts?: never
+  readonly contour?: never
+}
+
+/** The three ways to describe a body of your own. */
+export type ShapeDefinition = CustomShape | ContourShape | RadialShape
 
 const BALL: Part = [0, 0, 1]
 const SPREAD = 52
@@ -70,24 +94,7 @@ const limbOf = (part: Part, [heartX, heartY]: Point, scale: number): Field => {
   return nearest(limb.map(fieldOf))
 }
 
-/**
- * Builds a body of your own out of balls that melt into each other. Define it
- * once, outside of your components.
- *
- * @example
- * const mouse = defineShape({
- *   softness: 4,
- *   parts: [
- *     [0, 8, 28],
- *     [-26, -20, 17],
- *     [26, -20, 17],
- *   ],
- * })
- */
-export const defineShape = ({
-  parts,
-  softness = SOFTNESS,
-}: CustomShape): Mold => {
+const sculpt = ({ parts, softness = SOFTNESS }: CustomShape): Mold => {
   const solid = parts.some(isSolid) ? parts.filter(isSolid) : [BALL]
   const balls = solid.flatMap(ballsOf)
   const heart = heartOf(balls)
@@ -98,4 +105,43 @@ export const defineShape = ({
   const limbs = solid.map((part) => limbOf(part, heart, scale))
 
   return pour(melt(limbs, clamp(softness || 0, HARDEST, SOFTEST)), 1)
+}
+
+/** Distances shared by the sculptor's input check and the finished body. */
+export const measurementsOf = (
+  shape: ContourShape | RadialShape,
+): readonly number[] | undefined => {
+  const radii = shape.contour
+    ? traceContour(shape.contour, shape.center)
+    : resample(shape.radii)
+
+  return radii.length &&
+    radii.every((r) => Number.isFinite(r) && r > Number.EPSILON)
+    ? radii
+    : undefined
+}
+
+/**
+ * Builds a body from parts, a polygon or evenly spaced radii. Define it
+ * once, outside of your components. A contour keeps its outermost edge
+ * in each direction. Unusable measurements give a circle.
+ *
+ * @example
+ * const mouse = defineShape({
+ *   softness: 4,
+ *   parts: [
+ *     [0, 8, 28],
+ *     [-26, -20, 17],
+ *     [26, -20, 17],
+ *   ],
+ * })
+ * const kite = defineShape({ contour: [[0, -4], [3, 0], [0, 6], [-3, 0]] })
+ * const flower = defineShape({ radii: [4, 3, 4, 3, 4, 3, 4, 3] })
+ */
+export const defineShape = (shape: ShapeDefinition): Mold => {
+  if (shape.parts) return sculpt(shape)
+
+  const radii = measurementsOf(shape)
+
+  return radii ? fitRadii(radii) : sculpt({ parts: [BALL] })
 }

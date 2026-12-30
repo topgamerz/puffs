@@ -119,10 +119,6 @@ footer::before {
   top: -2px;
 }
 
-.states .gestures {
-  padding-top: 22px;
-}
-
 @media (max-width: 760px) {
   .names .picker {
     margin-top: 36px;

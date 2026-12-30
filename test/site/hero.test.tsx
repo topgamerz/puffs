@@ -125,7 +125,7 @@ test('Should add bots to the title as the page scrolls and clear them on the way
 
   act(() => host.querySelector<HTMLButtonElement>('.shuffle')!.click())
   expect(finishes()).toEqual(new Set(CATALOG.finish))
-  expect(host.querySelector('.sprout pattern[id$="-yarn"]')).not.toBeNull()
+  expect(host.querySelector('.sprout [data-b^=strand]')).not.toBeNull()
 
   scroll(0)
   expect(letters()).toHaveLength(6)
@@ -197,8 +197,8 @@ test('Should show all finishes in two sets of six while paused', () => {
 
 test.each([
   ['first-o', 'gloss', '[data-b=streak]'],
-  ['dot-i', 'crochet', 'pattern[id$="-yarn"]'],
-  ['dot-j', 'fuzz', 'pattern[id$="-nap"]'],
+  ['dot-i', 'crochet', '[data-b^=strand]'],
+  ['dot-j', 'fuzz', '[data-b=coat0]'],
   ['last-o', 'plush', '[data-b=coat0]'],
 ])('Should keep %s in %s when tapped', (place, finish, detail) => {
   render(false)

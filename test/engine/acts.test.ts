@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import type { Act } from '../../src/engine/acts.ts'
 import { gleamOf, ongoing, perform, turnsOf } from '../../src/engine/acts.ts'
 import type { Gesture, GestureSpec } from '../../src/motion/gestures.ts'
-import { GESTURES } from '../../src/motion/gestures.ts'
+import { GESTURES, SHINE } from '../../src/motion/gestures.ts'
 import type { Pose } from '../../src/motion/pose.ts'
 import { REST } from '../../src/motion/pose.ts'
 
@@ -70,10 +70,10 @@ test('Should only take whole turns, to end up facing the front', () => {
 })
 
 test('Should track the sweep of light', () => {
-  const acts = [start('nod', 0), start('shine', 1)]
+  const acts = [start('nod', 0), { spec: SHINE, start: 1 }]
 
   expect(gleamOf([], 1)).toBe(0)
   expect(gleamOf(acts, 1)).toBe(0)
-  expect(gleamOf(acts, 1 + GESTURES.shine.seconds / 4)).toBeCloseTo(0.25)
+  expect(gleamOf(acts, 1 + SHINE.seconds / 4)).toBeCloseTo(0.25)
   expect(gleamOf(acts, 9)).toBe(1)
 })

@@ -7,10 +7,10 @@ const BOX = 100
  * can leave its box on a page, but an image is cut there. Takes the
  * coordinates one after another, as a path does.
  */
-export const viewBoxFor = (
+export const boxFor = (
   coordinates: readonly number[],
   margin = 0,
-): string => {
+): readonly [x: number, y: number, width: number, height: number] => {
   const low = [0, 0]
   const high = [BOX, BOX]
 
@@ -22,5 +22,12 @@ export const viewBoxFor = (
   const side = Math.ceil(Math.max(...high.map((at, axis) => at - low[axis]!)))
   const start = low.map((at, axis) => round((at + high[axis]! - side) / 2))
 
-  return [...start, side, side].join(' ')
+  return [start[0]!, start[1]!, side, side]
+}
+
+export const viewBoxFor = (
+  coordinates: readonly number[],
+  margin?: number,
+): string => {
+  return boxFor(coordinates, margin).join(' ')
 }

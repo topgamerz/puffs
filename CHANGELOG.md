@@ -10,12 +10,33 @@ moves the middle number.
 ### Added
 
 - Two finishes for the components, playground and SVG exports. `crochet`
-  wraps the body in loops of yarn and `fuzz` gives it a coat of fine, short
-  fibres. Both work with one colour or two.
+  works the body in rounds of plump stitches that come around as it turns, and
+  `fuzz` covers it in a tangle of fine, curly fluff. Both work with one colour
+  or two.
+- Badges. Use `badge`, `badgeCorner` and `badgeColor` to pin a dot or sign to
+  any state, including in SVG files and URLs. Each sign has its own silhouette
+  and colour, with the same finish as the body.
+- A `warning` state that looks both ways with a worried frown and brings its own
+  badge.
+- `defineShape` accepts a logo's contour or a list of radii as well as balls.
+  The sculptor lets you paste either list and copy the code for your shape.
+- `poseOf` returns the geometry and colours of a pose for drawing outside
+  the browser. Save the same data as JSON from the playground or sculptor.
 
 ### Changed
 
-- The components weigh about 1.4 kB more, minified and Brotli-compressed.
+- The components weigh about 6 kB more, minified and Brotli-compressed.
+- `plush` takes less of the page's time to move. Its hair goes along with the body
+  and is only drawn again when it bends.
+
+### Removed
+
+- Eleven gestures that looked like another one or were hard to understand. Play
+  the closest one that is left: `spin` instead of `cheer`, `flip` instead of
+  `roll`, `gasp` instead of `doubletake`, `shake` instead of `wiggle`, and `sigh`
+  instead of `bow`, `stretch`, `sneeze` or `melt`. Nothing replaces `poke`, `shine`
+  and `shrug`, but you can build your own with `defineGesture`. In plain
+  JavaScript, playing one of the old names does nothing. The states move as before.
 
 ### Fixed
 

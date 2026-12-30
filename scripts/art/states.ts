@@ -20,6 +20,7 @@ export const CAST: Readonly<Record<State, BotijoOptions>> = {
   confused: { shape: 'bunny', color: 'lime', eyes: 'oval' },
   success: { shape: 'flower', color: 'bubblegum' },
   error: { shape: 'cat', color: 'grape' },
+  warning: { shape: 'hexagon', color: 'grape', eyes: 'big' },
   sleeping: { shape: 'cloud', color: 'teal' },
   offline: { shape: 'egg', color: 'sky', eyes: 'pill' },
   happy: { shape: 'star', color: 'honey' },

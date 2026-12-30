@@ -5,6 +5,7 @@ import { lookOf } from '../../src/look.ts'
 import type { Pose } from '../../src/motion/pose.ts'
 import type { BotijoOptions } from '../../src/options.ts'
 import { sceneMarkup } from '../../src/render/scene.ts'
+import { stillMarkup } from '../../src/still.ts'
 import type { Spot } from '../helpers.ts'
 import { boxOf, frameOf, spotsOf } from '../helpers.ts'
 
@@ -84,23 +85,48 @@ test('Should only leave out the reflections of a matte bot', () => {
 test('Should cut the fur of a plush bot with an edge of hair', () => {
   const svg = draw({ finish: 'plush', shadow: true })
   const edge = svg.querySelector('mask')!
-  const loose = edge.querySelector('[data-b=wisps]')!
   const fur = svg.querySelector(`[mask="url(#${edge.id})"]`)!
-  const tufts = [...svg.querySelectorAll('marker')].map(({ id }) => id)
 
-  expect(tufts).toHaveLength(2)
-  expect(count(loose, '[data-b=skin]')).toBe(1)
-  expect(count(edge, '[data-b=skin]')).toBe(2)
-
-  for (const [index, part] of [edge, loose].entries()) {
-    expect(part.getAttribute('marker-mid')).toBe(`url(#${tufts[index]})`)
-    expect(part.getAttribute('marker-end')).toBe(`url(#${tufts[index]})`)
-  }
-
+  expect(count(edge, '[data-b=skin]')).toBe(1)
+  expect(count(edge, '[data-b=fringe]')).toBe(1)
+  // Long hair swings loose.
+  expect(count(edge, '[data-b=wisps] [data-b=wisp]')).toBe(1)
   expect(count(fur, '[data-b^=coat] use')).toBeGreaterThan(0)
   expect(count(fur, '[data-b=eyeL], [data-b=eyeR], [data-b=shadow]')).toBe(0)
   expect(count(svg, '[data-b=streak], [data-b=spot]')).toBe(0)
-  expect(count(draw({ finish: 'matte' }), 'mask, marker')).toBe(0)
+  expect(count(draw({ finish: 'matte' }), 'mask')).toBe(0)
+})
+
+test.each([
+  ['plush', 96, 2],
+  ['plush', 24, 1],
+  ['fuzz', 96, 1],
+  ['fuzz', 24, 1],
+] as const)(
+  'Should repeat the hair of a still %s bot of %i px on its outline',
+  (finish, size, kinds) => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+
+    svg.innerHTML = stillMarkup({ finish, size })
+
+    const tufts = [...svg.querySelectorAll('marker')].map(({ id }) => id)
+    const worn = [...svg.querySelectorAll('[marker-mid^=url]')]
+
+    expect(tufts).toHaveLength(kinds)
+    expect(count(svg, '[data-b=fringe], [data-b=wisp]')).toBe(0)
+
+    for (const place of ['marker-mid', 'marker-end']) {
+      expect(worn.map((part) => part.getAttribute(place))).toEqual(
+        tufts.map((id) => `url(#${id})`),
+      )
+    }
+  },
+)
+
+test('Should not repeat the hair of a bot that moves, which is slow', () => {
+  for (const finish of CATALOG.finish) {
+    expect(count(draw({ finish }), 'marker')).toBe(0)
+  }
 })
 
 test('Should not take the pointer beyond the body of a plush bot', () => {
@@ -113,61 +139,52 @@ test('Should not take the pointer beyond the body of a plush bot', () => {
   expect(count(touchable[0]!, '*')).toBe(1)
 })
 
-test.each(['plush', 'crochet', 'fuzz'] as const)(
-  'Should leave the outline of a %s bot open for its markers',
+test.each(['plush', 'fuzz'] as const)(
+  'Should leave the outline of a still %s bot open for the hair on it',
   (finish) => {
-    expect(frameOf({ finish }).skin!.d).not.toContain('Z')
-    expect(frameOf({ finish: 'matte' }).skin!.d).toMatch(/Z$/)
+    const [furry, bare] = [finish, 'matte' as const].map((name) => {
+      return /-p"[^>]* d="([^"]+)"/.exec(stillMarkup({ finish: name }))![1]
+    })
+
+    expect(furry).not.toContain('Z')
+    expect(bare).toMatch(/Z$/)
   },
 )
 
-test.each(['crochet', 'fuzz'] as const)(
-  'Should cut a %s pattern to the body and leave the eyes above it',
-  (finish) => {
+test.each([
+  ['crochet', '[clip-path]', '[data-b=strand], [data-b=fibre]'],
+  ['fuzz', '[mask]', '[data-b^=coat] use'],
+] as const)(
+  'Should cut %s to the body and leave the eyes above it',
+  (finish, cut, surface) => {
     const svg = draw({ finish, color: ['mint', 'teal'] })
-    const body = svg.querySelector('[mask]')!
-    const tile = svg.querySelector('pattern')!
+    const body = svg.querySelector(cut)!
 
-    expect(tile.getAttribute('patternUnits')).toBe('userSpaceOnUse')
-    expect(count(body, `[fill="url(#${tile.id})"]`)).toBeGreaterThan(0)
+    expect(count(body, surface)).toBeGreaterThan(1)
     expect(count(body, '[data-b=eyeL], [data-b=eyeR]')).toBe(0)
     expect(count(svg, '[data-b=shade] [data-b=eyeL]')).toBe(1)
     expect(count(svg, '[data-b=wisps], [data-b=streak]')).toBe(0)
-    expect(count(svg, 'marker')).toBe(1)
   },
 )
 
-test('Should give small bots coarser stitches and fewer fibres', () => {
-  const sizes = [24, 96]
-  const [coarse, fine] = sizes.map((size) => {
-    const tile = draw({ finish: 'crochet', size }).querySelector('pattern')!
-
-    return Number(tile.getAttribute('height'))
+test('Should centre the fluff on a shape with one long arm', () => {
+  const shape = defineShape({
+    parts: [
+      [0, 0, 25],
+      [280, 280, 3],
+    ],
+    softness: 1,
   })
-  const [small, large] = sizes.map((size) => draw({ finish: 'fuzz', size }))
+  const { skin, pelt } = frameOf(
+    { shape, finish: 'fuzz' },
+    { yaw: 0, pitch: 0 },
+  )
+  const edge = boxOf(spotsOf(String(skin!.d)))
+  const [x, y] = spotsOf(String(pelt!.transform))[0]!
 
-  expect(coarse).toBeGreaterThan(fine!)
-  expect(small!.innerHTML.length).toBeLessThan(large!.innerHTML.length)
+  expect(Math.abs(x - edge.x)).toBeLessThan(3)
+  expect(Math.abs(y - edge.y)).toBeLessThan(3)
 })
-
-test.each(['crochet', 'fuzz'] as const)(
-  'Should centre the %s pattern on a shape with one long arm',
-  (finish) => {
-    const shape = defineShape({
-      parts: [
-        [0, 0, 25],
-        [280, 280, 3],
-      ],
-      softness: 1,
-    })
-    const { skin, pelt } = frameOf({ shape, finish }, { yaw: 0, pitch: 0 })
-    const edge = boxOf(spotsOf(String(skin!.d)))
-    const [x, y] = spotsOf(String(pelt!.transform))[0]!
-
-    expect(Math.abs(x - edge.x)).toBeLessThan(3)
-    expect(Math.abs(y - edge.y)).toBeLessThan(3)
-  },
-)
 
 test('Should sink the eyes into the fur', () => {
   const svg = draw({ finish: 'plush' })

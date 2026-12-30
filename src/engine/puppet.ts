@@ -1,4 +1,5 @@
 import { TAU, blob, isSound } from '../core/geometry.ts'
+import type { Point } from '../core/types.ts'
 import { lookOf } from '../look.ts'
 import { leapOf } from '../motion/attention.ts'
 import { morph } from '../motion/form.ts'
@@ -12,6 +13,7 @@ import type { Body } from '../render/body.ts'
 import type { Pen } from '../render/eyes.ts'
 import { FINISHES } from '../render/finishes.ts'
 import { bodyFor, paintFrame } from '../render/frame.ts'
+import { TRIM } from '../render/fuzz.ts'
 import type { Attrs, Frame } from '../render/nodes.ts'
 import type { Rig } from '../render/rig.ts'
 import { sceneMarkup } from '../render/scene.ts'
@@ -21,6 +23,7 @@ import { decalOf, grainOf, placeOf } from './decal.ts'
 import { collect, patch } from './dom.ts'
 import type { Shot } from './drift.ts'
 import { driftOf } from './drift.ts'
+import { fringeOf, tuftsOf } from './fringe.ts'
 import { blinking, chaseGaze, goalOf } from './gaze.ts'
 import { isInvited, targetOf } from './intent.ts'
 import type { Puppet } from './posture.ts'
@@ -80,7 +83,7 @@ const shotOf = (puppet: Puppet): Shot => {
 export const frameOf = <Ink>(puppet: Puppet, pen: Pen<Ink>): Frame<Ink> => {
   const { rig, pose, moment } = shotOf(puppet)
 
-  return paintFrame(rig, pose, moment, pen)
+  return paintFrame({ ...rig, still: true, film: true }, pose, moment, pen)
 }
 
 /** Small bots have nothing that takes long to draw. */
@@ -97,7 +100,11 @@ const shown = (attrs: Attrs = {}): Attrs => {
 const light = (puppet: Puppet, frame: Frame, { outline }: Body): Frame => {
   const place = puppet.decal && placeOf(puppet.decal, outline)
 
-  if (!place) puppet.decal = decalOf(outline)
+  if (!place) {
+    const isFuzz = puppet.look.rig.finish === 'fuzz'
+
+    puppet.decal = decalOf(outline, isFuzz ? TRIM : 0)
+  }
 
   return {
     ...frame,
@@ -108,16 +115,33 @@ const light = (puppet: Puppet, frame: Frame, { outline }: Body): Frame => {
   }
 }
 
-const develop = (puppet: Puppet): Frame => {
+/** What grows on the edge of a fabric moves along with it, if it can. */
+const grow = (puppet: Puppet, edge: readonly Point[], slack: number): Frame => {
+  const tufts = tuftsOf(puppet.look.rig, slack)
+
+  puppet.fringe = fringeOf(puppet.fringe, edge, tufts, slack)
+
+  return puppet.fringe.frame
+}
+
+const develop = (puppet: Puppet, slack = 0): Frame => {
   const shot = shotOf(puppet)
   const { rig, pose, moment } = shot
   const body = bodyFor(rig, pose, moment)
-  const frame = paintFrame(rig, pose, moment, blob, body)
-  const isLit = hasDecals(puppet) && FINISHES[rig.finish].rim
+  const growing: Rig = {
+    ...rig,
+    slack,
+    grow: (edge) => grow(puppet, edge, slack),
+  }
+  const frame = paintFrame(growing, pose, moment, blob, body)
+  const { fabric, rim } = FINISHES[rig.finish]
 
   puppet.shot = shot
 
-  return isLit ? light(puppet, frame, body) : frame
+  // The lights of a fabric are many, so nobody would draw all of them again.
+  return fabric || (rim && hasDecals(puppet))
+    ? light(puppet, frame, body)
+    : frame
 }
 
 const rebuild = (puppet: Puppet): void => {
@@ -137,8 +161,11 @@ export const changeIn = (puppet: Puppet): number => {
   return driftOf(puppet.shot!, shotOf(puppet))
 }
 
-/** Draws a bot again, the way it is now. */
-export const repaint = (puppet: Puppet): void => {
+/**
+ * Draws a bot again, the way it is now. What nobody can tell is `slack` units
+ * from its place can wait.
+ */
+export const repaint = (puppet: Puppet, slack?: number): void => {
   const { frame, nodes } = puppet
 
   if (!frame || !nodes) {
@@ -147,7 +174,7 @@ export const repaint = (puppet: Puppet): void => {
     return
   }
 
-  puppet.frame = develop(puppet)
+  puppet.frame = develop(puppet, slack)
   patch(nodes, frame, puppet.frame)
   layOut(puppet.svg)
 }
@@ -286,6 +313,7 @@ export const createPuppet = (
     frame: undefined,
     nodes: undefined,
     decal: undefined,
+    fringe: undefined,
   }
 
   if (isDrawn) puppet.shot = shotOf(puppet)

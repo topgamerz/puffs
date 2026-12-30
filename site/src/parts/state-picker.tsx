@@ -2,7 +2,7 @@ import type { State } from 'botijo'
 import { CATALOG } from 'botijo'
 import type { KeyboardEvent, ReactElement } from 'react'
 import { useId, useRef, useState } from 'react'
-import { EXAMPLES } from '../expressions.ts'
+import { STATES } from '../expressions.ts'
 import type { Recipe } from '../recipe.ts'
 import { optionsOf } from '../recipe.ts'
 import { Bot } from './bot.tsx'
@@ -83,7 +83,7 @@ export const StatePicker = ({
         <Bot {...options} size={56} animate={false} shadow={false} />
         <span aria-live="polite">
           <strong>{state}</strong>
-          {EXAMPLES[state][1]}
+          {STATES[state]}
         </span>
         <Icon name="chevron" />
       </button>

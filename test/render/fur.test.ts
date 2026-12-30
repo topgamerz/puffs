@@ -3,7 +3,13 @@ import { CATALOG } from '../../src/catalog.ts'
 import { TAU } from '../../src/core/geometry.ts'
 import { moldOf } from '../../src/core/shapes.ts'
 import type { Point } from '../../src/core/types.ts'
-import { COAT, coatOf, evenly, fabricOf } from '../../src/render/fur.ts'
+import {
+  COAT,
+  coatOf,
+  evenly,
+  fabricOf,
+  shifted,
+} from '../../src/render/fur.ts'
 import { numbersOf } from '../helpers.ts'
 
 const AHEAD: Point = [0, 0]
@@ -115,4 +121,19 @@ test('Should cut fabric with room for the longest hair, in steps', () => {
     ...fabric,
     y: 0,
   })
+})
+
+test('Should move every point of an edge straight out of it', () => {
+  const square: Point[] = [
+    [0, 0],
+    [10, 0],
+    [10, 10],
+    [0, 10],
+  ]
+  const [corner] = shifted(square, () => Math.SQRT2)
+
+  expect(corner![0]).toBeCloseTo(-1)
+  expect(corner![1]).toBeCloseTo(-1)
+  // A body can shrink until all of its points are in the same place.
+  expect(shifted([[5, 5]], () => 3)).toEqual([[5, 5]])
 })

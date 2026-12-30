@@ -2,8 +2,12 @@ import type { Point } from './core/types.ts'
 import { known } from './look.ts'
 import { attentionOf } from './motion/attention.ts'
 import type { BotijoOptions, Spot } from './options.ts'
+import { reachOf } from './render/badge.ts'
+import type { Outline } from './render/eyes.ts'
 import { FLUFF, SWING } from './render/fur.ts'
+import type { Frame } from './render/nodes.ts'
 import { tag } from './render/nodes.ts'
+import type { Rig } from './render/rig.ts'
 import { OUTLINE } from './render/scene.ts'
 import { DEFAULT_SIZE, svgAttrs } from './render/svg.ts'
 import { viewBoxFor } from './render/view-box.ts'
@@ -31,8 +35,36 @@ const MARGINS = {
   gloss: 0,
   line: OUTLINE / 2,
   plush: FLUFF + SWING,
-  crochet: 2.6,
-  fuzz: 6.8,
+  crochet: 1,
+  fuzz: 6,
+}
+
+const numbersIn = (value: unknown): number[] => {
+  return String(value)
+    .match(/-?[\d.]+/g)!
+    .map(Number)
+}
+
+/** A still and a film need room for the whole body, including its badge. */
+export const coordinatesOf = (
+  { skin, bot, badge }: Frame<Outline>,
+  rig: Rig,
+): number[] => {
+  const outline = skin!.d
+  const coordinates =
+    typeof outline === 'string'
+      ? numbersIn(outline)
+      : (outline as Outline).flat()
+  const offset = numbersIn(bot!.transform)
+
+  if (rig.badge) {
+    const [x, y] = numbersIn(badge!.transform) as [number, number]
+    const radius = reachOf(rig.badge)
+
+    coordinates.push(x - radius, y - radius, x + radius, y + radius)
+  }
+
+  return coordinates.map((value, axis) => value + offset[axis % 2]!)
 }
 
 /** A file of its own, with room for all the coordinates of its body. */

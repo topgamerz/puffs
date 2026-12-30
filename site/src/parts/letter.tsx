@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react'
 import type { Place } from '../cast.ts'
+import { WIGGLE } from '../cast.ts'
 import type { Grip } from '../flight.ts'
 import { flight, grab, position, pull } from '../flight.ts'
 import { Bot, Moving } from './bot.tsx'
@@ -181,7 +182,7 @@ export const Letter = ({
         if (event.detail && wasDragged.current) return
 
         setIndex(index + 1)
-        element.current?.play('wiggle')
+        element.current?.play(WIGGLE)
       }}
     >
       <Bot

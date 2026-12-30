@@ -1,4 +1,5 @@
 import { TAU, clamp, lerp } from './geometry.ts'
+import type { Point } from './types.ts'
 
 export type Ball = readonly [x: number, y: number, radius: number]
 
@@ -20,6 +21,16 @@ export type Part =
 export type Field = (x: number, y: number) => number
 
 export const RAYS = 72
+
+/** Clockwise from the right, one unit vector per point of the outline. */
+export const DIRECTIONS: readonly Point[] = /* @__PURE__ */ Array.from(
+  { length: RAYS },
+  (_, ray): Point => {
+    const angle = (ray / RAYS) * TAU
+
+    return [Math.cos(angle), Math.sin(angle)]
+  },
+)
 
 const REACH = 200
 const STRIDES = 60
@@ -96,10 +107,7 @@ export const facets = (
  * afar, as long a stride as the field allows, up to the first edge it meets.
  */
 export const cast = (field: Field): number[] => {
-  return Array.from({ length: RAYS }, (_, ray) => {
-    const angle = (ray / RAYS) * TAU
-    const cos = Math.cos(angle)
-    const sin = Math.sin(angle)
+  return DIRECTIONS.map(([cos, sin]) => {
     let reach = REACH
 
     for (let stride = 0; stride < STRIDES; stride++) {

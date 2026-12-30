@@ -26,3 +26,8 @@ test('Should jump between texts that have nothing in common', () => {
   expect(mix('1 2', '1 2 3', 0.4)).toBe('1 2')
   expect(mix('1 2', '1 2 3', 0.6)).toBe('1 2 3')
 })
+
+test('Should keep two numbers apart when one of them loses its sign', () => {
+  expect(mix('M5 4', 'M5-2', 0.25)).toBe('M5 2.5')
+  expect(mix('M5 4', 'M5-2', 0.75)).toBe('M5-.5')
+})

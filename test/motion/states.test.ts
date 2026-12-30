@@ -55,9 +55,9 @@ test.each(states)(
 test('Should only ask for colours and gestures that exist', () => {
   const specs = Object.values(STATES)
   const tints = specs.flatMap(({ tint }) => tint?.[0] ?? [])
-  const gestures = specs.flatMap(({ enter, every }) => {
-    return [enter ?? [], every?.[0] ?? []].flat()
-  })
+  const gestures = specs
+    .flatMap(({ enter, every }) => [enter, every?.[0]])
+    .filter((gesture) => typeof gesture === 'string')
 
   expect(tints.length).toBeGreaterThan(0)
   expect(tints.every(isHex)).toBe(true)

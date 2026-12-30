@@ -2,9 +2,12 @@ import { expect, test } from 'vitest'
 import type { Matrix } from '../../src/core/matrix.ts'
 import {
   carry,
+  castOf,
   fitOf,
+  gapOf,
   inverse,
   middleOf,
+  moveOf,
   multiply,
   sizeOf,
   spreadOf,
@@ -53,4 +56,20 @@ test('Should find the matrix that took a shape somewhere', () => {
   expect(fitOf(SHAPE, spreadOf(SHAPE, ORIGIN), moved, [30, 40])).toEqual(
     near(LEAN),
   )
+})
+
+test('Should find out where an outline has gone, wherever it was', () => {
+  const outline = SHAPE.map(([x, y]): Point => [x + 50, y + 60])
+  const moved = carry(LEAN, outline, ORIGIN).map(([x, y]): Point => {
+    return [x + 30, y + 40]
+  })
+  const { fit, transform, spots } = moveOf(castOf(outline), moved)
+
+  expect(fit).toEqual(near(LEAN))
+  expect(transform).toBe('matrix(1.2 0.3 -0.4 0.9 30 40)')
+  expect(spots).toEqual(moved.map(near))
+})
+
+test('Should know how far it is to a point', () => {
+  expect(gapOf([1, 2], [4, -2])).toBe(5)
 })

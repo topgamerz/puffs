@@ -96,3 +96,18 @@ test('Should import the bot from the framework it is for', () => {
     `<script>\n  import { Botijo } from 'botijo/svelte'\n</script>\n\n${element}`,
   )
 })
+
+test('Should keep the chosen centre for a traced shape and omit unrelated settings', () => {
+  const snippet = shapeSnippet({
+    contour: [
+      [0, 0],
+      [90, 0],
+      [50, 90],
+    ],
+    center: [40, 40],
+  })
+
+  expect(snippet).toContain('center: [40, 40]')
+  expect(snippet).toContain('contour:')
+  expect(snippet).not.toMatch(/radii|softness|parts/)
+})

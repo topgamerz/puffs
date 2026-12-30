@@ -79,7 +79,8 @@ const placeIn = (svg: Element) => svg.querySelector('g:has(> [clip-path])')!
 test.each(CATALOG.state)('Should move like the engine in %s', (state) => {
   const { svg, truths } = show({ state })
   const outline = svg.querySelector('clipPath path')!
-  const [left, right] = [...svg.querySelectorAll('path')].slice(-3)
+  const bot = placeIn(svg).parentElement!
+  const [left, right] = [...bot.querySelectorAll(':scope > path')].slice(-3)
 
   expect(strayOf(outline, truths, 'skin', placeIn(svg))).toBeLessThan(0.6)
   expect(strayOf(left!, truths, 'eyeL')).toBeLessThan(0.6)

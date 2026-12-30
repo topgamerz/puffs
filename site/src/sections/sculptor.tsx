@@ -6,6 +6,9 @@ import { Code } from '../parts/code.tsx'
 import type { Ball } from '../parts/modeler.tsx'
 import { Modeler } from '../parts/modeler.tsx'
 import { Save } from '../parts/save.tsx'
+import type { Measurements } from '../parts/shape-input.tsx'
+import { KITE, PETALS, ShapeInput } from '../parts/shape-input.tsx'
+import { Tabs } from '../parts/tabs.tsx'
 import { shapeSnippet } from '../snippets.ts'
 
 const MOST_BALLS = 8
@@ -39,21 +42,18 @@ const MODELS: Readonly<Record<string, readonly Ball[]>> = {
 export const Sculptor = (): ReactElement => {
   const [balls, setBalls] = useState(MODELS.mouse!)
   const [softness, setSoftness] = useState(4)
-  const custom = useMemo(() => ({ softness, parts: balls }), [softness, balls])
-  const shape = useMemo(() => defineShape(custom), [custom])
-  const snippet = useDeferredValue(shapeSnippet(custom))
-  const options = { shape, color: 'tangerine', eyes: 'dot' } as const
-
-  return (
-    <section className="sculptor" id="sculpt">
-      <div className="heading">
-        <h2>Or sculpt it from scratch</h2>
-        <p>
-          Drag the circles to move them, or pull the handles to resize them. The
-          eyes find the roomiest spot.
-        </p>
-      </div>
-      <div className="studio">
+  const [mode, setMode] = useState(0)
+  const [contour, setContour] = useState<Measurements>(KITE)
+  const [radii, setRadii] = useState<Measurements>(PETALS)
+  const sculpted = useMemo(
+    () => ({ softness, parts: balls }),
+    [softness, balls],
+  )
+  const tabs = [
+    {
+      name: 'Balls',
+      shape: sculpted,
+      content: (
         <div className="worktop">
           <Modeler balls={balls} onBalls={setBalls} />
           <div className="tools">
@@ -102,10 +102,44 @@ export const Sculptor = (): ReactElement => {
             </label>
           </div>
         </div>
+      ),
+    },
+    {
+      name: 'Contour',
+      shape: contour,
+      content: (
+        <ShapeInput key="contour" value={contour} onChange={setContour} />
+      ),
+    },
+    {
+      name: 'Radii',
+      shape: radii,
+      content: <ShapeInput key="radii" value={radii} onChange={setRadii} />,
+    },
+  ]
+  const custom = tabs[mode]!.shape
+  const shape = useMemo(() => defineShape(custom), [custom])
+  const snippet = useDeferredValue(shapeSnippet(custom))
+  const options = { shape, color: 'tangerine', eyes: 'dot' } as const
+
+  return (
+    <section className="sculptor" id="sculpt">
+      <div className="heading">
+        <h2>Or sculpt it from scratch</h2>
+        <p>
+          Drag the circles or resize them by their handles. For a logo, paste
+          its contour or radii. The eyes find the roomiest spot.
+        </p>
+      </div>
+      <div className="studio">
+        <Tabs label="Build the shape" tabs={tabs} selection={[mode, setMode]} />
         <div className="sculpture">
           <div className="clay">
             <Bot {...options} size="100%" follow interactive />
-            <Save options={options} />
+            <div className="exports">
+              <Save options={options} />
+              <Save options={options} json />
+            </div>
           </div>
           <Code label="Code for this shape">{snippet}</Code>
         </div>

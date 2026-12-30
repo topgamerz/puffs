@@ -1,7 +1,7 @@
 {
   "name": "botijo",
   "version": "0.2.0",
-  "description": "Animated SVG avatars for React, Vue, Svelte, Solid, Preact and plain JavaScript. One shape, two eyes, 24 states and zero runtime dependencies.",
+  "description": "Animated SVG avatars for React, Vue, Svelte, Solid, Preact and plain JavaScript. One shape, two eyes, 25 states and zero runtime dependencies.",
   "keywords": [
     "agent",
     "ai",
@@ -220,7 +220,7 @@
       "ignore": [
         "react"
       ],
-      "limit": "19.3 kB"
+      "limit": "24.1 kB"
     },
     {
       "name": "Vue component",
@@ -229,12 +229,12 @@
       "ignore": [
         "vue"
       ],
-      "limit": "19.3 kB"
+      "limit": "24.1 kB"
     },
     {
       "name": "Svelte engine",
       "path": "dist/svelte/engine.js",
-      "limit": "19.3 kB"
+      "limit": "24 kB"
     },
     {
       "name": "Solid component",
@@ -244,7 +244,7 @@
         "solid-js",
         "@solidjs/web"
       ],
-      "limit": "19.4 kB"
+      "limit": "24.3 kB"
     },
     {
       "name": "Preact component",
@@ -253,31 +253,43 @@
       "ignore": [
         "preact"
       ],
-      "limit": "19.3 kB"
+      "limit": "24.1 kB"
     },
     {
       "name": "mountBotijo",
       "path": "dist/index.js",
       "import": "{ mountBotijo }",
-      "limit": "19 kB"
+      "limit": "23.8 kB"
+    },
+    {
+      "name": "defineShape",
+      "path": "dist/index.js",
+      "import": "{ defineShape }",
+      "limit": "2.5 kB"
+    },
+    {
+      "name": "poseOf",
+      "path": "dist/index.js",
+      "import": "{ poseOf }",
+      "limit": "9.6 kB"
     },
     {
       "name": "renderBotijo",
       "path": "dist/index.js",
       "import": "{ renderBotijo }",
-      "limit": "13.4 kB"
+      "limit": "18 kB"
     },
     {
       "name": "recordBotijo",
       "path": "dist/index.js",
       "import": "{ recordBotijo }",
-      "limit": "21 kB"
+      "limit": "26 kB"
     },
     {
       "name": "serveBotijo",
       "path": "dist/server.js",
       "import": "{ serveBotijo }",
-      "limit": "21.9 kB"
+      "limit": "27 kB"
     },
     {
       "name": "createMeter",

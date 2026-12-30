@@ -52,6 +52,13 @@ const dentAt = (angle: number, { angle: center, depth }: Dent): number => {
   return depth * (near - 0.18)
 }
 
+/** How much wider a body gets at each height as it slumps. */
+export const sagAt = (sag: number, y: number): number => {
+  const low = (y + HALF_HEIGHT) / (HALF_HEIGHT * 2)
+
+  return 1 + sag * (low - 0.42) * 0.42
+}
+
 export const bodyOf = (
   mold: Mold,
   pose: Pose,
@@ -70,12 +77,11 @@ export const bodyOf = (
 
   const settle = (x: number, y: number): Point => {
     const above = floor - y
-    const low = (y + HALF_HEIGHT) / (HALF_HEIGHT * 2)
 
     return [
       CENTER +
         shift[0] +
-        x * width * (1 + sag * (low - 0.42) * 0.42) +
+        x * width * sagAt(sag, y) +
         (sway * above) / HALF_HEIGHT,
       CENTER + shift[1] * flip + floor - above * height,
     ]

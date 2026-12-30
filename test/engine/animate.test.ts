@@ -257,7 +257,7 @@ test.each(CATALOG.gesture)('Should never cut %s halfway', (gesture) => {
     svg.play(gesture)
     frames(midway)
 
-    expect(joltAfter(svg, () => svg.play('stretch'))).toBeLessThan(TAKE_OFF)
+    expect(joltAfter(svg, () => svg.play('sigh'))).toBeLessThan(TAKE_OFF)
 
     frames(60)
     svg.play(gesture)
@@ -665,21 +665,24 @@ test('Should let loose hair trail behind a hop and settle down', () => {
   expect(Math.abs(lagOf())).toBeLessThan(0.3)
 })
 
-test.each(['crochet', 'fuzz'] as const)(
+test.each([
+  ['crochet', 'strand', 'd'],
+  ['fuzz', 'coat2', 'transform'],
+] as const)(
   'Should move and dye the %s surface without rebuilding it',
-  (finish) => {
+  (finish, key, change) => {
     const look = { name: 'ada', finish, shape: 'circle' } as const
     const { svg, animation } = bring({ ...look, color: 'sky' })
-    const tile = svg.querySelector('pattern')
-    const start = attr(svg, 'texture', 'transform')
+    const surface = svg.querySelector(`[data-b=${key}]`)
+    const start = attr(svg, key, change)
 
     animation.update({ ...look, color: ['rose', 'honey'] })
     svg.lookAt({ x: 300, y: 40 })
     frames(40)
 
-    expect(attr(svg, 'texture', 'transform')).not.toBe(start)
+    expect(attr(svg, key, change)).not.toBe(start)
     expect(attr(svg, 'deep', 'stop-color')).toBe(COLORS.honey)
-    expect(svg.querySelector('pattern')).toBe(tile)
+    expect(svg.querySelector(`[data-b=${key}]`)).toBe(surface)
   },
 )
 

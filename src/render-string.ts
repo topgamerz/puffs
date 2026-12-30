@@ -1,4 +1,4 @@
-import { attentionWithin, svgMarkup } from './drawing.ts'
+import { attentionWithin, coordinatesOf, svgMarkup } from './drawing.ts'
 import type { BotijoOptions } from './options.ts'
 import { stillDrawing } from './still.ts'
 
@@ -9,15 +9,8 @@ export const stillImage = (
   markup: string
   coordinates: number[]
 } => {
-  const { markup, outline, pose } = stillDrawing(
-    options,
-    attentionWithin(options),
-  )
-  const coordinates = outline.match(/-?[\d.]+/g)!.map((value, axis) => {
-    return Number(value) + (axis % 2 ? pose.y + pose.float : pose.x)
-  })
-
-  return { markup, coordinates }
+  const { markup, frame, rig } = stillDrawing(options, attentionWithin(options))
+  return { markup, coordinates: coordinatesOf(frame, rig) }
 }
 
 /**

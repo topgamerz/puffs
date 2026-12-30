@@ -2,6 +2,18 @@ import { TAU, clamp, lerp } from '../core/geometry.ts'
 import type { Point } from '../core/types.ts'
 import type { Pose } from '../motion/pose.ts'
 import type { Attrs } from './nodes.ts'
+import { tag } from './nodes.ts'
+import type { Rig } from './rig.ts'
+
+/** What grows on a point of an edge that goes at an angle, in tenths. */
+export type Tuft = (angle: number) => string
+
+/** Turns a point around the one where a tuft grows, and rounds it. */
+export const turned = ([x, y]: Point, angle: number): Point => {
+  const [cos, sin] = [Math.cos(angle), Math.sin(angle)]
+
+  return [Math.round(x * cos - y * sin), Math.round(x * sin + y * cos)]
+}
 
 /** How far the longest hairs stick out of a body, and how far they swing. */
 export const FLUFF = 4.8
@@ -12,6 +24,41 @@ export const TUFT =
   'M-2.7 2-2.9-1.8-2.1 .3-1.9-2-1.5-.1-1.6-1.4-.9 .6-.3-1.6-.3 0 0-1.5 .3 .4 .7-1.4 .9 .6 .9-1.6 1.5 .3 1.4-2.2 2.1-.2 2.4-2 2.7 2'
 export const WISP =
   'M-4 2-4.6-3.7-3.5 .3-4.1-4.5-3 .2-2.7-3.7-2.5 .1-2.6-3.2-2-.1-2.4-3.6-1.5 0-.7-3.6-1 .5-1.3-4.3-.5 0-.2-3.8 0 .4-.1-4.4 .5 .6 .2-4 1-.1 .4-3.6 1.5-.3 1.8-3 2 0 3.1-3.4 2.5-.3 1.9-4.2 3-.2 4.1-3.4 3.5 .4 4.3-4.7 4 2'
+
+/** The same hair for an edge that moves, turned to go along with it. */
+const combed = (path: string, scale = 1): Tuft => {
+  return (angle) => {
+    let [atX, atY] = [0, 0]
+    const spots = path.match(/-?[\d.]+/g)!.map((value) => +value * scale * 10)
+    const moves = spots.flatMap((value, index) => {
+      if (index % 2) return []
+
+      const [x, y] = turned([value, spots[index + 1]!], angle)
+      const move = [x - atX, y - atY]
+
+      atX = x
+      atY = y
+
+      return move
+    })
+
+    return `m${moves.join(' ')}`.replaceAll(' -', '-')
+  }
+}
+
+/** How much larger the hair of the edge is on a small bot, to be seen. */
+export const LARGER = 1.7
+
+const FUR = {
+  fringe: /* @__PURE__ */ combed(TUFT),
+  wisp: /* @__PURE__ */ combed(WISP),
+}
+const SMALL_FUR = { fringe: /* @__PURE__ */ combed(TUFT, LARGER) }
+
+/** What grows on the edge of a plush. Only long hair swings loose. */
+export const furOf = (small: boolean): Readonly<Record<string, Tuft>> => {
+  return small ? SMALL_FUR : FUR
+}
 
 /** Fabric is cut in steps, so it does not change with every breath. */
 const CUT = 10
@@ -80,6 +127,7 @@ export const evenly = (
   edge: readonly Point[],
   radii: readonly number[],
   [right, down]: Point,
+  mess: number = MESS,
 ): Point[] => {
   const count = radii.length
   const angle = Math.cos(TAU / count)
@@ -93,7 +141,7 @@ export const evenly = (
   let start = 0
 
   return radii.map((_, tuft): Point => {
-    const part = (tuft + 0.5 + MESS * Math.sin(tuft ** 2)) / count
+    const part = (tuft + 0.5 + mess * Math.sin(tuft ** 2)) / count
     const way = part * TAU
     const along = part * whole + down * Math.cos(way) - right * Math.sin(way)
 
@@ -107,6 +155,21 @@ export const evenly = (
     const amount = (along - start) / lengths.at(ray % count)!
 
     return [lerp(x, toX, amount), lerp(y, toY, amount)]
+  })
+}
+
+/** Moves every point of an edge outwards. They go around clockwise. */
+export const shifted = (
+  edge: readonly Point[],
+  amountAt: (index: number) => number,
+): Point[] => {
+  return edge.map(([x, y], index): Point => {
+    const [fromX, fromY] = edge.at(index - 1)!
+    const [toX, toY] = edge[(index + 1) % edge.length]!
+    const length = Math.hypot(toX - fromX, toY - fromY) || 1
+    const amount = amountAt(index) / length
+
+    return [x + (toY - fromY) * amount, y - (toX - fromX) * amount]
   })
 }
 
@@ -128,7 +191,7 @@ export const randomBetween = (seed: number) => {
   }
 }
 
-const step = (angle: number, length: number): Point => {
+export const step = (angle: number, length: number): Point => {
   return [
     Math.round(Math.cos(angle) * length),
     Math.round(Math.sin(angle) * length),
@@ -170,4 +233,32 @@ let smallCoat = ''
 /** Every bot wears the same coat, so it is only combed once. */
 export const coatOf = (small: boolean): string => {
   return small ? (smallCoat ||= comb(FEW_TUFTS)) : (coat ||= comb(TUFTS))
+}
+
+/** How much each layer of hair is turned from the one below. */
+const LAYER_TURN = 256
+/** A small bot has less hair, but thicker, or it would look shaved. */
+const SMALL_HAIR = 2.3
+
+/** The hair of each patch, which goes where the patch goes. */
+export const hairOf = ({ id, small }: Rig): string[] => {
+  let layer = 0
+
+  return COAT.map(({ scale, thick, layers }) => {
+    const count = small ? Math.ceil(layers / 2) : layers
+    const hair = Array.from({ length: count }, () => {
+      const turn = (layer++ * LAYER_TURN) % 360
+
+      return tag('use', { href: `#${id}-h`, transform: `rotate(${turn})` })
+    })
+
+    return tag(
+      'g',
+      {
+        transform: `scale(${scale})`,
+        'stroke-width': small ? thick * SMALL_HAIR : thick,
+      },
+      hair.join(''),
+    )
+  })
 }

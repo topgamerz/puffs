@@ -343,3 +343,28 @@ test.each(['pearl', 'crochet', 'fuzz'] as const)(
     expect(link.href).toContain(`finish=${finish}`)
   },
 )
+
+test('Should share the badge, its colour and corner in the preview URL', async () => {
+  await show('ada')
+  await press('animate')
+  await press('badge')
+  await press('badgeCorner')
+  await press('badgeColor')
+  await write('[aria-label=badge]', 'error')
+  await write('[aria-label=badgeCorner]', 'top-left')
+  await write('[aria-label=badgeColor]', 'honey')
+
+  expect(spelled()).toContain(
+    '&badge=error&badgeCorner=top-left&badgeColor=honey',
+  )
+  expect(drawing()).toBe(
+    renderBotijo({
+      name: 'ada',
+      state: 'love',
+      color: 'sky',
+      badge: 'error',
+      badgeCorner: 'top-left',
+      badgeColor: 'honey',
+    }),
+  )
+})

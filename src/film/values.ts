@@ -36,15 +36,20 @@ export const parse = (text: string): Values => {
   }
 }
 
-export const print = ({ pieces, isHex, numbers }: Values): string => {
+export const print = (
+  { pieces, isHex, numbers }: Values,
+  decimals = 2,
+): string => {
   let text = pieces[0]!
   let next = 0
 
   for (const [index, hex] of isHex.entries()) {
     const taken = numbers.slice(next, next + (hex ? 3 : 1))
+    const token = hex ? hexOf(taken) : short(taken[0]!, decimals)
+    // Two numbers may have had nothing but a minus sign between them.
+    const isStuck = index > 0 && !pieces[index] && !token.startsWith('-')
 
-    text += hex ? hexOf(taken) : short(taken[0]!)
-    text += pieces[index + 1]!
+    text += (isStuck ? ' ' : '') + token + pieces[index + 1]!
     next += taken.length
   }
 

@@ -63,7 +63,11 @@
 }
 
 .all-states:not([hidden]) {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.all-states .variant {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .thumbs {
@@ -204,10 +208,6 @@
   .variants:has(> :nth-child(9)) .bot {
     max-width: min(15cqi, 56px);
   }
-
-  .all-states:not([hidden]) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 @container (360px <= width < 530px) {
@@ -231,10 +231,18 @@
     padding-inline: 1px;
     font-size: 13px;
   }
+
+  .all-states .variant {
+    letter-spacing: -0.025em;
+  }
 }
 
 @container (width < 295px) {
   .variant {
     font-size: 12px;
+  }
+
+  .all-states .variant {
+    font-size: clamp(11px, 4.2cqi, 12px);
   }
 }

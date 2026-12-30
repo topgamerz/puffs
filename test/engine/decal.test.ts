@@ -6,7 +6,7 @@ import type { Pose } from '../../src/motion/pose.ts'
 import { REST } from '../../src/motion/pose.ts'
 import { bodyOf } from '../../src/render/body.ts'
 import { INTACT } from '../../src/still.ts'
-import { createSvg, numbersOf } from '../helpers.ts'
+import { createSvg, depthOf, numbersOf, spotsOf } from '../helpers.ts'
 
 const edgeOf = (pose: Partial<Pose> = {}, time = 0): readonly Point[] => {
   const mold = moldOf('bunny')
@@ -94,4 +94,17 @@ test('Should not blur more pixels than a bot has, nor too few', () => {
   expect(grainOf(width(40))).toBe(1)
   expect(grainOf(width(0))).toBe(1)
   expect(grainOf(width(2000, 2))).toBe(0.125)
+})
+
+test('Should draw the lights inside of what grows on an edge', () => {
+  const edge = edgeOf()
+  const outside = spotsOf(decalOf(edge).path.replace('Z', ''))
+  const inside = spotsOf(decalOf(edge, 1.4).path.replace('Z', ''))
+
+  for (const [index, [x, y]] of inside.entries()) {
+    const [fromX, fromY] = outside[index]!
+
+    expect(Math.hypot(x - fromX, y - fromY)).toBeCloseTo(1.4, 0)
+    expect(depthOf(outside, [x, y])).toBeGreaterThan(0.9)
+  }
 })

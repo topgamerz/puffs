@@ -16,10 +16,14 @@ const ENTRIES: readonly Entry[] = [
     'Soft, fluffy fur',
     { shape: 'pebble', color: 'rose', eyes: 'oval' },
   ],
-  ['crochet', 'Loops of yarn', { shape: 'bunny', color: 'lilac', eyes: 'dot' }],
+  [
+    'crochet',
+    'Stitch after stitch',
+    { shape: 'bunny', color: 'lilac', eyes: 'dot' },
+  ],
   [
     'fuzz',
-    'Short, fine fibres',
+    'Fine, curly fluff',
     { shape: 'squircle', color: 'peach', eyes: 'pill' },
   ],
   [

@@ -1,16 +1,14 @@
 import { clamp } from './core/geometry.ts'
 import { hash } from './core/hash.ts'
-import { svgMarkup } from './drawing.ts'
+import { coordinatesOf, svgMarkup } from './drawing.ts'
 import { calmMarkup } from './film/calm.ts'
 import type { Routine } from './film/loops.ts'
 import { routineOf } from './film/loops.ts'
 import { filmMarkup } from './film/markup.ts'
 import type { Film } from './film/record.ts'
 import { record } from './film/record.ts'
-import { parse } from './film/values.ts'
 import type { BotijoOptions } from './options.ts'
 import { renderBotijo, stillImage } from './render-string.ts'
-import type { Outline } from './render/eyes.ts'
 
 const PLACEHOLDER = 'botijo'
 const SLOWEST = 0.1
@@ -47,16 +45,6 @@ export const livingMarkup = (film: Film, still: string): string => {
   return markup.replaceAll(PLACEHOLDER, `f${hash(markup).toString(36)}`)
 }
 
-/** Every coordinate a body goes through. It goes where its group does. */
-const wayOf = ({ frames }: Film): number[] => {
-  return frames.flatMap(({ skin, bot }) => {
-    const { numbers } = parse(String(bot!.transform))
-    const [across, down] = numbers as [number, number]
-
-    return (skin!.d as Outline).flatMap(([x, y]) => [x + across, y + down])
-  })
-}
-
 /**
  * Draws a bot as a standalone SVG string that moves by itself, for an `<img>`
  * or anywhere else without scripts. It plays its state in a loop, and holds
@@ -69,10 +57,7 @@ export const recordBotijo = (options: BotijoOptions = {}): string => {
 
   const film = filmOf(options)
   const { markup, coordinates } = stillImage(options)
+  const way = film.frames.flatMap((frame) => coordinatesOf(frame, film.rig))
 
-  return svgMarkup(
-    options,
-    livingMarkup(film, markup),
-    wayOf(film).concat(coordinates),
-  )
+  return svgMarkup(options, livingMarkup(film, markup), way.concat(coordinates))
 }

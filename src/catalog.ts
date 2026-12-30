@@ -6,6 +6,8 @@ import type { Gesture } from './motion/gestures.ts'
 import { GESTURES } from './motion/gestures.ts'
 import type { State } from './motion/states.ts'
 import { STATES } from './motion/states.ts'
+import type { Badge, BadgeCorner } from './render/badge.ts'
+import { BADGES, CORNERS } from './render/badge.ts'
 import type { Finish } from './render/finishes.ts'
 import { FINISHES } from './render/finishes.ts'
 
@@ -16,6 +18,8 @@ export interface Catalog {
   readonly color: readonly Color[]
   readonly eyes: readonly Eyes[]
   readonly finish: readonly Finish[]
+  readonly badge: readonly Badge[]
+  readonly badgeCorner: readonly BadgeCorner[]
 }
 
 const keysOf = <Key extends string>(
@@ -34,6 +38,8 @@ const listAll = (): Catalog => {
     color: keysOf(color),
     eyes: keysOf(eyes),
     finish: keysOf(FINISHES),
+    badge: ['none', ...keysOf(BADGES)],
+    badgeCorner: keysOf(CORNERS),
   }
 }
 

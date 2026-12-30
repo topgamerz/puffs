@@ -113,7 +113,7 @@ type Option = readonly [name: string, type: string, does: string]
 
 const OPTIONS: readonly Option[] = [
   ['name', 'string', 'Any text. The same name always gives the same botijo.'],
-  ['state', 'State', 'What it is doing. One of 24, or one of yours.'],
+  ['state', 'State', 'What it is doing. One of 25, or one of yours.'],
   ['shape', 'Shape', 'One of 18 bodies, or one of yours. Comes from the name.'],
   [
     'color',
@@ -122,6 +122,13 @@ const OPTIONS: readonly Option[] = [
   ],
   ['eyes', 'Eyes', 'One of 6 pairs. Comes from the name.'],
   ['finish', 'Finish', 'What it is made of. Gloss unless you say otherwise.'],
+  ['badge', 'Badge', 'A dot or sign. Use none to hide the badge of a state.'],
+  [
+    'badgeCorner',
+    'BadgeCorner',
+    'The corner it follows. Top right by default.',
+  ],
+  ['badgeColor', 'Color | #hex', 'Override the colour of the badge.'],
   ['size', 'number | string', 'Pixels, or any CSS length. 64 by default.'],
   ['animate', "boolean | 'hover'", 'Always, never, or under the pointer.'],
   ['follow', 'boolean', 'Looks at the pointer wherever it goes.'],

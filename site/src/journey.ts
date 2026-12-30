@@ -24,8 +24,7 @@ const SWIPE_GAP = 64
 /** Milliseconds that a frame needs to have left to do one more thing. */
 const SPARE = 4
 const TALL = /[A-Z0-9bdfhijklt]/
-const HEADINGS =
-  'main h2, .picker, #states .gesture-heading strong, .ways h3, .good dt'
+const HEADINGS = 'main h2, .picker, .ways h3, .good dt'
 const SPOTS = [0, 0.28, 0.13, 0, 0.34, 0.06, 0.18, 0]
 
 const words = (

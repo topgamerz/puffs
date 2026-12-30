@@ -1,6 +1,7 @@
 import { clamp } from '../core/geometry.ts'
 import { isObject, known, lookOf } from '../look.ts'
-import type { Gesture } from '../motion/gestures.ts'
+import type { Gesture, GestureSpec } from '../motion/gestures.ts'
+import { SHINE } from '../motion/gestures.ts'
 import type { State, StateSpec } from '../motion/states.ts'
 import { ROLL_STEP, STATES } from '../motion/states.ts'
 import type { BotijoOptions } from '../options.ts'
@@ -20,6 +21,7 @@ const SECONDS: Readonly<Record<State, number>> = {
   confused: 4.5,
   success: 2.6,
   error: 4,
+  warning: 3.2,
   sleeping: 9.2,
   offline: 1,
   happy: 3,
@@ -35,8 +37,8 @@ const SECONDS: Readonly<Record<State, number>> = {
 }
 
 /** Gestures that have to come once in every loop. */
-const ENCORES: Readonly<Partial<Record<State, Gesture>>> = {
-  success: 'shine',
+const ENCORES: Readonly<Partial<Record<State, Gesture | GestureSpec>>> = {
+  success: SHINE,
   excited: 'spin',
   scared: 'gasp',
   surprised: 'hop',

@@ -118,7 +118,7 @@ export const animateBotijo = (
       return busy ? changeIn(puppet) / least : Infinity
     },
     draw: () => {
-      if (puppet) repaint(puppet)
+      if (puppet) repaint(puppet, least)
       else rouse()
 
       if (!busy) rest(performer)

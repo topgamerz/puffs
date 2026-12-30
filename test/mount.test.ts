@@ -104,3 +104,42 @@ test('Should leave nothing behind', () => {
 
   expect(document.body.childElementCount).toBe(0)
 })
+
+test('Should move a badge with the body and update it even when motion is off', () => {
+  const screen = fakeScreen()
+  const { element, update, destroy } = mountBotijo(document.body, {
+    shape: 'circle',
+    badge: 'dot',
+    label: 'One new message',
+  })
+  const badge = () => element.querySelector('[data-b=badge]')
+  const at = () => numbersOf(badge()!.getAttribute('transform')!)
+
+  screen.show(true)
+  const start = at()
+  update({ shape: 'bunny' })
+  frames(16)
+  expect(at()).not.toEqual(start)
+  expect(element.getAttribute('aria-label')).toBe('One new message')
+
+  screen.preferStillness(true)
+  update({ badgeCorner: 'bottom-left', badgeColor: '#0af', badge: 'info' })
+  expect(at()[0]).toBeLessThan(50)
+  expect(at()[1]).toBeGreaterThan(50)
+  expect(badge()!.querySelector('stop[stop-color="#0af"]')).not.toBeNull()
+  expect(badge()!.querySelector('[stroke-linecap=round]')).not.toBeNull()
+  update({ finish: 'crochet' })
+  expect(badge()!.querySelector('[fill$="-yarn)"]')).not.toBeNull()
+  expect(badge()!.querySelector('stop[stop-color="#0af"]')).not.toBeNull()
+  update({ finish: 'line' })
+  expect(badge()!.querySelector('mask')).not.toBeNull()
+  expect(badge()!.querySelector('[stroke="#0af"]')).not.toBeNull()
+  update({ badge: 'none' })
+  expect(badge()).toBeNull()
+  update({ state: 'warning', badge: undefined })
+  expect(badge()).not.toBeNull()
+  update({ state: 'idle' })
+  expect(badge()).toBeNull()
+
+  destroy()
+})

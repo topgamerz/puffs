@@ -1,16 +1,18 @@
 import { clamp, round } from '../core/geometry.ts'
 import type { Point } from '../core/types.ts'
 import type { Pose } from '../motion/pose.ts'
+import { badgeOpacity, pinAt } from './badge.ts'
 import type { Body, Dent } from './body.ts'
 import { bodyOf } from './body.ts'
 import type { Gaze, Pen } from './eyes.ts'
-import { eyesFrame } from './eyes.ts'
+import { eyesFrame, faceOf } from './eyes.ts'
 import { fabricFrame } from './fabric-frame.ts'
 import { FINISHES } from './finishes.ts'
 import type { Glyph } from './glyphs.ts'
 import type { Frame } from './nodes.ts'
 import { translate } from './nodes.ts'
 import type { Rig } from './rig.ts'
+import { shadowOf } from './shadow.ts'
 import { soften, spotOf, streakOf } from './shine.ts'
 import type { Tones } from './tones.ts'
 
@@ -27,7 +29,6 @@ export interface Moment {
   readonly lag: Point
 }
 
-const SHADOW_GAP = 7
 const SPOT = 2
 const CROWDED = 12
 const SWEEP = 184
@@ -40,19 +41,6 @@ const tonesFrame = (tones: Tones): Frame => {
     rim: { 'stop-color': tones.rim },
     dark: { 'stop-color': tones.dark },
     glow: { 'stop-color': tones.glow },
-  }
-}
-
-const shadowFrame = ({ figure }: Rig, pose: Pose): Frame => {
-  const near = clamp(1 + (pose.y + pose.float) / 60, 0.3, 1.1)
-
-  return {
-    shadow: {
-      cx: round(50 + figure.shift[0] + pose.x),
-      cy: round(50 + figure.shift[1] + figure.floor + SHADOW_GAP),
-      rx: round(figure.size * 0.7 * near * pose.puff * (1 + pose.squash * 0.5)),
-      'fill-opacity': round(near * 0.55),
-    },
   }
 }
 
@@ -92,6 +80,7 @@ export const paintFrame = <Ink>(
   body: Body = bodyFor(rig, pose, moment),
 ): Frame<Ink> => {
   const { rim, polish, fabric } = FINISHES[rig.finish]
+  const face = faceOf(rig, body, pose, moment.gaze, moment.glyph)
   const frame: Frame<Ink> = {
     ...tonesFrame(rig.tones),
     ...(fabric
@@ -100,10 +89,20 @@ export const paintFrame = <Ink>(
     bot: {
       transform: translate(pose.x, pose.y + pose.float),
     },
-    ...eyesFrame(rig, body, pose, moment.gaze, moment.glyph, pen),
+    ...eyesFrame(face, pen),
   }
 
-  if (rig.shadow) Object.assign(frame, shadowFrame(rig, pose))
+  if (rig.shadow) {
+    const { opacity, ...shadow } = shadowOf(rig, pose)
+
+    frame.shadow = { ...shadow, 'fill-opacity': opacity }
+  }
+  if (rig.badge) {
+    frame.badge = {
+      transform: translate(...pinAt(rig.badge, body.outline, face.eyes)),
+      opacity: badgeOpacity(pose.puff),
+    }
+  }
   if (rim) frame.light = { 'fill-opacity': round(clamp(pose.glow, 0, 1)) }
   if (polish) {
     const room = rig.figure.room * pose.puff

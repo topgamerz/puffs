@@ -9,7 +9,13 @@ const MODULES = {
 
 const CHECKS = `
 const app = new hono.Hono()
-const ada = { name: 'ada', state: 'happy', color: '#ff8800' }
+const ada = { name: 'ada', state: 'happy', color: '#ff8800', badge: 'dot', badgeCorner: 'bottom-left' }
+const logo = botijo.defineShape({ contour: [[0, 0], [4, 0], [0, 3]] })
+const drawing = botijo.poseOf({ ...ada, shape: logo })
+
+assert.equal(drawing.eyes.length, 2)
+assert.equal(drawing.badge.corner, 'bottom-left')
+assert.deepEqual(JSON.parse(JSON.stringify(drawing)), drawing)
 
 app.get('/botijo/:name', ({ req }) => botijoServer.serveBotijo(req.raw))
 

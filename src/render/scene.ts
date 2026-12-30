@@ -1,23 +1,23 @@
+import { badgeMarkup } from './badge-paint.ts'
 import { crochetMarkup } from './crochet.ts'
 import { decalMarkup, stickerMarkup } from './decals.ts'
 import { defsMarkup } from './defs.ts'
 import { FINISHES } from './finishes.ts'
-import { COAT } from './fur.ts'
-import { fuzzMarkup } from './fuzz.ts'
+import { hairOf } from './fur.ts'
+import { feltOf, fuzzMarkup, patchesOf } from './fuzz.ts'
 import { lightsMarkup } from './lights.ts'
 import type { Attrs, Frame } from './nodes.ts'
 import { live, tag } from './nodes.ts'
 import { outlineMarkup } from './outline.ts'
 import type { Rig } from './rig.ts'
+import { INSET, SCALE } from './shadow.ts'
 
 export const OUTLINE = 5
-const ROOM_FOR_SHADOW = 'translate(6 1) scale(.88)'
+const ROOM_FOR_SHADOW = `translate(${INSET.join(' ')}) scale(${SCALE})`
 const GLEAM_PATH = 'M-40 -10H-6L-36 110H-70Z'
 const KEEP = '<feMerge><feMergeNode/></feMerge>'
-/** How much each layer of hair is turned from the one below. */
-const LAYER_TURN = 256
-/** A small bot has less hair, but thicker, or it would look shaved. */
-const SMALL_HAIR = 2.3
+/** The place of the felt, after all the layers of fluff. */
+const FELT = 3
 
 const skinMarkup = (rig: Rig, frame: Frame): string => {
   const paint = `url(#${rig.id}-b)`
@@ -32,9 +32,11 @@ const skinMarkup = (rig: Rig, frame: Frame): string => {
 }
 
 const roundMarkup = (rig: Rig, frame: Frame): string => {
-  return rig.grain
-    ? stickerMarkup(frame, 'lights', `${rig.id}-m`)
-    : lightsMarkup(rig, frame)
+  if (rig.grain) return stickerMarkup(frame, 'lights', `${rig.id}-m`)
+
+  const lights = lightsMarkup(rig, frame)
+
+  return frame.lights ? live(frame, 'lights', 'g', {}, lights) : lights
 }
 
 const volumeMarkup = (rig: Rig, frame: Frame): string => {
@@ -60,53 +62,35 @@ const volumeMarkup = (rig: Rig, frame: Frame): string => {
   )
 }
 
-/** The hair of each patch, which goes where the patch goes. */
-const hairOf = ({ id, small }: Rig): string[] => {
-  let layer = 0
-
-  return COAT.map(({ scale, thick, layers }) => {
-    const count = small ? Math.ceil(layers / 2) : layers
-    const hair = Array.from({ length: count }, () => {
-      const turn = (layer++ * LAYER_TURN) % 360
-
-      return tag('use', { href: `#${id}-h`, transform: `rotate(${turn})` })
-    })
-
-    return tag(
-      'g',
-      {
-        transform: `scale(${scale})`,
-        'stroke-width': small ? thick * SMALL_HAIR : thick,
-      },
-      hair.join(''),
-    )
-  })
-}
-
 const shineMarkup = (frame: Frame, hair: string, attrs?: Attrs): string => {
   return live(frame, 'shine', 'g', { 'stroke-opacity': 0.4, ...attrs }, hair)
 }
 
-const plushMarkup = (rig: Rig, frame: Frame): string => {
-  const { id, grain } = rig
-  const patches = hairOf(rig).map((hair, index) => {
+/** Hair or fluff in several layers, which slide over each other. */
+const coatMarkup = (rig: Rig, frame: Frame): string => {
+  const { id, grain, finish } = rig
+  const isFuzz = finish === 'fuzz'
+  const layers = (isFuzz ? patchesOf : hairOf)(rig).map((hair, index) => {
     const key = `coat${index}`
 
     return grain
       ? stickerMarkup(frame, key, `${id}-m${index}`)
       : live(frame, key, 'g', {}, hair)
   })
-  const coat = patches.join('')
 
-  return grain ? coat : shineMarkup(frame, coat)
+  const coat = layers.join('')
+
+  if (grain) return coat
+
+  return isFuzz ? fuzzMarkup(rig, frame, coat) : shineMarkup(frame, coat)
 }
 
-const threadsMarkup = (rig: Rig, frame: Frame): string => {
-  if (rig.finish === 'plush') return plushMarkup(rig, frame)
+const feltMarkup = (rig: Rig, frame: Frame): string => {
+  if (rig.small || rig.finish !== 'fuzz') return ''
 
-  const texture = rig.finish === 'crochet' ? crochetMarkup : fuzzMarkup
-
-  return live(frame, 'texture', 'g', {}, texture(rig))
+  return rig.grain
+    ? stickerMarkup(frame, 'felt', `${rig.id}-m${FELT}`)
+    : live(frame, 'felt', 'g', {}, feltOf(rig))
 }
 
 /**
@@ -116,6 +100,24 @@ const threadsMarkup = (rig: Rig, frame: Frame): string => {
 const fabricMarkup = (rig: Rig, frame: Frame): string => {
   const { id } = rig
   const fabric = live(frame, 'fabric', 'rect', {})
+  const light = frame.light
+    ? live(frame, 'light', 'g', { fill: `url(#${id}-l)` }, fabric)
+    : ''
+
+  if (rig.finish === 'crochet') {
+    return live(
+      frame,
+      'hide',
+      'g',
+      { 'clip-path': `url(#${id}-c)`, fill: 'none' },
+      [
+        live(frame, 'ground', 'g', {}, fabric),
+        crochetMarkup(rig, frame),
+        light,
+        roundMarkup(rig, frame),
+      ].join(''),
+    )
+  }
 
   return live(
     frame,
@@ -124,10 +126,9 @@ const fabricMarkup = (rig: Rig, frame: Frame): string => {
     { mask: `url(#${id}-c)`, fill: 'none', 'pointer-events': 'none' },
     [
       tag('g', { fill: `url(#${id}-b)`, 'pointer-events': 'auto' }, fabric),
-      live(frame, 'pelt', 'g', {}, threadsMarkup(rig, frame)),
-      frame.light
-        ? live(frame, 'light', 'g', { fill: `url(#${id}-l)` }, fabric)
-        : '',
+      feltMarkup(rig, frame),
+      live(frame, 'pelt', 'g', {}, coatMarkup(rig, frame)),
+      light,
       roundMarkup(rig, frame),
     ].join(''),
   )
@@ -203,36 +204,58 @@ const decalsMarkup = (rig: Rig, frame: Frame): string => {
 
   if (!FINISHES[finish].fabric) return round
 
-  // It changes nothing, but only what goes through a filter is kept.
-  const filter = tag('filter', { id: `${id}-i` }, KEEP)
+  // They change nothing, but only what goes through a filter is kept.
+  const filter = tag(
+    'filter',
+    { id: `${id}-i`, 'color-interpolation-filters': 'sRGB' },
+    KEEP,
+  )
 
-  if (finish !== 'plush') return filter + round
+  if (finish === 'crochet') return filter + round
 
-  const patches = hairOf(rig).map((hair, index) => {
-    const coat = shineMarkup(frame, hair, { filter: `url(#${id}-i)` })
-
-    return decalMarkup(`${id}-m${index}`, coat)
+  const snug = tag(
+    'filter',
+    {
+      id: `${id}-n`,
+      x: 0,
+      y: 0,
+      width: '100%',
+      height: '100%',
+      'color-interpolation-filters': 'sRGB',
+    },
+    KEEP,
+  )
+  const coats =
+    finish === 'fuzz'
+      ? [
+          ...patchesOf(rig).map((fluff) => fuzzMarkup(rig, frame, fluff)),
+          feltOf(rig),
+        ]
+      : hairOf(rig).map((hair) => shineMarkup(frame, hair))
+  const layers = coats.map((coat, index) => {
+    return decalMarkup(
+      `${id}-m${index}`,
+      tag('g', { filter: `url(#${id}-n)` }, coat),
+    )
   })
 
-  return filter + round + patches.join('')
+  return filter + snug + round + layers.join('')
 }
 
 /** Draws a frame from scratch. A light that is not in it is not drawn. */
 export const sceneMarkup = (rig: Rig, frame: Frame): string => {
   const defs =
     defsMarkup(rig, frame) + (rig.grain ? decalsMarkup(rig, frame) : '')
-  const bot = live(
-    frame,
-    'bot',
-    'g',
-    {},
-    bodyMarkup(rig, frame) + eyesMarkup(rig, frame),
-  )
+  const badge = rig.badge ? badgeMarkup(rig, rig.badge, frame) : ''
+  const skin = bodyMarkup(rig, frame)
+  const body = rig.badge?.gap
+    ? tag('g', { mask: `url(#${rig.id}-gap)` }, skin)
+    : skin
+  const bot = live(frame, 'bot', 'g', {}, body + eyesMarkup(rig, frame) + badge)
 
   if (!rig.shadow) return defs + bot
 
   const shadow = live(frame, 'shadow', 'ellipse', {
-    ry: 4.4,
     fill: `url(#${rig.id}-d)`,
   })
 

@@ -4,6 +4,7 @@ import { SNIPPETS } from '../snippets.ts'
 import { Code } from './code.tsx'
 import { Install } from './copy.tsx'
 import { Icon } from './icon.tsx'
+import { Save } from './save.tsx'
 import type { Selection } from './tabs.tsx'
 import { Tabs } from './tabs.tsx'
 
@@ -26,6 +27,7 @@ export const Snippets = ({
       <Tabs label="Framework" tabs={tabs} selection={framework} />
       <div className="setup">
         <Install />
+        <Save options={options} json />
         <a href="#start">
           Get started <Icon name="arrow" size={18} />
         </a>

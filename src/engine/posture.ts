@@ -14,6 +14,7 @@ import type { Act } from './acts.ts'
 import type { Decal } from './decal.ts'
 import type { Nodes } from './dom.ts'
 import type { Shot } from './drift.ts'
+import type { Fringe } from './fringe.ts'
 import type { Goal } from './gaze.ts'
 import type { Skin } from './skin.ts'
 import { SMOOTH } from './skin.ts'
@@ -65,6 +66,8 @@ export interface Puppet extends Posture {
   nodes: Nodes | undefined
   /** Where lights are drawn apart, the last ones that were. */
   decal: Decal | undefined
+  /** The last hair that grew on its edge, if it has any. */
+  fringe: Fringe | undefined
 }
 
 /** The posture of the still drawing, where all movement starts. */

@@ -25,7 +25,7 @@ test.each(CATALOG.finish)('Should draw one outline of a %s body', (finish) => {
   const colored = svg.querySelectorAll('[fill$="-b)"], [stroke$="-b)"]')
 
   expect(colored).toHaveLength(1)
-  expect(svg.querySelectorAll('use[fill]')).toHaveLength(0)
+  expect(svg.querySelectorAll('use[fill]:not([fill=none])')).toHaveLength(0)
 })
 
 test('Should move a body, its light and its clip in one piece', () => {
@@ -56,19 +56,36 @@ test('Should take the fur of a plush body along with it', () => {
   expect(svg.innerHTML).not.toMatch(/data-b|undefined|NaN|Infinity/)
 })
 
-test.each(['crochet', 'fuzz'] as const)(
-  'Should record the %s pattern turning with the face',
-  (finish) => {
-    const svg = show({ finish, state: 'searching', shape: 'circle' })
-    const tile = svg.querySelector('pattern')!
-    const surface = svg.querySelector(`[mask] [fill="url(#${tile.id})"]`)!
-    const turn = surface.parentElement!.querySelector('animateTransform')!
+test('Should record the fluff turning with the face', () => {
+  const svg = show({ finish: 'fuzz', state: 'searching', shape: 'circle' })
+  const moves = [...svg.querySelectorAll('[mask] g:has(> use) > *')].filter(
+    ({ localName }) => localName === 'animateTransform',
+  )
 
-    expect(turn.getAttribute('type')).toBe('translate')
-    expect(tile.querySelector('animate, animateTransform')).toBeNull()
-    expect(svg.innerHTML).not.toMatch(/data-b|undefined|NaN|Infinity/)
-  },
-)
+  // Three layers, once for their shade and once for their light.
+  expect(new Set(moves.map((move) => move.parentElement)).size).toBe(3)
+  expect(new Set(moves.map((move) => move.getAttribute('type')))).toEqual(
+    new Set(['translate']),
+  )
+  expect(svg.innerHTML).not.toMatch(/data-b|undefined|NaN|Infinity/)
+})
+
+test('Should record the stitches turning with the face', () => {
+  const svg = show({ finish: 'crochet', state: 'searching', shape: 'circle' })
+  const clip = svg.querySelector('clipPath')!
+  const stitches = [...svg.querySelectorAll('g:not([data-b]) > path')].filter(
+    (path) => /^M[^Z]+$/.test(path.getAttribute('d')!),
+  )
+  const turning = stitches.filter((path) => {
+    return path.querySelector('animate[attributeName=d]')
+  })
+
+  // The body takes them along, and nothing else moves them.
+  expect(turning.length).toBeGreaterThan(3)
+  expect(clip.querySelector('animateTransform')).toBeNull()
+  expect(svg.querySelector('[id$="-z"] animateTransform')).toBeNull()
+  expect(svg.innerHTML).not.toMatch(/data-b|undefined|NaN|Infinity/)
+})
 
 test.each([
   ['plush', 'triangle', 2.1],
@@ -84,8 +101,9 @@ test.each([
   'Should keep the %s edge of a rolling %s in place when it starts over',
   (finish, shape, seconds) => {
     const svg = show({ finish, state: 'working', shape })
-    const edge = svg.querySelector('mask path')!
-    const fur = svg.querySelector('[mask]')!
+    const isKnit = finish === 'crochet'
+    const edge = svg.querySelector(isKnit ? 'clipPath path' : 'mask path')!
+    const fur = svg.querySelector(isKnit ? '[clip-path]' : '[mask]')!
     const start = playAt(edge, 0, fur)
     const end = playAt(edge, seconds - 0.0001, fur)
     const jumps = start.map(([x, y], tuft) => {

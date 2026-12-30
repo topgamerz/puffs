@@ -8,6 +8,8 @@ import type { Values } from './values.ts'
 import { mixValues, parse, print } from './values.ts'
 
 const SLIP = 0.15
+/** Stitches are drawn in tenths, and there are too many to follow one. */
+const LOOSE = 8
 
 const TOLERANCES: Readonly<Record<string, number>> = {
   'fill-opacity': 0.03,
@@ -36,20 +38,24 @@ const textsOf = (steps: readonly Attrs[], attribute: string): string[] => {
   })
 }
 
-const trackOf = (attribute: string, values: readonly Values[]): Track => {
+const trackOf = (
+  attribute: string,
+  values: readonly Values[],
+  isStitch: boolean,
+): Track => {
   const isMove = attribute === 'transform'
 
   return {
     attribute,
     type: isMove ? 'translate' : undefined,
     numbers: values.map(({ numbers }) => numbers),
-    tolerance: TOLERANCES[attribute] ?? SLIP,
+    tolerance: isStitch ? LOOSE : (TOLERANCES[attribute] ?? SLIP),
     write: (frame) => {
       const value = values[frame]!
 
       return isMove
         ? value.numbers.map((number) => short(number)).join(' ')
-        : print(value)
+        : print(value, isStitch ? 0 : 2)
     },
   }
 }
@@ -59,6 +65,7 @@ export const writtenPart = (
   steps: readonly Attrs[],
   attribute: string,
   loop: Loop,
+  isStitch = false,
 ): Part => {
   const first = steps[0]![attribute]
 
@@ -73,10 +80,10 @@ export const writtenPart = (
     values.slice(end - 1),
     mixValues,
   )
-  const track = trackOf(attribute, closed)
+  const track = trackOf(attribute, closed, isStitch)
 
   return {
-    attrs: { [attribute]: print(closed[0]!) },
+    attrs: { [attribute]: print(closed[0]!, isStitch ? 0 : 2) },
     animations: isMoving(track) ? animationOf(track, loop) : '',
   }
 }

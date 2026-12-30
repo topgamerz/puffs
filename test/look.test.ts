@@ -78,10 +78,12 @@ test('Should wear a body of its own', () => {
 })
 
 test('Should fall back to the name when a shape is still in pieces', () => {
-  const options = { name: 'ada', shape: { parts: [[0, 0, 9]] } }
-  const { figure } = look(options as unknown as BotijoOptions).rig
+  for (const shape of [{ parts: [[0, 0, 9]] }, { radii: [1, 2, 1, 2] }]) {
+    const options = { name: 'ada', shape }
+    const { figure } = look(options as unknown as BotijoOptions).rig
 
-  expect(figure).toEqual(look({ name: 'ada' }).rig.figure)
+    expect(figure).toEqual(look({ name: 'ada' }).rig.figure)
+  }
 })
 
 test('Should not be fooled by the names of object methods', () => {

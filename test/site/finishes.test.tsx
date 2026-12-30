@@ -25,7 +25,9 @@ test('Should show a sample of each finish in the catalogue', () => {
 
   const colours = () =>
     samples
-      .filter((sample) => sample.querySelector('pattern'))
+      .filter((sample) => {
+        return /crochet|fuzz/.test(sample.querySelector('code')!.textContent)
+      })
       .map((sample) => {
         return sample.querySelector('[data-b=base]')!.getAttribute('stop-color')
       })

@@ -31,3 +31,13 @@ test('Should not share the ids of a drawing with an equal bot', () => {
   expect(ids.length).toBeGreaterThan(0)
   expect(new Set(ids).size).toBe(ids.length)
 })
+
+test('Should draw the badge and leave its options off the root svg', () => {
+  const html = renderToString(
+    <Botijo badge="question" badgeCorner="bottom-left" badgeColor="#abc" />,
+  )
+
+  expect(html).toContain('data-b="badge"')
+  expect(html).toContain('stop-color="#abc"')
+  expect(html.split('>')[0]).not.toMatch(/badge/i)
+})

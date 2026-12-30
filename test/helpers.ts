@@ -3,6 +3,7 @@ import type { CustomShape } from '../src/core/define-shape.ts'
 import { blob, clamp } from '../src/core/geometry.ts'
 import { unit } from '../src/core/hash.ts'
 import type { Part } from '../src/core/sculpt.ts'
+import { fringeOf, tuftsOf } from '../src/engine/fringe.ts'
 import { lookOf } from '../src/look.ts'
 import type { Pose } from '../src/motion/pose.ts'
 import type { BotijoOptions } from '../src/options.ts'
@@ -177,7 +178,7 @@ export const frameOf = (
   const posed = { ...stillPose(look), ...pose }
 
   return paintFrame(
-    rig,
+    { ...rig, grow: (edge) => fringeOf(undefined, edge, tuftsOf(rig)).frame },
     posed,
     {
       gaze: gazeOf(rig.traits.eyes, posed, 0, glyph),

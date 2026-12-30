@@ -9,6 +9,7 @@ import {
   frameOf,
   repaint,
 } from '../../src/engine/puppet.ts'
+import { SHINE } from '../../src/motion/gestures.ts'
 import type { BotijoOptions } from '../../src/options.ts'
 import type { Outline } from '../../src/render/eyes.ts'
 import type { Spot } from '../helpers.ts'
@@ -101,7 +102,7 @@ test.each([
 test('Should always draw a gleam, which moves on its own', () => {
   const puppet = bring({ state: 'idle' })
 
-  act(puppet, 'shine')
+  act(puppet, SHINE)
   advance(puppet, 0.2)
   repaint(puppet)
   advance(puppet, 1 / 60)

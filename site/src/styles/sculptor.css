@@ -166,3 +166,87 @@
     scroll-margin-top: calc(23svh + 32px);
   }
 }
+
+.studio .tabs > .pills,
+.exports {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.shape-input {
+  display: grid;
+  gap: 12px;
+  padding: clamp(18px, 3.4vw, 42px);
+  border-radius: var(--round);
+  background: var(--faint);
+}
+
+.shape-input label {
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.shape-input textarea {
+  min-width: 0;
+  width: 100%;
+  padding: 16px;
+  font: 400 16px/1.6 var(--mono);
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  resize: vertical;
+}
+
+.shape-input p {
+  color: var(--dim);
+  font-size: 17px;
+}
+
+.shape-input > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.shape-input .pill {
+  background: var(--paper);
+}
+
+.shape-input [role='status'] {
+  flex: 1 1 160px;
+  font-size: 15px;
+}
+
+.shape-input [aria-invalid='true'] {
+  border-color: light-dark(#af2438, #ff8995);
+}
+
+.shape-input [aria-invalid='true'] + div p {
+  color: light-dark(#af2438, #ff8995);
+}
+
+.sculpture .code pre {
+  max-height: 32em;
+}
+
+@media (max-width: 860px) {
+  .clay .exports {
+    flex-direction: column;
+  }
+
+  .clay .save {
+    font-size: 16px;
+    padding: 10px 14px;
+  }
+
+  .studio .tabs button,
+  .shape-input textarea {
+    scroll-margin-top: calc(23svh + 32px);
+  }
+}
