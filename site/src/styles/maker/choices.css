@@ -90,8 +90,9 @@
 }
 
 .variant {
+  padding-inline: 3px;
   padding-bottom: 8px;
-  font-size: clamp(14px, 2.8cqi, 16px);
+  font-size: clamp(14px, 2.5cqi, 16px);
   line-height: 1.1;
   font-weight: 500;
 }
@@ -194,8 +195,28 @@
     max-width: 100%;
   }
 
+  /* Six pairs of eyes fit in one row. The nine finishes need three. */
+  .variants:has(> :nth-child(9)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .variants:has(> :nth-child(9)) .bot {
+    max-width: min(15cqi, 56px);
+  }
+
   .all-states:not([hidden]) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@container (360px <= width < 530px) {
+  .variants:has(> :nth-child(9)) .variant {
+    grid-template-columns: 12cqi 3.5em;
+    place-items: center start;
+    justify-content: center;
+    gap: 5px;
+    padding: 3px;
   }
 }
 

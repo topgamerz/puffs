@@ -29,6 +29,10 @@ export const Appearance = ({
   }
   const tint = (value: Tint): void => onChange({ color: value })
   const tone = (value: Tint | 'none'): void => onChange({ shade: value })
+  const swap =
+    shade === 'none'
+      ? undefined
+      : () => onChange({ color: shade, shade: color })
 
   return (
     <div className="controls">
@@ -62,10 +66,8 @@ export const Appearance = ({
             type="button"
             title="Swap colours"
             aria-label="Swap colours"
-            disabled={shade === 'none'}
-            onClick={() => {
-              if (shade !== 'none') onChange({ color: shade, shade: color })
-            }}
+            disabled={!swap}
+            onClick={swap}
           >
             <svg
               width="20"

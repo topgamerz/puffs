@@ -64,6 +64,7 @@ export const Letter = ({
   const [index, setIndex] = useState(0)
   const [morph, setMorph] = useState(false)
   const [shape, color, eyes] = looks[(turn + index) % looks.length]!
+  const finish = turn % 2 && part.alternate ? part.alternate : part.finish
   const shown = !part.wave || wave >= part.wave
   const resting = moving && !wave && !index && !turn
 
@@ -168,6 +169,7 @@ export const Letter = ({
     <button
       ref={button}
       className={`letter ${place}`}
+      data-finish={finish}
       type="button"
       aria-label={`Change ${label}`}
       disabled={!shown}
@@ -191,7 +193,7 @@ export const Letter = ({
         shape={idle && resting && morph ? idle[0] : shape}
         color={color}
         eyes={eyes}
-        finish={part.finish}
+        finish={finish}
         state={state}
       />
     </button>

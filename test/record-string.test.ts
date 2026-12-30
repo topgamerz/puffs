@@ -25,11 +25,30 @@ test('Should hold still for whoever prefers reduced motion', () => {
   expect(still).not.toContain('<animate')
 })
 
-test('Should give every id once, and other ones to another bot', () => {
-  const ids = idsIn(recordBotijo({ name: 'ada', shadow: true }))
-  const others = idsIn(recordBotijo({ name: 'bob', shadow: true }))
+test.each(['gloss', 'crochet', 'fuzz'] as const)(
+  'Should give the moving and still %s bots their own ids',
+  (finish) => {
+    const ids = idsIn(recordBotijo({ name: 'ada', finish, shadow: true }))
+    const others = idsIn(recordBotijo({ name: 'bob', finish, shadow: true }))
 
-  expect(new Set([...ids, ...others]).size).toBe(ids.length + others.length)
+    expect(new Set([...ids, ...others]).size).toBe(ids.length + others.length)
+  },
+)
+
+test('Should leave room for the still pose even when the loop never reaches it', () => {
+  const svg = recordBotijo({
+    shape: 'circle',
+    finish: 'crochet',
+    state: {
+      still: 0,
+      motion: (pose, { since }) => {
+        if (!since) pose.x = -30
+      },
+    },
+  })
+  const left = Number(/viewBox="([^ ]+)/.exec(svg)![1])
+
+  expect(left).toBeLessThan(-21)
 })
 
 test('Should always film the same bot for the same options', () => {

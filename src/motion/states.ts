@@ -139,18 +139,19 @@ const searching: StateSpec = {
   },
 }
 
-const STEP = 0.7
+/** Seconds it takes a working bot to roll onto the next side. */
+export const ROLL_STEP = 0.7
 
 const working: StateSpec = {
   follows: false,
   still: 0.35,
   pose: { open: 0.54, wide: 1.16, grow: 1.1, pitch: -0.08 },
   motion: (pose, { time, since, sides }) => {
-    const step = Math.floor(since / STEP)
-    const progress = since / STEP - step
+    const step = Math.floor(since / ROLL_STEP)
+    const progress = since / ROLL_STEP - step
     const push = Math.sin(ease(progress * 2.4) * Math.PI)
 
-    pose.yaw = wave(time, 2.8) * 0.14
+    pose.yaw = wave(time, 4 * ROLL_STEP) * 0.14
     pose.squash += push * 0.07
     pose.float -= push * 1.6
 

@@ -220,7 +220,7 @@
       "ignore": [
         "react"
       ],
-      "limit": "18 kB"
+      "limit": "19.3 kB"
     },
     {
       "name": "Vue component",
@@ -229,12 +229,12 @@
       "ignore": [
         "vue"
       ],
-      "limit": "18 kB"
+      "limit": "19.3 kB"
     },
     {
       "name": "Svelte engine",
       "path": "dist/svelte/engine.js",
-      "limit": "18 kB"
+      "limit": "19.3 kB"
     },
     {
       "name": "Solid component",
@@ -244,7 +244,7 @@
         "solid-js",
         "@solidjs/web"
       ],
-      "limit": "18.1 kB"
+      "limit": "19.4 kB"
     },
     {
       "name": "Preact component",
@@ -253,31 +253,31 @@
       "ignore": [
         "preact"
       ],
-      "limit": "18 kB"
+      "limit": "19.3 kB"
     },
     {
       "name": "mountBotijo",
       "path": "dist/index.js",
       "import": "{ mountBotijo }",
-      "limit": "17.7 kB"
+      "limit": "19 kB"
     },
     {
       "name": "renderBotijo",
       "path": "dist/index.js",
       "import": "{ renderBotijo }",
-      "limit": "12 kB"
+      "limit": "13.4 kB"
     },
     {
       "name": "recordBotijo",
       "path": "dist/index.js",
       "import": "{ recordBotijo }",
-      "limit": "19.7 kB"
+      "limit": "21 kB"
     },
     {
       "name": "serveBotijo",
       "path": "dist/server.js",
       "import": "{ serveBotijo }",
-      "limit": "20.6 kB"
+      "limit": "21.9 kB"
     },
     {
       "name": "createMeter",

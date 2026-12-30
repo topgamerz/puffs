@@ -56,18 +56,43 @@ test('Should take the fur of a plush body along with it', () => {
   expect(svg.innerHTML).not.toMatch(/data-b|undefined|NaN|Infinity/)
 })
 
-test.each(['triangle', 'flower', 'star'] as const)(
-  'Should not let the fur of a %s jump when it starts over',
-  (shape) => {
-    const svg = show({ finish: 'plush', state: 'working', shape })
+test.each(['crochet', 'fuzz'] as const)(
+  'Should record the %s pattern turning with the face',
+  (finish) => {
+    const svg = show({ finish, state: 'searching', shape: 'circle' })
+    const tile = svg.querySelector('pattern')!
+    const surface = svg.querySelector(`[mask] [fill="url(#${tile.id})"]`)!
+    const turn = surface.parentElement!.querySelector('animateTransform')!
+
+    expect(turn.getAttribute('type')).toBe('translate')
+    expect(tile.querySelector('animate, animateTransform')).toBeNull()
+    expect(svg.innerHTML).not.toMatch(/data-b|undefined|NaN|Infinity/)
+  },
+)
+
+test.each([
+  ['plush', 'triangle', 2.1],
+  ['plush', 'flower', 5.6],
+  ['plush', 'star', 3.5],
+  ['crochet', 'triangle', 2.1],
+  ['crochet', 'star', 3.5],
+  ['crochet', 'pill', 2.8],
+  ['fuzz', 'triangle', 2.1],
+  ['fuzz', 'flower', 5.6],
+  ['fuzz', 'hexagon', 4.2],
+] as const)(
+  'Should keep the %s edge of a rolling %s in place when it starts over',
+  (finish, shape, seconds) => {
+    const svg = show({ finish, state: 'working', shape })
     const edge = svg.querySelector('mask path')!
     const fur = svg.querySelector('[mask]')!
     const start = playAt(edge, 0, fur)
-    const end = playAt(edge, 2.7999, fur)
+    const end = playAt(edge, seconds - 0.0001, fur)
     const jumps = start.map(([x, y], tuft) => {
       return Math.hypot(end[tuft]![0] - x, end[tuft]![1] - y)
     })
 
+    expect(svg.querySelector('[dur]')!.getAttribute('dur')).toBe(`${seconds}s`)
     expect(Math.max(...jumps)).toBeLessThan(1)
   },
 )

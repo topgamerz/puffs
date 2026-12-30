@@ -119,6 +119,15 @@ const FEW_TUFTS = 48
 const HAIRS = 4
 const REACH = 270
 
+/** A fresh sequence for each pattern, the same on the server and in a tab. */
+export const randomBetween = (seed: number) => {
+  return (from: number, to: number): number => {
+    seed = (seed * 16807) % LARGEST
+
+    return lerp(from, to, seed / LARGEST)
+  }
+}
+
 const step = (angle: number, length: number): Point => {
   return [
     Math.round(Math.cos(angle) * length),
@@ -132,15 +141,8 @@ const step = (angle: number, length: number): Point => {
  * the next.
  */
 const comb = (tufts: number): string => {
-  let seed = SEED
+  const any = randomBetween(SEED)
   let path = ''
-
-  /** Always the same disorder, so a page can be drawn in two places. */
-  const any = (from: number, to: number): number => {
-    seed = (seed * 16807) % LARGEST
-
-    return lerp(from, to, seed / LARGEST)
-  }
 
   for (let tuft = 0; tuft < tufts; tuft++) {
     const out = Math.sqrt((tuft + any(0, 1)) / tufts)

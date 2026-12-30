@@ -322,10 +322,10 @@ export const act = (puppet: Puppet, gesture: Gesture | GestureSpec): void => {
   if (spec) push(puppet, spec)
 }
 
-/** Forgets the turns that do not show. On fur, any but a whole one does. */
+/** Only a whole turn puts the pattern on a fabric back where it was. */
 const unroll = ({ look, pose }: Puppet): void => {
   const { figure, finish } = look.rig
-  const lap = finish === 'plush' ? TAU : TAU / figure.sides
+  const lap = FINISHES[finish].fabric ? TAU : TAU / figure.sides
 
   pose.roll -= Math.round(pose.roll / lap) * lap
 }

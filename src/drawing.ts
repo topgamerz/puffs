@@ -26,8 +26,14 @@ export const attentionWithin = (options: BotijoOptions): Point | undefined => {
   return spot && attentionOf(side, spot.x - side / 2, spot.y - side / 2)
 }
 
-/** How far a finish draws past the edge of the body, if it does. */
-const MARGINS = { gloss: 0, line: OUTLINE / 2, plush: FLUFF + SWING }
+/** A marker on a sharp corner can point sideways as well as outwards. */
+const MARGINS = {
+  gloss: 0,
+  line: OUTLINE / 2,
+  plush: FLUFF + SWING,
+  crochet: 2.6,
+  fuzz: 6.8,
+}
 
 /** A file of its own, with room for all the coordinates of its body. */
 export const svgMarkup = (

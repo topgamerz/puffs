@@ -68,14 +68,27 @@ export const filmMarkup = ({ rig, seconds, times, frames }: Film): string => {
   const last = times.indexOf(1)
   const loop: Loop = { seconds, times: times.slice(0, last + 1) }
   const parts = new Map<string, Part>()
+  const { fabric, rim } = FINISHES[rig.finish]
   const body = movementIn(
     frames.map(({ skin }) => skin!),
     last,
-    // Fur does not look the same after rolling to another side.
-    rig.finish !== 'plush',
+    // Turning a symmetrical body still turns every stitch and hair.
+    !fabric,
   )!
 
+  if (fabric) {
+    parts.set('skin', shapePart(body, loop, '', FUZZY))
+    parts.set('fabric', { attrs: fabricOf(body.shapes.flat()), animations: '' })
+    // The body moves in one piece, taking the fabric along with it.
+    parts.set('hide', placePart(body, loop))
+    parts.set('pelt', join([]))
+  } else if (rim) {
+    parts.set('skin', shapePart(body, loop))
+  }
+
   for (const key of Object.keys(frames[0]!)) {
+    if (parts.has(key)) continue
+
     const steps = frames.map((shown) => shown[key]!)
 
     if (steps.every((attrs) => attrs['fill-opacity'] === 0)) continue
@@ -83,16 +96,6 @@ export const filmMarkup = ({ rig, seconds, times, frames }: Film): string => {
     const movement = key === 'skin' ? body : movementIn(steps, last)
 
     parts.set(key, partOf(steps, movement, loop))
-  }
-
-  if (rig.finish === 'plush') {
-    parts.set('skin', shapePart(body, loop, '', FUZZY))
-    parts.set('fabric', { attrs: fabricOf(body.shapes.flat()), animations: '' })
-    // The body moves in one piece, and takes the coat that grows on it along.
-    parts.set('hide', placePart(body, loop))
-    parts.set('pelt', join([]))
-  } else if (FINISHES[rig.finish].rim) {
-    parts.set('skin', shapePart(body, loop))
   }
 
   const frame = Object.fromEntries(

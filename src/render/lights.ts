@@ -53,7 +53,7 @@ export const lightsMarkup = (rig: Rig, frame: Frame): string => {
       : outlineMarkup(rig, frame, attrs)
   }
 
-  return rig.finish === 'plush'
+  return FINISHES[rig.finish].fabric
     ? foldsMarkup(rig, stroke)
     : edgeMarkup(rig, stroke)
 }

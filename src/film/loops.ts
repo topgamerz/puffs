@@ -1,9 +1,10 @@
 import { clamp } from '../core/geometry.ts'
-import { isObject, known } from '../look.ts'
+import { isObject, known, lookOf } from '../look.ts'
 import type { Gesture } from '../motion/gestures.ts'
 import type { State, StateSpec } from '../motion/states.ts'
-import { STATES } from '../motion/states.ts'
+import { ROLL_STEP, STATES } from '../motion/states.ts'
 import type { BotijoOptions } from '../options.ts'
+import { FINISHES } from '../render/finishes.ts'
 
 /** Seconds after which each state can start over and nobody will notice. */
 const SECONDS: Readonly<Record<State, number>> = {
@@ -12,7 +13,7 @@ const SECONDS: Readonly<Record<State, number>> = {
   thinking: 5.2,
   reading: 4.15,
   searching: 4.4,
-  working: 2.8,
+  working: 4 * ROLL_STEP,
   writing: 2.86,
   speaking: 3.1,
   waiting: 2.7,
@@ -50,16 +51,29 @@ export interface Routine {
   readonly seconds: number
 }
 
+/** Four steps can bring the outline back, but the fabric needs a full turn. */
+const workingTime = (options: BotijoOptions): number => {
+  const { finish, figure } = lookOf(options, '').rig
+
+  return FINISHES[finish].fabric && figure.sides > 2
+    ? clamp(figure.sides * ROLL_STEP, SHORTEST, LONGEST)
+    : SECONDS.working
+}
+
 /** What a bot does in a film of its state, and how long it lasts. */
-export const routineOf = (state: BotijoOptions['state']): Routine => {
+export const routineOf = (options: BotijoOptions): Routine => {
+  const { state } = options
+
   if (isObject(state)) {
-    const [, period = USUAL] = state.every ?? []
+    const period =
+      state.every?.[1] ??
+      (state.motion === STATES.working.motion ? workingTime(options) : USUAL)
 
     return { state, seconds: clamp(period, SHORTEST, LONGEST) }
   }
 
   const name = known(state, SECONDS, 'idle')
-  const seconds = SECONDS[name]
+  const seconds = name === 'working' ? workingTime(options) : SECONDS[name]
   const encore = ENCORES[name]
 
   const every = encore && ([encore, seconds] as const)

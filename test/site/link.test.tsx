@@ -324,19 +324,22 @@ test('Should keep a typed custom colour selectable and an empty name addressable
   ).toBe('7182ff')
 })
 
-test('Should copy a shareable link on this host with a safe name and the selected finish', async () => {
-  const writeText = vi
-    .fn<(value: string) => Promise<void>>()
-    .mockResolvedValue()
-  vi.stubGlobal('navigator', { clipboard: { writeText } })
-  await show('Fran & Zoë')
-  await press('finish')
-  await write('[aria-label="finish"]', 'pearl')
-  await press('Copy link')
+test.each(['pearl', 'crochet', 'fuzz'] as const)(
+  'Should copy a shareable link on this host with a safe name and the %s finish',
+  async (finish) => {
+    const writeText = vi
+      .fn<(value: string) => Promise<void>>()
+      .mockResolvedValue()
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    await show('Fran & Zoë')
+    await press('finish')
+    await write('[aria-label="finish"]', finish)
+    await press('Copy link')
 
-  const link = host.querySelector<HTMLAnchorElement>('.picture a')!
-  expect(writeText).toHaveBeenCalledWith(link.href)
-  expect(new URL(link.href).origin).toBe(location.origin)
-  expect(link.href).toContain('view.html#/Fran%20%26%20Zo%C3%AB?')
-  expect(link.href).toContain('finish=pearl')
-})
+    const link = host.querySelector<HTMLAnchorElement>('.picture a')!
+    expect(writeText).toHaveBeenCalledWith(link.href)
+    expect(new URL(link.href).origin).toBe(location.origin)
+    expect(link.href).toContain('view.html#/Fran%20%26%20Zo%C3%AB?')
+    expect(link.href).toContain(`finish=${finish}`)
+  },
+)

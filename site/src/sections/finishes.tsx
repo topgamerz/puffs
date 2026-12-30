@@ -16,6 +16,12 @@ const ENTRIES: readonly Entry[] = [
     'Soft, fluffy fur',
     { shape: 'pebble', color: 'rose', eyes: 'oval' },
   ],
+  ['crochet', 'Loops of yarn', { shape: 'bunny', color: 'lilac', eyes: 'dot' }],
+  [
+    'fuzz',
+    'Short, fine fibres',
+    { shape: 'squircle', color: 'peach', eyes: 'pill' },
+  ],
   [
     'glass',
     'You can see through it',
@@ -39,7 +45,7 @@ export const Finishes = ({ name }: FinishesProps): ReactElement => {
   return (
     <section className="finishes" id="finishes">
       <div className="heading">
-        <h2>Seven finishes, one light</h2>
+        <h2>Nine finishes, one light</h2>
         <div>
           <p>
             The first two botijos share a colour. <strong>Gloss</strong> gives
@@ -52,7 +58,7 @@ export const Finishes = ({ name }: FinishesProps): ReactElement => {
               checked={same}
               onChange={(event) => setSame(event.target.checked)}
             />
-            Use my botijo for all seven
+            Use my botijo for all nine
           </label>
         </div>
       </div>

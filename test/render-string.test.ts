@@ -137,9 +137,16 @@ test('Should look ahead when there is nowhere to look in a drawing', () => {
   }
 })
 
-test.each(['gloss', 'line', 'pearl', 'plush'] as const)(
+test.each([
+  ['gloss', 0],
+  ['line', 2.5],
+  ['pearl', 0],
+  ['plush', 6.8],
+  ['crochet', 2.6],
+  ['fuzz', 6.8],
+] as const)(
   'Should keep the tip of a jumping star in its %s image',
-  (finish) => {
+  (finish, margin) => {
     const svg = renderBotijo({
       name: 'h',
       shape: 'star',
@@ -156,8 +163,6 @@ test.each(['gloss', 'line', 'pearl', 'plush'] as const)(
     )!
     const outline = svg.match(/data-b="skin"[^>]* d="([^"]+)"/)![1]!
     const tip = Math.min(...spotsOf(outline).map(([, y]) => y)) + Number(jump)
-
-    const margin = { gloss: 0, line: 2.5, pearl: 0, plush: 6.8 }[finish]
 
     expect(tip).toBeLessThan(0)
     expect(top).toBeLessThanOrEqual(tip - margin + 0.01)

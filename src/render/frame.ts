@@ -5,8 +5,8 @@ import type { Body, Dent } from './body.ts'
 import { bodyOf } from './body.ts'
 import type { Gaze, Pen } from './eyes.ts'
 import { eyesFrame } from './eyes.ts'
+import { fabricFrame } from './fabric-frame.ts'
 import { FINISHES } from './finishes.ts'
-import { furFrame } from './fur-frame.ts'
 import type { Glyph } from './glyphs.ts'
 import type { Frame } from './nodes.ts'
 import { translate } from './nodes.ts'
@@ -91,11 +91,11 @@ export const paintFrame = <Ink>(
   pen: Pen<Ink>,
   body: Body = bodyFor(rig, pose, moment),
 ): Frame<Ink> => {
-  const { rim, polish } = FINISHES[rig.finish]
+  const { rim, polish, fabric } = FINISHES[rig.finish]
   const frame: Frame<Ink> = {
     ...tonesFrame(rig.tones),
-    ...(rig.finish === 'plush'
-      ? furFrame(rig, body, pose, moment.lag, pen)
+    ...(fabric
+      ? fabricFrame(rig, body, pose, moment.lag, pen)
       : { skin: { d: pen(body.outline) } }),
     bot: {
       transform: translate(pose.x, pose.y + pose.float),

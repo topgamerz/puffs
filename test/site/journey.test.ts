@@ -58,7 +58,7 @@ beforeEach(() => {
         <h2 data-y="1560" style="font-size:78px">Every name has one</h2>
         <div class="picker" data-y="2100"></div>
       </section>
-      <section><h2 data-y="2540" style="font-size:72px">Seven finishes, one light</h2></section>
+      <section><h2 data-y="2540" style="font-size:72px">Nine finishes, one light</h2></section>
       <section><h2 data-y="4190" style="font-size:74px">Make one yourself</h2></section>
       <div class="good">
         <dt style="font-size:26px" data-y="5090">First</dt>

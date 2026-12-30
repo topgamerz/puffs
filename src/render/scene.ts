@@ -1,7 +1,9 @@
+import { crochetMarkup } from './crochet.ts'
 import { decalMarkup, stickerMarkup } from './decals.ts'
 import { defsMarkup } from './defs.ts'
 import { FINISHES } from './finishes.ts'
 import { COAT } from './fur.ts'
+import { fuzzMarkup } from './fuzz.ts'
 import { lightsMarkup } from './lights.ts'
 import type { Attrs, Frame } from './nodes.ts'
 import { live, tag } from './nodes.ts'
@@ -85,7 +87,7 @@ const shineMarkup = (frame: Frame, hair: string, attrs?: Attrs): string => {
   return live(frame, 'shine', 'g', { 'stroke-opacity': 0.4, ...attrs }, hair)
 }
 
-const coatMarkup = (rig: Rig, frame: Frame): string => {
+const plushMarkup = (rig: Rig, frame: Frame): string => {
   const { id, grain } = rig
   const patches = hairOf(rig).map((hair, index) => {
     const key = `coat${index}`
@@ -96,14 +98,22 @@ const coatMarkup = (rig: Rig, frame: Frame): string => {
   })
   const coat = patches.join('')
 
-  return live(frame, 'pelt', 'g', {}, grain ? coat : shineMarkup(frame, coat))
+  return grain ? coat : shineMarkup(frame, coat)
+}
+
+const threadsMarkup = (rig: Rig, frame: Frame): string => {
+  if (rig.finish === 'plush') return plushMarkup(rig, frame)
+
+  const texture = rig.finish === 'crochet' ? crochetMarkup : fuzzMarkup
+
+  return live(frame, 'texture', 'g', {}, texture(rig))
 }
 
 /**
- * Light hair over a darker skin, and on top of it what makes it look round. A
+ * The dye, the texture and on top of it what makes the body look round. A
  * mask only hides: what sticks out of it would still take the pointer.
  */
-const furMarkup = (rig: Rig, frame: Frame): string => {
+const fabricMarkup = (rig: Rig, frame: Frame): string => {
   const { id } = rig
   const fabric = live(frame, 'fabric', 'rect', {})
 
@@ -114,7 +124,7 @@ const furMarkup = (rig: Rig, frame: Frame): string => {
     { mask: `url(#${id}-c)`, fill: 'none', 'pointer-events': 'none' },
     [
       tag('g', { fill: `url(#${id}-b)`, 'pointer-events': 'auto' }, fabric),
-      coatMarkup(rig, frame),
+      live(frame, 'pelt', 'g', {}, threadsMarkup(rig, frame)),
       frame.light
         ? live(frame, 'light', 'g', { fill: `url(#${id}-l)` }, fabric)
         : '',
@@ -139,9 +149,9 @@ const polishMarkup = ({ id, finish }: Rig, frame: Frame): string => {
 }
 
 const bodyMarkup = (rig: Rig, frame: Frame): string => {
-  if (rig.finish === 'plush') return furMarkup(rig, frame)
+  const { rim, polish, fabric } = FINISHES[rig.finish]
 
-  const { rim, polish } = FINISHES[rig.finish]
+  if (fabric) return fabricMarkup(rig, frame)
 
   return [
     skinMarkup(rig, frame),
@@ -150,7 +160,7 @@ const bodyMarkup = (rig: Rig, frame: Frame): string => {
   ].join('')
 }
 
-/** The eyes sink into the fur, so it gets darker around them. */
+/** Where the eyes sink into a fabric, it gets darker around them. */
 const sunkMarkup = (
   { id, small, still }: Rig,
   frame: Frame,
@@ -173,15 +183,14 @@ const sunkMarkup = (
 }
 
 const eyesMarkup = (rig: Rig, frame: Frame): string => {
-  const { finish } = rig
+  const { fabric, polish } = FINISHES[rig.finish]
   const eyes = live(frame, 'eyeL', 'path', {}) + live(frame, 'eyeR', 'path', {})
-  const furry = finish === 'plush'
   const sparks =
-    furry || FINISHES[finish].polish
+    fabric || polish
       ? live(frame, 'sparks', 'path', { fill: '#fff', 'fill-opacity': 0.95 })
       : ''
 
-  return (furry ? sunkMarkup(rig, frame, eyes) : eyes) + sparks
+  return (fabric ? sunkMarkup(rig, frame, eyes) : eyes) + sparks
 }
 
 /** What takes longest to draw in a body. */
@@ -192,10 +201,13 @@ const decalsMarkup = (rig: Rig, frame: Frame): string => {
     : ''
   const round = tag('g', { transform: `scale(${grain})` }, lights)
 
-  if (finish !== 'plush') return round
+  if (!FINISHES[finish].fabric) return round
 
   // It changes nothing, but only what goes through a filter is kept.
   const filter = tag('filter', { id: `${id}-i` }, KEEP)
+
+  if (finish !== 'plush') return filter + round
+
   const patches = hairOf(rig).map((hair, index) => {
     const coat = shineMarkup(frame, hair, { filter: `url(#${id}-i)` })
 

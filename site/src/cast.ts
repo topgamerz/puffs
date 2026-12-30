@@ -7,7 +7,9 @@ export interface Place {
   readonly place: string
   readonly label: string
   readonly looks: readonly Look[]
-  readonly finish?: Finish
+  readonly finish: Finish
+  /** Shuffle brings the other finishes into view even when motion is off. */
+  readonly alternate?: Finish
   readonly state?: StateSpec
   readonly wave?: number
   readonly on?: string
@@ -19,6 +21,8 @@ export const FIRST: readonly Place[] = [
   {
     place: 'perch',
     label: 'the botijo on the b',
+    finish: 'line',
+    alternate: 'glass',
     on: '.type-b',
     delay: 120,
     state: defineState({ every: ['wiggle', 8.7] }),
@@ -32,6 +36,7 @@ export const FIRST: readonly Place[] = [
   {
     place: 'first-o',
     label: 'the first o',
+    finish: 'gloss',
     idle: ['flower', 7200],
     looks: [
       ['circle', 'honey', 'pill'],
@@ -45,6 +50,8 @@ export const FIRST: readonly Place[] = [
   {
     place: 'cap',
     label: 'the botijo on the t',
+    finish: 'glass',
+    alternate: 'line',
     wave: 1,
     on: '.type-t',
     looks: [
@@ -56,6 +63,8 @@ export const FIRST: readonly Place[] = [
   {
     place: 'kitten',
     label: 'the botijo under the star',
+    finish: 'flat',
+    alternate: 'pearl',
     wave: 2,
     on: '.type-b',
     looks: [
@@ -67,6 +76,8 @@ export const FIRST: readonly Place[] = [
   {
     place: 'sprout',
     label: 'the botijo on the first o',
+    finish: 'matte',
+    alternate: 'crochet',
     wave: 3,
     on: '.first-o',
     looks: [
@@ -81,6 +92,8 @@ export const LAST: readonly Place[] = [
   {
     place: 'dot-i',
     label: 'the dot on the i',
+    finish: 'crochet',
+    alternate: 'matte',
     on: '.type-i',
     delay: 170,
     state: defineState({ every: ['hop', 6.8] }),
@@ -94,6 +107,7 @@ export const LAST: readonly Place[] = [
   {
     place: 'dot-j',
     label: 'the dot on the j',
+    finish: 'fuzz',
     on: '.type-j',
     delay: 235,
     state: defineState({ every: ['wink', 7.2] }),
@@ -122,6 +136,8 @@ export const LAST: readonly Place[] = [
   {
     place: 'bud',
     label: 'the botijo on the last o',
+    finish: 'pearl',
+    alternate: 'flat',
     on: '.last-o',
     delay: 200,
     state: defineState({ every: ['nod', 5.7] }),
@@ -135,6 +151,7 @@ export const LAST: readonly Place[] = [
   {
     place: 'peach',
     label: 'the botijo next to the flower',
+    finish: 'gloss',
     wave: 2,
     on: '.last-o',
     looks: [
@@ -146,6 +163,7 @@ export const LAST: readonly Place[] = [
   {
     place: 'sweet',
     label: 'the botijo above the dots',
+    finish: 'flat',
     wave: 4,
     on: '.dot-j',
     looks: [

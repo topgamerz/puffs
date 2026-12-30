@@ -665,32 +665,55 @@ test('Should let loose hair trail behind a hop and settle down', () => {
   expect(Math.abs(lagOf())).toBeLessThan(0.3)
 })
 
-test('Should roll upright when its work is over, without a jump', () => {
-  const look = { name: 'ada', shape: 'star', finish: 'plush' } as const
-  const { svg, animation } = bring({ ...look, state: 'working' })
-  const turnOf = () => {
-    const [, turn] = /rotate\(([^)]+)\)/.exec(attr(svg, 'pelt', 'transform'))!
+test.each(['crochet', 'fuzz'] as const)(
+  'Should move and dye the %s surface without rebuilding it',
+  (finish) => {
+    const look = { name: 'ada', finish, shape: 'circle' } as const
+    const { svg, animation } = bring({ ...look, color: 'sky' })
+    const tile = svg.querySelector('pattern')
+    const start = attr(svg, 'texture', 'transform')
 
-    return Number(turn)
-  }
+    animation.update({ ...look, color: ['rose', 'honey'] })
+    svg.lookAt({ x: 300, y: 40 })
+    frames(40)
 
-  frames(115)
+    expect(attr(svg, 'texture', 'transform')).not.toBe(start)
+    expect(attr(svg, 'deep', 'stop-color')).toBe(COLORS.honey)
+    expect(svg.querySelector('pattern')).toBe(tile)
+  },
+)
 
-  const turns = [turnOf()]
+test.each(['plush', 'crochet', 'fuzz'] as const)(
+  'Should roll a %s bot upright when its work is over, without a jump',
+  (finish) => {
+    const look = { name: 'ada', shape: 'star', finish } as const
+    const { svg, animation } = bring({ ...look, state: 'working' })
+    const turnOf = () => {
+      const [, turn] = /rotate\(([^)]+)\)/.exec(attr(svg, 'pelt', 'transform'))!
 
-  animation.update({ ...look, state: 'idle' })
+      return Number(turn)
+    }
 
-  for (let frame = 0; frame < 120; frame++) {
-    frames(1)
-    turns.push(turnOf())
-  }
+    frames(115)
 
-  const steps = turns.slice(1).map((turn, index) => apart(turns[index]!, turn))
+    const turns = [turnOf()]
 
-  expect(apart(turns[0]!, 0)).toBeGreaterThan(60)
-  expect(Math.max(...steps)).toBeLessThan(40)
-  expect(apart(turns.at(-1)!, 0)).toBeLessThan(2)
-})
+    animation.update({ ...look, state: 'idle' })
+
+    for (let frame = 0; frame < 120; frame++) {
+      frames(1)
+      turns.push(turnOf())
+    }
+
+    const steps = turns
+      .slice(1)
+      .map((turn, index) => apart(turns[index]!, turn))
+
+    expect(apart(turns[0]!, 0)).toBeGreaterThan(60)
+    expect(Math.max(...steps)).toBeLessThan(40)
+    expect(apart(turns.at(-1)!, 0)).toBeLessThan(2)
+  },
+)
 
 test('Should dye the fur along with the rest', () => {
   const { svg, animation } = bring({ finish: 'plush', color: 'sky' })

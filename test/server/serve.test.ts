@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, test } from 'vitest'
 import { recordBotijo, renderBotijo } from '../../src/index.ts'
-import { serveBotijo } from '../../src/server/index.ts'
+import { botijoUrl, serveBotijo } from '../../src/server/index.ts'
 
 const ask = (address: string, init?: RequestInit): Response => {
   return serveBotijo(new Request(new URL(address, 'https://me.dev'), init))
@@ -24,6 +24,17 @@ test('Should only move when it is asked to', async () => {
   expect(await draw('/ada?animate')).toBe(recordBotijo({ name: 'ada' }))
   expect(await draw('/ada?animate&speed=0')).toBe(renderBotijo({ name: 'ada' }))
 })
+
+test.each(['crochet', 'fuzz'] as const)(
+  'Should preserve a %s finish in still and animated image URLs',
+  async (finish) => {
+    const options = { name: 'ada', finish, color: ['sky', '#e5f'] } as const
+    const url = botijoUrl('/botijo', options)
+
+    expect(await draw(url)).toBe(renderBotijo(options))
+    expect(await draw(`${url}&animate`)).toBe(recordBotijo(options))
+  },
+)
 
 test('Should fall back to the name when it does not know a value', async () => {
   const query = 'state=bored&shape=cone&color=beige&eyes=nose&finish=wood'

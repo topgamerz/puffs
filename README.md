@@ -31,9 +31,9 @@ import { Botijo } from 'botijo/react'
   to store or serve.
 - **24 states** for whatever your agent is up to, told with two eyes and the way a body
   moves. Any state flows into any other, on springs.
-- **Yours to change.** 18 shapes, 6 pairs of eyes, 7 finishes, any colour or two, and
+- **Yours to change.** 18 shapes, 6 pairs of eyes, 9 finishes, any colour or two, and
   bodies and states of your own.
-- **Small and polite.** About 18 kB for React, minified and Brotli-compressed.
+- **Small and polite.** About 19 kB for React, minified and Brotli-compressed.
   No dependencies, no stylesheet.
   Rendered on the server, still for people who prefer reduced motion, asleep when off
   screen.
@@ -435,19 +435,25 @@ shadows, reflections and eyes are worked out from it.
 
 ### Finishes
 
-<img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/finishes.svg" alt="Seven finishes including gloss, matte, pearl, glass, flat, line and plush" width="812">
+<img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/finishes.svg" alt="Nine finishes including gloss, matte, pearl, glass, flat, line, plush, crochet and fuzz" width="1044">
 
 `gloss` keeps your colour under a bright reflection. `pearl` has a milky centre
-and an iridescent rim. `plush` covers the body in thick, soft fur that turns with
-the face and swings behind the body when it jumps. The fur adds about 6 kB to an
-image, and takes two to three times longer to draw.
+and an iridescent rim. The eyes of a `glass` botijo take the surrounding text
+colour. `flat` is the lightest finish to draw for long lists.
+
+Three fabrics turn with the face and stretch with the body. `crochet` wraps it
+in rows of interlocking loops of yarn. `fuzz` gives it short, fine fibres like
+the skin of a peach. The thick fur of `plush` swings behind it when it jumps.
 
 ```tsx
+<Botijo shape="bunny" color="lilac" eyes="dot" finish="crochet" size={128} />
+<Botijo shape="squircle" color="peach" eyes="pill" finish="fuzz" size={128} />
 <Botijo shape="pebble" color="rose" eyes="oval" finish="plush" size={128} />
 ```
 
-The eyes of a `glass` botijo take the surrounding text colour. `flat` is the
-lightest finish to draw for long lists.
+Compared with `gloss`, `crochet` and `fuzz` add about 2–3 kB to a still SVG.
+`plush` adds about 6 kB and takes two to three times longer to draw. Set a
+numeric `size` below 48 for fewer stitches or fibres on a small botijo.
 
 ## Voice
 
@@ -508,9 +514,10 @@ so an id is better than an email. The rest are the [options](#options), written 
 What it does not know, it ignores, so an image never breaks. States and shapes of your own
 do not fit in an address.
 
-A still botijo weighs 4.5 kB. One that moves, from 8 to 75, so keep `animate` for the places
-where somebody will look. It holds still for people who prefer reduced motion. Gmail and
-Outlook do not show SVG: for an email, [make a PNG](#on-the-server).
+A still botijo in `gloss` weighs about 4.5 kB. A moving one can weigh tens of
+kilobytes, so keep `animate` for the places where somebody will look. It holds
+still for people who prefer reduced motion. Gmail and Outlook do not show SVG.
+For an email, [make a PNG](#on-the-server).
 
 ### On your server
 

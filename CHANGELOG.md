@@ -5,6 +5,24 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the version
 [Semantic Versioning](https://semver.org). While they start with `0.`, a breaking change
 moves the middle number.
 
+## Unreleased
+
+### Added
+
+- Two finishes for the components, playground and SVG exports. `crochet`
+  wraps the body in loops of yarn and `fuzz` gives it a coat of fine, short
+  fibres. Both work with one colour or two.
+
+### Changed
+
+- The components weigh about 1.4 kB more, minified and Brotli-compressed.
+
+### Fixed
+
+- A `working` botijo in a fabric finish now rolls through a full turn before
+  its animated SVG repeats.
+- Animated SVGs leave room for the still pose shown with reduced motion.
+
 ## 0.2.0 (2026-12-29)
 
 ### Added

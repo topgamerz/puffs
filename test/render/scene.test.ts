@@ -6,7 +6,7 @@ import type { Pose } from '../../src/motion/pose.ts'
 import type { BotijoOptions } from '../../src/options.ts'
 import { sceneMarkup } from '../../src/render/scene.ts'
 import type { Spot } from '../helpers.ts'
-import { frameOf, spotsOf } from '../helpers.ts'
+import { boxOf, frameOf, spotsOf } from '../helpers.ts'
 
 const draw = (options: BotijoOptions, pose?: Partial<Pose>): Element => {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
@@ -49,7 +49,7 @@ test.each(options)(
 test.each(CATALOG.finish)('Should define every id that %s uses', (finish) => {
   for (const size of [24, 96]) {
     const svg = draw({ name: 'ada', finish, size, shadow: true })
-    const used = [...svg.outerHTML.matchAll(/url\(#([^)]+)\)/g)]
+    const used = [...svg.outerHTML.matchAll(/(?:url\(|href=")#([^)"]+)/g)]
 
     expect(used.length).toBeGreaterThan(0)
 
@@ -113,10 +113,61 @@ test('Should not take the pointer beyond the body of a plush bot', () => {
   expect(count(touchable[0]!, '*')).toBe(1)
 })
 
-test('Should leave the outline of a plush bot open, and only that one', () => {
-  expect(frameOf({ finish: 'plush' }).skin!.d).not.toContain('Z')
-  expect(frameOf({ finish: 'matte' }).skin!.d).toMatch(/Z$/)
+test.each(['plush', 'crochet', 'fuzz'] as const)(
+  'Should leave the outline of a %s bot open for its markers',
+  (finish) => {
+    expect(frameOf({ finish }).skin!.d).not.toContain('Z')
+    expect(frameOf({ finish: 'matte' }).skin!.d).toMatch(/Z$/)
+  },
+)
+
+test.each(['crochet', 'fuzz'] as const)(
+  'Should cut a %s pattern to the body and leave the eyes above it',
+  (finish) => {
+    const svg = draw({ finish, color: ['mint', 'teal'] })
+    const body = svg.querySelector('[mask]')!
+    const tile = svg.querySelector('pattern')!
+
+    expect(tile.getAttribute('patternUnits')).toBe('userSpaceOnUse')
+    expect(count(body, `[fill="url(#${tile.id})"]`)).toBeGreaterThan(0)
+    expect(count(body, '[data-b=eyeL], [data-b=eyeR]')).toBe(0)
+    expect(count(svg, '[data-b=shade] [data-b=eyeL]')).toBe(1)
+    expect(count(svg, '[data-b=wisps], [data-b=streak]')).toBe(0)
+    expect(count(svg, 'marker')).toBe(1)
+  },
+)
+
+test('Should give small bots coarser stitches and fewer fibres', () => {
+  const sizes = [24, 96]
+  const [coarse, fine] = sizes.map((size) => {
+    const tile = draw({ finish: 'crochet', size }).querySelector('pattern')!
+
+    return Number(tile.getAttribute('height'))
+  })
+  const [small, large] = sizes.map((size) => draw({ finish: 'fuzz', size }))
+
+  expect(coarse).toBeGreaterThan(fine!)
+  expect(small!.innerHTML.length).toBeLessThan(large!.innerHTML.length)
 })
+
+test.each(['crochet', 'fuzz'] as const)(
+  'Should centre the %s pattern on a shape with one long arm',
+  (finish) => {
+    const shape = defineShape({
+      parts: [
+        [0, 0, 25],
+        [280, 280, 3],
+      ],
+      softness: 1,
+    })
+    const { skin, pelt } = frameOf({ shape, finish }, { yaw: 0, pitch: 0 })
+    const edge = boxOf(spotsOf(String(skin!.d)))
+    const [x, y] = spotsOf(String(pelt!.transform))[0]!
+
+    expect(Math.abs(x - edge.x)).toBeLessThan(3)
+    expect(Math.abs(y - edge.y)).toBeLessThan(3)
+  },
+)
 
 test('Should sink the eyes into the fur', () => {
   const svg = draw({ finish: 'plush' })
@@ -197,6 +248,8 @@ test('Should draw nothing but an outline and two eyes in line', () => {
 test.each([
   ['gloss', 2],
   ['plush', 1],
+  ['crochet', 1],
+  ['fuzz', 1],
 ] as const)(
   'Should skip the expensive filters on small %s bots',
   (finish, filters) => {

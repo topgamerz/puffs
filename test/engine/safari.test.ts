@@ -93,7 +93,15 @@ test('Should have the page laid out at once only in Safari', () => {
   expect(read).toHaveBeenCalledTimes(1)
 })
 
-test.each(['gloss', 'matte', 'pearl', 'glass', 'plush'] as const)(
+test.each([
+  'gloss',
+  'matte',
+  'pearl',
+  'glass',
+  'plush',
+  'crochet',
+  'fuzz',
+] as const)(
   'Should draw the lights of a %s bot away from all that moves',
   (finish) => {
     const svg = bring({ finish })

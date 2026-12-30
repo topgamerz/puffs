@@ -1,3 +1,4 @@
+import { CATALOG } from 'botijo'
 import { act, useRef } from 'react'
 import type { Root } from 'react-dom/client'
 import { createRoot } from 'react-dom/client'
@@ -32,6 +33,12 @@ const color = (letter: string): string | null => {
   return host
     .querySelector(`.${letter} [data-b=base]`)!
     .getAttribute('stop-color')
+}
+
+const finishes = () => {
+  const letters = host.querySelectorAll<HTMLElement>('.wordmark button:enabled')
+
+  return new Set([...letters].map((letter) => letter.dataset.finish))
 }
 
 const flying = (bounds = new DOMRect(80, 120, 200, 200)) => {
@@ -114,6 +121,11 @@ test('Should add bots to the title as the page scrolls and clear them on the way
 
   scroll(300)
   expect(letters()).toHaveLength(11)
+  expect(finishes()).toEqual(new Set(CATALOG.finish))
+
+  act(() => host.querySelector<HTMLButtonElement>('.shuffle')!.click())
+  expect(finishes()).toEqual(new Set(CATALOG.finish))
+  expect(host.querySelector('.sprout pattern[id$="-yarn"]')).not.toBeNull()
 
   scroll(0)
   expect(letters()).toHaveLength(6)
@@ -165,14 +177,37 @@ test('Should let a visitor change a single letter or shuffle the whole cast whil
   expect(color('last-o')).not.toBe(last)
 })
 
-test('Should keep the last o plush when its shape changes', () => {
+test('Should show all finishes in two sets of six while paused', () => {
   render(false)
-  const last = host.querySelector<HTMLButtonElement>('.last-o')!
+  const initial = finishes()
 
-  expect(host.querySelector('.first-o mask')).toBeNull()
-  expect(last.querySelector('mask')).not.toBeNull()
-  act(() => last.click())
-  expect(last.querySelector('mask')).not.toBeNull()
+  expect(initial.size).toBe(6)
+  act(() => host.querySelector<HTMLButtonElement>('.shuffle')!.click())
+  const shuffled = finishes()
+
+  expect(shuffled.size).toBe(6)
+  expect(new Set([...initial, ...shuffled])).toEqual(new Set(CATALOG.finish))
+  expect(host.querySelector('.first-o')?.getAttribute('data-finish')).toBe(
+    'gloss',
+  )
+  expect(host.querySelector('.last-o')?.getAttribute('data-finish')).toBe(
+    'plush',
+  )
+})
+
+test.each([
+  ['first-o', 'gloss', '[data-b=streak]'],
+  ['dot-i', 'crochet', 'pattern[id$="-yarn"]'],
+  ['dot-j', 'fuzz', 'pattern[id$="-nap"]'],
+  ['last-o', 'plush', '[data-b=coat0]'],
+])('Should keep %s in %s when tapped', (place, finish, detail) => {
+  render(false)
+  const letter = host.querySelector<HTMLButtonElement>(`.${place}`)!
+
+  expect(letter.dataset.finish).toBe(finish)
+  expect(letter.querySelector(detail)).not.toBeNull()
+  act(() => letter.click())
+  expect(letter.querySelector(detail)).not.toBeNull()
 })
 
 test('Should squash the supporting letter when a new bot lands and cancel on rewind', () => {
