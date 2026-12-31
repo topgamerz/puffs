@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { TAU } from '../../src/core/geometry.ts'
+import { carry } from '../../src/core/matrix.ts'
 import type { Point } from '../../src/core/types.ts'
-import { carry } from '../../src/film/matrix.ts'
 import type { Movement } from '../../src/film/movement.ts'
 import { movementOf } from '../../src/film/movement.ts'
 import type { Outline } from '../../src/render/eyes.ts'

@@ -2,6 +2,9 @@
   display: grid;
   gap: 16px;
   grid-template-columns: minmax(0, 1fr);
+  /* A layer of their own. If not, Safari draws all of these still botijos
+     again whenever the large one moves. */
+  will-change: transform;
 }
 
 .choice {
@@ -56,12 +59,24 @@
 .variants,
 .all-states:not([hidden]) {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 5px;
+}
+
+.all-states:not([hidden]) {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.all-states .variant {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .thumbs {
   grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+
+.variants {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
 }
 
 .thumb,
@@ -79,13 +94,14 @@
 }
 
 .variant {
+  padding-inline: 3px;
   padding-bottom: 8px;
-  font-size: clamp(14px, 2.8cqi, 16px);
+  font-size: clamp(14px, 2.5cqi, 16px);
   line-height: 1.1;
   font-weight: 500;
 }
 
-.variant svg {
+.variant .bot {
   max-width: 10cqi;
   margin-bottom: 2px;
 }
@@ -179,12 +195,28 @@
     gap: 1px;
   }
 
-  .variant svg {
+  .variant .bot {
     max-width: 100%;
   }
 
-  .all-states:not([hidden]) {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* Six pairs of eyes fit in one row. The nine finishes need three. */
+  .variants:has(> :nth-child(9)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .variants:has(> :nth-child(9)) .bot {
+    max-width: min(15cqi, 56px);
+  }
+}
+
+@container (360px <= width < 530px) {
+  .variants:has(> :nth-child(9)) .variant {
+    grid-template-columns: 12cqi 3.5em;
+    place-items: center start;
+    justify-content: center;
+    gap: 5px;
+    padding: 3px;
   }
 }
 
@@ -199,10 +231,18 @@
     padding-inline: 1px;
     font-size: 13px;
   }
+
+  .all-states .variant {
+    letter-spacing: -0.025em;
+  }
 }
 
 @container (width < 295px) {
   .variant {
     font-size: 12px;
+  }
+
+  .all-states .variant {
+    font-size: clamp(11px, 4.2cqi, 12px);
   }
 }

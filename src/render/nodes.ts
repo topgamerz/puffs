@@ -1,3 +1,5 @@
+import { round } from '../core/geometry.ts'
+
 type Value = string | number | undefined
 
 export type Attrs = Record<string, Value>
@@ -14,6 +16,10 @@ const ENTITIES: Readonly<Record<string, string>> = {
 
 export const escape = (value: string | number): string => {
   return String(value).replace(/[&<>"]/g, (char) => ENTITIES[char]!)
+}
+
+export const translate = (x: number, y: number): string => {
+  return `translate(${round(x)} ${round(y)})`
 }
 
 export const tag = (name: string, attrs: Attrs, children = ''): string => {

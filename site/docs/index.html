@@ -116,11 +116,66 @@ ada.play('hop')</code></pre>
       <h2 id="appearance">Make it yours</h2>
       <p>
         Use <code>shape</code>, <code>color</code>, <code>eyes</code> and
-        <code>finish</code> to override the look. Set <code>animate</code> to
-        <code>false</code> for a still pose. Add a <code>label</code> if the
-        image carries meaning on its own.
+        <code>finish</code> to override the look. Try
+        <code>finish="crochet"</code> for rounds of plump stitches or
+        <code>finish="fuzz"</code> for a tangle of fine fluff.
+        <a href="../#finishes">Compare the finishes</a> on the same botijo.
+      </p>
+      <p>
+        Set <code>animate</code> to <code>false</code> for a still pose. Add a
+        <code>label</code> if the image carries meaning on its own.
         <a href="../#make">Explore the editor</a> or
         <a href="../#options">see all options</a>.
+      </p>
+      <h2 id="badges">Add a notification</h2>
+      <p>
+        Pin a <code>badge</code> to any corner. It follows the body as it moves.
+        The sign shares the body's <code>finish</code> and keeps its own colour.
+        Set <code>badgeColor</code> to change it. No built-in state brings a
+        badge, so add one whenever you need it.
+      </p>
+      <pre
+        tabindex="0"
+        role="region"
+        aria-labelledby="badges"
+      ><code>ada.update({
+  state: 'reading',
+  finish: 'crochet',
+  badge: 'dot',
+  badgeCorner: 'bottom-left',
+  badgeColor: 'cherry',
+  label: 'New message'
+})</code></pre>
+      <h2 id="pose">Use a logo and draw it outside the browser</h2>
+      <p>
+        Give <code>defineShape</code> the outline of a logo as ordered points or
+        a list of radii, clockwise from the right. Use one solid shape.
+        <a href="../#sculpt">Try your measurements</a> and save the result as
+        JSON.
+      </p>
+      <pre
+        tabindex="0"
+        role="region"
+        aria-labelledby="pose"
+      ><code>import { defineShape, poseOf } from 'botijo'
+
+const logo = defineShape({
+  contour: [[0, -4], [3, 0], [0, 6], [-3, 0]]
+})
+
+const frame = poseOf({
+  shape: logo, badge: 'question', time: 0.8
+})</code></pre>
+      <p>
+        In a component, change <code>shape</code> to morph into the logo. In
+        Node, <code>poseOf</code> returns the body, eyes, colours and badge as
+        plain data. Leave out <code>time</code> for the still pose. A badge's
+        <code>outline</code> traces the sign. A separate dot, as in a question
+        mark, is a single point in <code>strokes</code>.
+        <a
+          href="https://github.com/zamarrowski/botijo#draw-a-pose-outside-the-browser"
+          >See how to draw the curves</a
+        >.
       </p>
       <h2 id="svg">Save an SVG</h2>
       <pre

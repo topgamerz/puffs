@@ -1,12 +1,8 @@
 import { expect, test } from 'vitest'
 import { TAU, blob } from '../../src/core/geometry.ts'
+import { middleOf } from '../../src/core/matrix.ts'
 import type { Point } from '../../src/core/types.ts'
-import {
-  middleOf,
-  mixOutlines,
-  pathOf,
-  readFrom,
-} from '../../src/film/outline.ts'
+import { mixOutlines, pathOf, readFrom } from '../../src/film/outline.ts'
 import type { Outline } from '../../src/render/eyes.ts'
 import { spotsOf } from '../helpers.ts'
 import { spotsIn } from './player.ts'
@@ -26,10 +22,6 @@ const wheel = (turn: number, bump = 0): Outline => {
     return [50 + Math.cos(angle) * radius, 50 + Math.sin(angle) * radius]
   })
 }
-
-test('Should find the middle of an outline', () => {
-  expect(middleOf(SQUARE)).toEqual([5, 5])
-})
 
 test('Should mix two outlines point by point', () => {
   const moved = SQUARE.map(([x, y]): Point => [x + 4, y])

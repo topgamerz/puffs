@@ -11,9 +11,15 @@ import type { Frame } from '../render/nodes.ts'
 import type { Tones } from '../render/tones.ts'
 import { levelOf, stillPose } from '../still.ts'
 import type { Act } from './acts.ts'
+import type { Decal } from './decal.ts'
 import type { Nodes } from './dom.ts'
+import type { Shot } from './drift.ts'
+import type { Fringe } from './fringe.ts'
+import type { Goal } from './gaze.ts'
 import type { Skin } from './skin.ts'
 import { SMOOTH } from './skin.ts'
+import type { Trail } from './trail.ts'
+import { settle } from './trail.ts'
 
 interface Fade {
   readonly from: Tones
@@ -27,10 +33,12 @@ export interface Posture {
   speed: Pose
   form: Form
   gaze: Gaze
+  goal: Goal | undefined
   lid: number
   /** Second of its life when its eyes last leapt to look elsewhere. */
   leapt: number
   skin: Skin
+  trail: Trail
   tones: Tones
   fade: Fade | undefined
   acts: readonly Act[]
@@ -51,8 +59,15 @@ export interface Puppet extends Posture {
   target: Target | null
   /** Where the bot looks, from -1 to 1. */
   attention: Point | undefined
-  frame: Frame
-  nodes: Nodes
+  /** What it was last drawn from. */
+  shot: Shot | undefined
+  /** The drawing. There is none while it shows the one that it was given. */
+  frame: Frame | undefined
+  nodes: Nodes | undefined
+  /** Where lights are drawn apart, the last ones that were. */
+  decal: Decal | undefined
+  /** The last hair that grew on its edge, if it has any. */
+  fringe: Fringe | undefined
 }
 
 /** The posture of the still drawing, where all movement starts. */
@@ -70,9 +85,11 @@ export const postureOf = ({
     speed: motionless(),
     form: formOf(look.rig.figure),
     gaze: gazeOf(look.rig.traits.eyes, pose, time, look.glyph),
+    goal: undefined,
     lid: 0,
     leapt: -Infinity,
     skin: SMOOTH,
+    trail: settle(pose, look.rig.figure.room),
     tones: look.rig.tones,
     fade: undefined,
     acts: [],

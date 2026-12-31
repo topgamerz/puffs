@@ -26,3 +26,19 @@ test('Should not say on the server where it looks', async () => {
   expect(await draw({ x: 900, y: 0 })).toBe(ahead)
   expect(await draw(() => document.body)).toBe(ahead)
 })
+
+test('Should accept a badge and its corner and colour in kebab case', async () => {
+  const app = createSSRApp({
+    render: () =>
+      h(Botijo, {
+        badge: 'dot',
+        'badge-corner': 'bottom-left',
+        'badge-color': '#456',
+      }),
+  })
+  const html = await renderToString(app)
+
+  expect(html).toContain('data-b="badge"')
+  expect(html).toContain('stop-color="#456"')
+  expect(html.split('>')[0]).not.toMatch(/badge/i)
+})

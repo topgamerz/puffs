@@ -1,5 +1,5 @@
 import type { KeyboardEvent, ReactElement, ReactNode } from 'react'
-import { useId, useState } from 'react'
+import { useDeferredValue, useId, useState } from 'react'
 import { Framework } from './framework.tsx'
 
 export type Selection = readonly [
@@ -27,6 +27,8 @@ export const Tabs = ({ label, tabs, selection }: TabsProps): ReactElement => {
   const id = useId()
   const local = useState(0)
   const [active, setActive] = selection ?? local
+  // A panel full of bots takes a while. The tab answers before it is there.
+  const shown = useDeferredValue(active)
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
     const step = STEPS[event.key]
@@ -72,7 +74,7 @@ export const Tabs = ({ label, tabs, selection }: TabsProps): ReactElement => {
         role="tabpanel"
         aria-labelledby={`${id}-${active}`}
       >
-        {tabs[active]!.content}
+        {tabs[shown]!.content}
       </div>
     </div>
   )

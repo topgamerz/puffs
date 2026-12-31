@@ -1,4 +1,5 @@
 import { isHex, mix } from './core/color.ts'
+import type { Color } from './core/colors.ts'
 import { COLORS } from './core/colors.ts'
 import type { Mold } from './core/mold.ts'
 import { moldOf } from './core/shapes.ts'
@@ -8,6 +9,8 @@ import type { Paint } from './core/types.ts'
 import type { StateSpec } from './motion/states.ts'
 import { STATES } from './motion/states.ts'
 import type { BotijoOptions } from './options.ts'
+import type { Pin } from './render/badge.ts'
+import { BADGES, CORNERS, pinOf } from './render/badge.ts'
 import { FINISHES } from './render/finishes.ts'
 import type { Glyph } from './render/glyphs.ts'
 import { GLYPHS } from './render/glyphs.ts'
@@ -58,11 +61,40 @@ const traitsFor = (
 }
 
 const bodyOf = ({ shape }: BotijoOptions, traits: Traits): Mold => {
-  return isObject(shape) && 'radii' in shape ? shape : moldOf(traits.shape)
+  return isObject(shape) && 'radii' in shape && 'room' in shape
+    ? shape
+    : moldOf(traits.shape)
 }
 
 const stateOf = ({ state }: BotijoOptions): StateSpec => {
   return isObject(state) ? state : STATES[known(state, STATES, 'idle')]
+}
+
+const hexOf = (value: unknown, fallback: Color): string => {
+  return isHex(value) ? value : COLORS[known(value, COLORS, fallback)]
+}
+
+const badgeOf = (
+  options: BotijoOptions,
+  state: StateSpec,
+  finish: Rig['finish'],
+): Pin | undefined => {
+  const badge =
+    options.badge === 'none'
+      ? 'none'
+      : known(options.badge, BADGES, state.badge)
+  const kind = known(badge, BADGES, undefined)
+
+  if (!kind) return undefined
+
+  const color = hexOf(options.badgeColor, BADGES[kind].color)
+
+  return pinOf(
+    kind,
+    known(options.badgeCorner, CORNERS, 'top-right'),
+    color,
+    finish,
+  )
 }
 
 const paintOf = (
@@ -70,11 +102,8 @@ const paintOf = (
   traits: Traits,
   { tint }: StateSpec,
 ): Paint => {
-  const hexOf = (value: unknown): string => {
-    return isHex(value) ? value : COLORS[known(value, COLORS, traits.color)]
-  }
   const [light, shade] = isObject(color) ? color : [color, color]
-  const own: Paint = [hexOf(light), hexOf(shade)]
+  const own: Paint = [hexOf(light, traits.color), hexOf(shade, traits.color)]
 
   return tint ? [mix(own[0], ...tint), mix(own[1], ...tint)] : own
 }
@@ -83,6 +112,7 @@ export const lookOf = (options: BotijoOptions, id: string): Look => {
   const state = stateOf(options)
   const traits = traitsFor(options, state)
   const finish = known(options.finish, FINISHES, 'gloss')
+  const badge = badgeOf(options, state, finish)
   const shadow = Boolean(options.shadow)
   const small = typeof options.size === 'number' && options.size < SMALL
 
@@ -93,12 +123,20 @@ export const lookOf = (options: BotijoOptions, id: string): Look => {
       traits,
       tones: tonesOf(paintOf(options, traits, state), finish),
       finish,
+      badge,
       shadow,
       small,
     },
     state,
     glyph: known(state.eyes, GLYPHS, undefined),
-    structure: [finish, shadow, small].join(),
+    structure: [
+      finish,
+      shadow,
+      small,
+      badge?.kind,
+      badge?.color,
+      badge?.corner,
+    ].join(),
     identity: [options.name, isObject(options.shape) || traits.shape].join(),
     mood: JSON.stringify(options.state ?? 'idle'),
   }

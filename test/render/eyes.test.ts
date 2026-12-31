@@ -237,7 +237,8 @@ test('Should keep the eyes inside while a body becomes another', () => {
     time: 0,
     dent: INTACT,
     gleam: 0,
-  }
+    lag: [0, 0],
+  } as const
 
   for (const [index, name] of names.entries()) {
     const before = lookOf({ shape: names.at(index - 1)! }, 'id')

@@ -79,6 +79,7 @@ export const nameIn = ({ pathname }: URL): string => {
  */
 export const optionsIn = (url: URL): BotijoOptions => {
   const params = url.searchParams
+  const badgeColor = textIn(params, 'badgeColor')
 
   return {
     name: nameIn(url),
@@ -87,6 +88,9 @@ export const optionsIn = (url: URL): BotijoOptions => {
     color: colorIn(params),
     eyes: textIn(params, 'eyes') as BotijoOptions['eyes'],
     finish: textIn(params, 'finish') as BotijoOptions['finish'],
+    badge: textIn(params, 'badge') as BotijoOptions['badge'],
+    badgeCorner: textIn(params, 'badgeCorner') as BotijoOptions['badgeCorner'],
+    badgeColor: badgeColor ? tintOf(badgeColor) : undefined,
     shadow: isOn(params, 'shadow'),
     size: numberIn(params, 'size', 1, BIGGEST),
     animate: isOn(params, 'animate'),

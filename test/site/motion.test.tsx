@@ -2,6 +2,7 @@ import type { Gesture } from 'botijo'
 import { CATALOG, defineGesture } from 'botijo'
 import { act, useState } from 'react'
 import { expect, test, vi } from 'vitest'
+import { VERBS } from '../../site/src/expressions.ts'
 import { Motion } from '../../site/src/parts/motion.tsx'
 import { FIRST } from '../../site/src/recipe.ts'
 import { bring } from './uses/bring.tsx'
@@ -87,15 +88,13 @@ test('Should time gesture feedback at the chosen speed and keep the underlying s
     Reflect.set(HTMLInputElement.prototype, 'value', '2', slider)
     slider.dispatchEvent(new Event('input', { bubbles: true }))
   })
-  expect(text('output')).toBe('2×')
+  expect(text('.speed output')).toBe('2×')
   const shadow = host.querySelector<HTMLInputElement>(
     '.behaviours label:last-child input',
   )!
   act(() => shadow.click())
   expect(shadow.checked).toBe(true)
-  expect(host.querySelectorAll('.verbs svg')).toHaveLength(
-    CATALOG.gesture.length,
-  )
+  expect(host.querySelectorAll('.verbs svg')).toHaveLength(VERBS.length)
   press('Next state')
   press('spin')
   expect(play).toHaveBeenCalledExactlyOnceWith('spin')
@@ -105,4 +104,41 @@ test('Should time gesture feedback at the chosen speed and keep the underlying s
   expect(button('spin').dataset.playing).toBe('false')
   expect(text('.gesture-heading code')).toBe("botijo.play('spin')")
   expect(state()).toBe(CATALOG.state[1])
+})
+
+test('Should pin the chosen sign on any state until none is chosen', () => {
+  const { host, choose, fieldOf, wait } = visit()
+  const sample = () => host.querySelector('.current-state [data-b=badge]')
+  const pick = (value: string) => {
+    act(() =>
+      host
+        .querySelector<HTMLInputElement>(`.badges input[value="${value}"]`)!
+        .click(),
+    )
+    wait(0.1)
+  }
+
+  choose()
+  act(() => fieldOf('warning').click())
+  wait(0.1)
+  expect(sample()).toBeNull()
+  pick('warning')
+  const contour = () =>
+    sample()!.querySelector('path[id$="-pin"]')!.getAttribute('d')!
+  expect(contour().match(/M/g)).toHaveLength(2)
+  pick('dot')
+  pick('bottom-left')
+  pick('honey')
+  expect(contour().match(/M/g)).toHaveLength(1)
+  expect(sample()!.querySelector('stop[stop-color="#ffc02e"]')).not.toBeNull()
+  const thumb = host.querySelector<HTMLImageElement>(
+    '.badges label[title=dot] img',
+  )
+  expect(decodeURIComponent(thumb!.src)).toContain('stop-color="#ffc02e"')
+  expect(
+    host.querySelector('.badges label[title=bottom-left] input:checked'),
+  ).not.toBeNull()
+  pick('none')
+  expect(sample()).toBeNull()
+  expect(host.querySelector('.badges label[title=bottom-left]')).toBeNull()
 })

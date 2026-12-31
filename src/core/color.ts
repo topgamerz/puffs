@@ -22,23 +22,17 @@ const toGamma = (value: number): number => {
   return value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055
 }
 
-const parse = (hex: string): readonly [number, number, number] => {
+type Channels = readonly [number, number, number]
+
+const parse = (hex: string): Channels => {
   const wide =
     hex.length === 4 ? hex.replace(/[\da-f]/gi, (digit) => digit + digit) : hex
   const value = Number.parseInt(wide.slice(1), 16)
 
-  return [
-    toLinear((value >> 16) / 255),
-    toLinear(((value >> 8) & 255) / 255),
-    toLinear((value & 255) / 255),
-  ]
+  return [value >> 16, (value >> 8) & 255, value & 255]
 }
 
-const toLinearRgb = ([lightness, chroma, hue]: Oklch): readonly [
-  number,
-  number,
-  number,
-] => {
+const toLinearRgb = ([lightness, chroma, hue]: Oklch): Channels => {
   const a = chroma * Math.cos(hue)
   const b = chroma * Math.sin(hue)
   const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
@@ -56,14 +50,22 @@ const fitsGamut = (rgb: readonly number[]): boolean => {
   return rgb.every((value) => value > -0.0005 && value < 1.0005)
 }
 
-const toByte = (value: number): string => {
-  const byte = Math.round(Math.min(1, Math.max(0, toGamma(value))) * 255)
+const write = (channels: readonly number[]): string => {
+  return `#${channels
+    .map((value) => Math.round(value).toString(16).padStart(2, '0'))
+    .join('')}`
+}
 
-  return byte.toString(16).padStart(2, '0')
+const toByte = (value: number): number => {
+  return Math.min(1, Math.max(0, toGamma(value))) * 255
 }
 
 export const toOklch = (hex: string): Oklch => {
-  const [r, g, b] = parse(hex)
+  const [r, g, b] = parse(hex).map((value) => toLinear(value / 255)) as [
+    number,
+    number,
+    number,
+  ]
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b)
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b)
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
@@ -87,7 +89,7 @@ export const toHex = ([lightness, chroma, hue]: Oklch): string => {
     rgb = toLinearRgb([l, c, hue])
   }
 
-  return `#${rgb.map(toByte).join('')}`
+  return write(rgb.map(toByte))
 }
 
 const GREY = 0.03
@@ -123,4 +125,11 @@ export const mix = (from: string, to: string, amount: number): string => {
   const path = Math.min(start[1], end[1]) < GREY ? across : around
 
   return toHex(path(start, end, amount))
+}
+
+/** A colour under a thin coat of another, as a browser would paint it. */
+export const coated = (hex: string, coat: string, amount: number): string => {
+  const over = parse(coat)
+
+  return write(parse(hex).map((value, at) => lerp(value, over[at]!, amount)))
 }

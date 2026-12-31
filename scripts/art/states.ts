@@ -4,6 +4,7 @@ import type { State } from '../../src/motion/states.ts'
 import type { BotijoOptions } from '../../src/options.ts'
 import { filmOf, livingMarkup } from '../../src/record-string.ts'
 import { tag } from '../../src/render/nodes.ts'
+import { stillMarkup } from '../../src/still.ts'
 
 /** One bot for each state. */
 export const CAST: Readonly<Record<State, BotijoOptions>> = {
@@ -19,6 +20,7 @@ export const CAST: Readonly<Record<State, BotijoOptions>> = {
   confused: { shape: 'bunny', color: 'lime', eyes: 'oval' },
   success: { shape: 'flower', color: 'bubblegum' },
   error: { shape: 'cat', color: 'grape' },
+  warning: { shape: 'hexagon', color: 'grape', eyes: 'big' },
   sleeping: { shape: 'cloud', color: 'teal' },
   offline: { shape: 'egg', color: 'sky', eyes: 'pill' },
   happy: { shape: 'star', color: 'honey' },
@@ -45,7 +47,7 @@ const SIZE = 100 + MARGIN * 2
 const WIDTH = 160
 
 export const stateArt = (state: State): string => {
-  const { state: spec, seconds } = routineOf(state)
+  const { state: spec, seconds } = routineOf({ state, ...CAST[state] })
   const role = { ...spec, pose: { ...spec.pose, ...FIT[state] } }
   const options = { name: state, state: role, size: WIDTH, ...CAST[state] }
   const film = filmOf(options, { state: role, seconds })
@@ -58,6 +60,6 @@ export const stateArt = (state: State): string => {
       width: WIDTH,
       height: WIDTH,
     },
-    livingMarkup(film, options),
+    livingMarkup(film, stillMarkup(options)),
   )
 }

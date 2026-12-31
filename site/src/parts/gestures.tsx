@@ -1,25 +1,21 @@
-import type { Gesture } from 'botijo'
-import { CATALOG, defineGesture } from 'botijo'
+import { defineGesture } from 'botijo'
 import type { ReactElement } from 'react'
 import { useContext, useEffect, useState } from 'react'
+import type { Verb } from '../expressions.ts'
+import { VERBS } from '../expressions.ts'
 import { Moving } from './bot.tsx'
 import { Code } from './code.tsx'
 import { GestureIcon } from './gesture-icon.tsx'
 
 interface GesturesProps {
-  readonly onPlay: (gesture: Gesture) => void
-  readonly speed?: number
-  readonly icons?: boolean
+  readonly onPlay: (gesture: Verb) => void
+  readonly speed: number
 }
 
-export const Gestures = ({
-  onPlay,
-  speed = 1,
-  icons = false,
-}: GesturesProps): ReactElement => {
+export const Gestures = ({ onPlay, speed }: GesturesProps): ReactElement => {
   const moving = useContext(Moving)
-  const [last, setLast] = useState<Gesture>('hop')
-  const [playing, setPlaying] = useState<{ gesture: Gesture }>()
+  const [last, setLast] = useState<Verb>('hop')
+  const [playing, setPlaying] = useState<{ gesture: Verb }>()
 
   useEffect(() => {
     if (!playing) return undefined
@@ -33,7 +29,7 @@ export const Gestures = ({
     return () => clearTimeout(timer)
   }, [playing, speed])
 
-  const handlePlay = (gesture: Gesture): void => {
+  const handlePlay = (gesture: Verb): void => {
     setLast(gesture)
     setPlaying({ gesture })
     onPlay(gesture)
@@ -50,14 +46,14 @@ export const Gestures = ({
       </div>
       <fieldset className="verbs" disabled={!moving}>
         <legend className="sr-only">Ask your botijo for a gesture</legend>
-        {CATALOG.gesture.map((gesture) => (
+        {VERBS.map((gesture) => (
           <button
             key={gesture}
             type="button"
             data-playing={playing?.gesture === gesture}
             onClick={() => handlePlay(gesture)}
           >
-            {icons && <GestureIcon gesture={gesture} />}
+            <GestureIcon gesture={gesture} />
             {gesture}
           </button>
         ))}

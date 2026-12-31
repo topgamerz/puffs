@@ -112,6 +112,17 @@ svg {
   display: block;
 }
 
+/* As a flex or grid item, an svg makes the browser lay out the whole page
+   every time that something in it moves. In a block of its own it does not.
+   No bot uses the colours of the page: when one fades, they do not care. */
+.bot {
+  --bot: initial;
+  --tint: initial;
+  display: block;
+  width: var(--bot-size, 100%);
+  height: var(--bot-size, 100%);
+}
+
 :focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
@@ -126,7 +137,14 @@ section > * {
   margin-inline: auto;
 }
 
-/* Keep the layout and anchor positions while skipping off-screen drawings. */
+/* What changes in one of them does not touch the rest. */
+main > section {
+  isolation: isolate;
+}
+
+/* Keep the layout and anchor positions while skipping what is off-screen.
+   Safari has no measures for what it skips, nor lets it draw past its edges,
+   so there only the galleries are skipped. */
 @supports (contain-intrinsic-block-size: auto none) {
   .picker,
   .specimens,
@@ -137,7 +155,28 @@ section > * {
   .controls,
   .studio {
     contain-intrinsic-block-size: auto none;
-    overflow-clip-margin: 80px;
+
+    :root[data-measured] & {
+      content-visibility: auto;
+    }
+  }
+}
+
+/* The highest jump of the largest botijo fits in the margin. Two of them and
+   the ball go where they please. The tabs are a container, and Firefox forgets
+   the height of a container. The words of the first screen are never skipped:
+   Chrome would take them for a layout shift. */
+@supports (contain-intrinsic-block-size: auto none) and
+  (overflow-clip-margin: 16svh) {
+  .letter:not(.kitten, .cap),
+  main > section > :not(.court, .tabs),
+  .specimens,
+  .samples > li,
+  .shelf > *,
+  .choice,
+  footer > * {
+    contain-intrinsic-block-size: auto none;
+    overflow-clip-margin: 16svh;
 
     :root[data-measured] & {
       content-visibility: auto;

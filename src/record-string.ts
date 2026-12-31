@@ -1,25 +1,21 @@
 import { clamp } from './core/geometry.ts'
 import { hash } from './core/hash.ts'
-import { attentionWithin, svgMarkup } from './drawing.ts'
+import { coordinatesOf, svgMarkup } from './drawing.ts'
 import { calmMarkup } from './film/calm.ts'
 import type { Routine } from './film/loops.ts'
 import { routineOf } from './film/loops.ts'
 import { filmMarkup } from './film/markup.ts'
 import type { Film } from './film/record.ts'
 import { record } from './film/record.ts'
-import { parse } from './film/values.ts'
 import type { BotijoOptions } from './options.ts'
-import { renderBotijo } from './render-string.ts'
-import type { Outline } from './render/eyes.ts'
-import { stillMarkup } from './still.ts'
+import { renderBotijo, stillImage } from './render-string.ts'
 
 const PLACEHOLDER = 'botijo'
 const SLOWEST = 0.1
 const FASTEST = 4
 
 /** A still with ids of its own, since they stop working once it is hidden. */
-const understudyOf = (options: BotijoOptions): string => {
-  const markup = stillMarkup(options, attentionWithin(options))
+const understudyOf = (markup: string): string => {
   const [, id] = /id="(\w+)-/.exec(markup)!
 
   return markup
@@ -30,7 +26,7 @@ const understudyOf = (options: BotijoOptions): string => {
 /** Films a bot doing what it does in its state. */
 export const filmOf = (
   options: BotijoOptions,
-  { state, seconds }: Routine = routineOf(options.state),
+  { state, seconds }: Routine = routineOf(options),
 ): Film => {
   const pace = clamp(options.speed ?? 1, SLOWEST, FASTEST)
   const film = record({
@@ -43,21 +39,10 @@ export const filmOf = (
 }
 
 /** A bot that moves by itself, and one that holds still just in case. */
-export const livingMarkup = (film: Film, options: BotijoOptions): string => {
-  const still = understudyOf(options)
-  const markup = calmMarkup(PLACEHOLDER, filmMarkup(film), still)
+export const livingMarkup = (film: Film, still: string): string => {
+  const markup = calmMarkup(PLACEHOLDER, filmMarkup(film), understudyOf(still))
 
   return markup.replaceAll(PLACEHOLDER, `f${hash(markup).toString(36)}`)
-}
-
-/** Every coordinate a body goes through. It goes where its group does. */
-const wayOf = ({ frames }: Film): number[] => {
-  return frames.flatMap(({ skin, bot }) => {
-    const { numbers } = parse(String(bot!.transform))
-    const [across, down] = numbers as [number, number]
-
-    return (skin!.d as Outline).flatMap(([x, y]) => [x + across, y + down])
-  })
 }
 
 /**
@@ -71,6 +56,8 @@ export const recordBotijo = (options: BotijoOptions = {}): string => {
   if (!(speed > 0)) return renderBotijo(options)
 
   const film = filmOf(options)
+  const { markup, coordinates } = stillImage(options)
+  const way = film.frames.flatMap((frame) => coordinatesOf(frame, film.rig))
 
-  return svgMarkup(options, livingMarkup(film, options), wayOf(film))
+  return svgMarkup(options, livingMarkup(film, markup), way.concat(coordinates))
 }

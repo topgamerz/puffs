@@ -1,4 +1,13 @@
-export type Finish = 'gloss' | 'matte' | 'pearl' | 'glass' | 'flat' | 'line'
+export type Finish =
+  | 'gloss'
+  | 'matte'
+  | 'pearl'
+  | 'glass'
+  | 'flat'
+  | 'line'
+  | 'plush'
+  | 'crochet'
+  | 'fuzz'
 
 export interface Recipe {
   /** Opacity of the body: where the light falls, in the middle and away. */
@@ -9,9 +18,12 @@ export interface Recipe {
   readonly edge: number
   /** Strength of the reflections. */
   readonly polish: number
+  /** A textured surface that turns with the body, even on a round bot. */
+  readonly fabric?: boolean
 }
 
 const SOLID = [1, 1, 1] as const
+const FABRIC = { body: SOLID, rim: 1, edge: 0, polish: 0, fabric: true }
 
 export const FINISHES: Readonly<Record<Finish, Recipe>> = {
   gloss: { body: SOLID, rim: 1, edge: 1, polish: 0.85 },
@@ -20,4 +32,7 @@ export const FINISHES: Readonly<Record<Finish, Recipe>> = {
   glass: { body: [0.42, 0.26, 0.5], rim: 0.85, edge: 1, polish: 0.95 },
   flat: { body: SOLID, rim: 0, edge: 0, polish: 0 },
   line: { body: SOLID, rim: 0, edge: 0, polish: 0 },
+  plush: FABRIC,
+  crochet: FABRIC,
+  fuzz: FABRIC,
 }

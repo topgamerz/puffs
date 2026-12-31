@@ -53,6 +53,18 @@ const accepted: BotijoOptions[] = [
   { state: { eyes: 'big' } },
   { color: ['honey', '#ff5c86'], eyes: 'big', animate: 'hover' },
   { shape: mouse },
+  {
+    shape: defineShape({
+      contour: [
+        [0, 0],
+        [1, 0],
+        [0, 1],
+      ],
+    }),
+  },
+  { shape: defineShape({ radii: [5, 2, 6, 3] }) },
+  { state: 'warning', badgeCorner: 'bottom-right', badgeColor: '#07a' },
+  { badge: 'dot', state: 'thinking' },
   { state: defineState({ enter: moonwalk, every: [moonwalk, 6] }) },
   { state: { enter: 'pop', every: [defineGesture({ from: 'nod' }), 3] } },
   { lookAt: { x: 812, y: 340 }, follow: true },
@@ -73,6 +85,14 @@ const rejected = [
   () => renderBotijo({ color: ['sky', 'mint', 'lime'] }),
   // @ts-expect-error a ball has three numbers
   () => defineShape({ parts: [[0, 0]] }),
+  // @ts-expect-error a contour has points, not balls
+  () => defineShape({ contour: [[0, 0, 5]] }),
+  // @ts-expect-error choose a single way to make the body
+  () => defineShape({ radii: [1, 2, 3], parts: [] }),
+  // @ts-expect-error the badge needs a corner
+  () => <ReactBotijo badge="dot" badgeCorner="top" />,
+  // @ts-expect-error unknown badge
+  () => defineState({ badge: 'red' }),
   // @ts-expect-error unknown eyes
   () => defineState({ eyes: 'nose' }),
   // @ts-expect-error unknown channel

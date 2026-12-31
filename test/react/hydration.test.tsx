@@ -41,3 +41,23 @@ test('Should hydrate without complaints', () => {
 
   act(() => root!.unmount())
 })
+
+test('Should not draw again what the server drew', () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+
+  const host = document.createElement('div')
+  const bot = <Botijo name="ada" animate={false} />
+
+  host.innerHTML = renderToString(bot)
+
+  const skin = host.querySelector('use')!
+  let root: Root | undefined
+
+  act(() => {
+    root = hydrateRoot(host, bot)
+  })
+
+  expect(host.querySelector('use')).toBe(skin)
+
+  act(() => root!.unmount())
+})

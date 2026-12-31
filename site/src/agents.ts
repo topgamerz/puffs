@@ -94,6 +94,21 @@ const avatar: Tool = {
         enum: CATALOG.finish,
         description: 'Surface material.',
       },
+      badge: {
+        type: 'string',
+        enum: CATALOG.badge,
+        description: 'Notification or sign, on top of any state.',
+      },
+      badgeCorner: {
+        type: 'string',
+        enum: CATALOG.badgeCorner,
+        description: 'Corner for the badge.',
+      },
+      badgeColor: {
+        type: 'string',
+        enum: CATALOG.color,
+        description: 'Badge colour.',
+      },
     },
     ['name'],
   ),
@@ -115,6 +130,9 @@ const avatar: Tool = {
       color: choice(CATALOG.color, look.color),
       eyes: choice(CATALOG.eyes, look.eyes),
       finish: choice(CATALOG.finish, look.finish),
+      badge: choice(CATALOG.badge, look.badge),
+      badgeCorner: choice(CATALOG.badgeCorner, look.badgeCorner),
+      badgeColor: choice(CATALOG.color, look.badgeColor),
     }
     const link = new URL('./view.html', document.baseURI)
     link.hash = botijoUrl('', { ...options, animate: target !== 'Server' })

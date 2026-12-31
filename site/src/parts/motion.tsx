@@ -2,6 +2,7 @@ import type { Gesture } from 'botijo'
 import type { CSSProperties, ReactElement } from 'react'
 import { useId } from 'react'
 import type { Recipe } from '../recipe.ts'
+import { BadgePicker } from './badge-picker.tsx'
 import { Gestures } from './gestures.tsx'
 import { StatePicker } from './state-picker.tsx'
 
@@ -31,6 +32,7 @@ export const Motion = ({
   return (
     <div className="controls movement">
       <StatePicker recipe={recipe} onChange={(state) => onChange({ state })} />
+      <BadgePicker recipe={recipe} onChange={onChange} />
       <div className="speed">
         <label htmlFor={speed}>Speed</label>
         <input
@@ -58,7 +60,7 @@ export const Motion = ({
           </label>
         ))}
       </div>
-      <Gestures speed={recipe.speed} onPlay={onPlay} icons />
+      <Gestures speed={recipe.speed} onPlay={onPlay} />
     </div>
   )
 }

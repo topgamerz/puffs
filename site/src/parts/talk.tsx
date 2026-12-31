@@ -135,12 +135,14 @@ export const Talk = (): ReactElement => {
         style={{ '--bot': paintOf(name.toLowerCase()) } as CSSProperties}
       >
         <div className="recipient">
-          <Agent
-            name={name.toLowerCase()}
-            status={status}
-            animate={moving}
-            input={input}
-          />
+          <div className="agent">
+            <Agent
+              name={name.toLowerCase()}
+              status={status}
+              animate={moving}
+              input={input}
+            />
+          </div>
           <div>
             <strong>{name}</strong>
             <p>{LABELS[status]}</p>

@@ -1,7 +1,7 @@
 {
   "name": "botijo",
-  "version": "0.1.0",
-  "description": "Animated SVG avatars for React, Vue, Svelte, Solid, Preact and plain JavaScript. One shape, two eyes, 24 states and zero runtime dependencies.",
+  "version": "0.4.0",
+  "description": "Animated SVG avatars for React, Vue, Svelte, Solid, Preact and plain JavaScript. One shape, two eyes, 25 states and zero runtime dependencies.",
   "keywords": [
     "agent",
     "ai",
@@ -220,7 +220,7 @@
       "ignore": [
         "react"
       ],
-      "limit": "14.5 kB"
+      "limit": "24.1 kB"
     },
     {
       "name": "Vue component",
@@ -229,12 +229,12 @@
       "ignore": [
         "vue"
       ],
-      "limit": "14.5 kB"
+      "limit": "24.1 kB"
     },
     {
       "name": "Svelte engine",
       "path": "dist/svelte/engine.js",
-      "limit": "14.5 kB"
+      "limit": "24 kB"
     },
     {
       "name": "Solid component",
@@ -244,7 +244,7 @@
         "solid-js",
         "@solidjs/web"
       ],
-      "limit": "14.6 kB"
+      "limit": "24.3 kB"
     },
     {
       "name": "Preact component",
@@ -253,31 +253,43 @@
       "ignore": [
         "preact"
       ],
-      "limit": "14.5 kB"
+      "limit": "24.1 kB"
     },
     {
       "name": "mountBotijo",
       "path": "dist/index.js",
       "import": "{ mountBotijo }",
-      "limit": "14.4 kB"
+      "limit": "23.8 kB"
+    },
+    {
+      "name": "defineShape",
+      "path": "dist/index.js",
+      "import": "{ defineShape }",
+      "limit": "2.5 kB"
+    },
+    {
+      "name": "poseOf",
+      "path": "dist/index.js",
+      "import": "{ poseOf }",
+      "limit": "9.6 kB"
     },
     {
       "name": "renderBotijo",
       "path": "dist/index.js",
       "import": "{ renderBotijo }",
-      "limit": "10 kB"
+      "limit": "18 kB"
     },
     {
       "name": "recordBotijo",
       "path": "dist/index.js",
       "import": "{ recordBotijo }",
-      "limit": "17 kB"
+      "limit": "26 kB"
     },
     {
       "name": "serveBotijo",
       "path": "dist/server.js",
       "import": "{ serveBotijo }",
-      "limit": "18 kB"
+      "limit": "27 kB"
     },
     {
       "name": "createMeter",

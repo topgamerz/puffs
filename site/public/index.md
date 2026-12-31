@@ -57,9 +57,15 @@ Call `ada.destroy()` when you remove the view.
 
 In the [playground](https://zamarrowski.github.io/botijo/#make), choose the
 shape, eyes, colours and finish in **Design**. Try a state or a one-off
-gesture in **Motion**, then copy the snippet from **Code**. To follow a
+gesture in **Motion** and pin a badge to a corner. The badge shares the finish and has its own colour. In **Code**, copy the
+snippet or save a still pose as JSON. To follow a
 voice, [try the volume slider](https://zamarrowski.github.io/botijo/#voice)
 and pass a `level` from 0 to 1 to a speaking or listening botijo.
+
+[Paste a logo outline or radii](https://zamarrowski.github.io/botijo/#sculpt)
+to make a custom shape with `defineShape`. To draw it outside the browser,
+[use `poseOf`](https://zamarrowski.github.io/botijo/docs/#pose) for the geometry
+and colours.
 
 ## Save an SVG
 

@@ -1,4 +1,13 @@
-import type { BotijoOptions, Eyes, Finish, Shape, State, Tint } from 'botijo'
+import type {
+  Badge,
+  BadgeCorner,
+  BotijoOptions,
+  Eyes,
+  Finish,
+  Shape,
+  State,
+  Tint,
+} from 'botijo'
 import { CATALOG, traitsOf } from 'botijo'
 
 export interface Recipe {
@@ -9,6 +18,9 @@ export interface Recipe {
   readonly eyes: Eyes
   readonly finish: Finish
   readonly state: State
+  readonly badge: Badge
+  readonly badgeCorner: BadgeCorner
+  readonly badgeColor: Tint | 'auto'
   readonly speed: number
   readonly follow: boolean
   readonly interactive: boolean
@@ -22,6 +34,9 @@ export const FIRST: Recipe = {
   eyes: 'pill',
   finish: 'gloss',
   state: 'idle',
+  badge: 'none',
+  badgeCorner: 'top-right',
+  badgeColor: 'auto',
   speed: 1,
   follow: true,
   interactive: true,
@@ -58,6 +73,9 @@ export const optionsOf = (recipe: Recipe): BotijoOptions => {
     eyes,
     finish,
     state,
+    badge,
+    badgeCorner,
+    badgeColor,
     speed,
     follow,
     interactive,
@@ -65,6 +83,7 @@ export const optionsOf = (recipe: Recipe): BotijoOptions => {
   } = recipe
   const traits = name === undefined ? undefined : traitsOf(name)
   const paint = shade === 'none' ? color : ([color, shade] as const)
+  const pinned = badge !== 'none'
 
   return {
     name,
@@ -73,6 +92,10 @@ export const optionsOf = (recipe: Recipe): BotijoOptions => {
     eyes: eyes === traits?.eyes ? undefined : eyes,
     finish: finish === 'gloss' ? undefined : finish,
     state: state === 'idle' ? undefined : state,
+    badge: pinned ? badge : undefined,
+    badgeCorner:
+      pinned && badgeCorner !== 'top-right' ? badgeCorner : undefined,
+    badgeColor: pinned && badgeColor !== 'auto' ? badgeColor : undefined,
     speed: speed === 1 ? undefined : speed,
     follow: follow || undefined,
     interactive: interactive || undefined,

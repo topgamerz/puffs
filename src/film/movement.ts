@@ -1,17 +1,17 @@
 import { TAU } from '../core/geometry.ts'
-import type { Point } from '../core/types.ts'
-import type { Outline } from '../render/eyes.ts'
-import type { Matrix } from './matrix.ts'
+import type { Matrix } from '../core/matrix.ts'
 import {
   carry,
   fitOf,
   inverse,
+  middleOf,
   ORIGIN,
   SAME,
   sizeOf,
   spreadOf,
-} from './matrix.ts'
-import { middleOf } from './outline.ts'
+} from '../core/matrix.ts'
+import type { Point } from '../core/types.ts'
+import type { Outline } from '../render/eyes.ts'
 
 /** What puts a shape in its place, from the last thing done to the first. */
 export interface Placement {

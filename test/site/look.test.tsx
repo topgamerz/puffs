@@ -387,3 +387,23 @@ test('Should slow down under the mouse, not under a finger', () => {
 
   expect(stretch()).toBeGreaterThan(slow * 2)
 })
+
+test('Should have as much room for a number as it has digits', () => {
+  render(false)
+
+  const [x, y] = placeOf()
+  const numbers = [...line(0).querySelectorAll('b')]
+  const rooms = (): string[] => {
+    return numbers.map(({ style }) => style.getPropertyValue('--digits'))
+  }
+
+  send('pointerdown', 500, 400, 0)
+  send('pointermove', 500 + 1234 - x, 400 + 56 - y, 16)
+
+  expect(placeOf()).toEqual([1234, 56])
+  expect(rooms()).toEqual(['4', '2'])
+
+  send('pointermove', 500 + 789 - x, 400 + 56 - y, 32)
+
+  expect(rooms()).toEqual(['3', '2'])
+})

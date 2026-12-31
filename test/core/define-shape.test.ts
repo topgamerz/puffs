@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest'
-import type { CustomShape } from '../../src/core/define-shape.ts'
+import type {
+  CustomShape,
+  ShapeDefinition,
+} from '../../src/core/define-shape.ts'
 import { defineShape } from '../../src/core/define-shape.ts'
 import { TAU } from '../../src/core/geometry.ts'
 import type { Mold } from '../../src/core/mold.ts'
@@ -128,4 +131,172 @@ test('Should find room for the eyes in any handful of balls', () => {
     expect(Math.hypot(x, y)).toBeLessThan(reachAt(mold, x, y))
     expect(mold.room).toBeGreaterThan(5)
   }
+})
+
+const BOX = [
+  [0, 0],
+  [2, 0],
+  [2, 2],
+  [0, 2],
+] as const
+
+test('Should measure a polygon all the way through its corners', () => {
+  const square = defineShape({ contour: BOX })
+  const side = reachAt(square, 1, 0)
+
+  expect(reachAt(square, 1, 1)).toBeCloseTo(side * Math.SQRT2)
+  expect(reachAt(square, -1, -1)).toBeCloseTo(side * Math.SQRT2)
+  expect(reachAt(square, 0, -1)).toBeCloseTo(side)
+  expect(square.face).toEqual([0, 0])
+  expect(square.room).toBeCloseTo(side)
+})
+
+test('Should fit a translated, scaled or reversed logo with or without a closing point', () => {
+  const contour = [
+    [0, 0],
+    [5, 0],
+    [0, 4],
+  ] as const
+  const logo = defineShape({ contour })
+  const same = defineShape({
+    contour: [
+      [0, 0],
+      [0, 4],
+      [5, 0],
+      [2, 0],
+      [0, 0],
+    ].map(([x, y]) => [x! * 9 + 1100, y! * 9 - 280]),
+  })
+
+  expect(differenceBetween(logo, same)).toBeLessThan(1e-8)
+  expect(reachAt(logo, -1, -1) / reachAt(logo, 1, 1)).toBeCloseTo(1.8)
+})
+
+test('Should take measurements from a chosen point inside a concave contour', () => {
+  const shape = defineShape({
+    contour: [
+      [0, 0],
+      [6, 0],
+      [6, 2],
+      [2, 2],
+      [2, 5],
+      [0, 5],
+    ],
+    center: [1, 1],
+  })
+
+  expect(reachAt(shape, 1, 0)).toBeCloseTo(5 * reachAt(shape, -1, 0))
+  expect(reachAt(shape, 0, 1)).toBeCloseTo(4 * reachAt(shape, 0, -1))
+  expect(reachAt(shape, 1, 1)).toBeCloseTo(Math.SQRT2 * reachAt(shape, -1, 0))
+})
+
+test('Should interpolate clockwise radii, including the seam at the right', () => {
+  const radii = [2, 4, 3, 1]
+  const shape = defineShape({ radii })
+  const unit = reachAt(shape, 0, -1)
+
+  expect(shape.radii).toHaveLength(RAYS)
+  expect(reachAt(shape, 1, 0)).toBeCloseTo(2 * unit)
+  expect(reachAt(shape, 0, 1)).toBeCloseTo(4 * unit)
+  expect(reachAt(shape, -1, 0)).toBeCloseTo(3 * unit)
+  expect(reachAt(shape, 1, -1)).toBeCloseTo(1.5 * unit)
+  expect(
+    differenceBetween(shape, defineShape({ radii: shape.radii })),
+  ).toBeLessThan(1e-8)
+  expect(
+    differenceBetween(
+      shape,
+      defineShape({ radii: radii.map((r) => r * 1e300) }),
+    ),
+  ).toBeLessThan(1e-8)
+  expect(radii).toEqual([2, 4, 3, 1])
+})
+
+test('Should use a circle when no closed body can be measured', () => {
+  const empty: ShapeDefinition[] = [
+    { contour: [] },
+    {
+      contour: [
+        [1, 1],
+        [1, 1],
+        [1, 1],
+      ],
+    },
+    {
+      contour: [
+        [1, 1],
+        [2, 2],
+        [3, 3],
+      ],
+    },
+    {
+      contour: [
+        [1, 1],
+        [2, 2],
+        [Number.NaN, 3],
+      ],
+    },
+    { contour: BOX, center: [8, 1] },
+    { radii: [] },
+    { radii: [-1, 2] },
+    { radii: [2, 0, 1] },
+    { radii: [1, Infinity] },
+    { radii: [Number.NaN] },
+  ]
+
+  for (const shape of empty)
+    expect(defineShape(shape)).toEqual(defineShape({ parts: [] }))
+})
+
+test('Should find the inside of a narrow L even when its centroid falls outside', () => {
+  const contour = [
+    [0, 0],
+    [6, 0],
+    [6, 1],
+    [1, 1],
+    [1, 5],
+    [0, 5],
+  ] as const
+  const automatic = defineShape({ contour })
+  const reversed = defineShape({ contour: [...contour].reverse() })
+  const elbow = defineShape({ contour, center: [0.5, 0.5] })
+
+  expect(differenceBetween(automatic, elbow)).toBeLessThan(1e-8)
+  expect(differenceBetween(reversed, elbow)).toBeLessThan(1e-8)
+  expect(reachAt(automatic, 1, 0) / reachAt(automatic, -1, 0)).toBeCloseTo(11)
+})
+
+test('Should keep the outermost edge for an overhang with an interior centroid', () => {
+  const shape = defineShape({
+    contour: [
+      [0, 0],
+      [9, 0],
+      [9, 5],
+      [7, 5],
+      [7, 3],
+      [2, 3],
+      [2, 5],
+      [0, 5],
+    ],
+  })
+  expect(reachAt(shape, 1, 0)).toBeCloseTo(reachAt(shape, -1, 0))
+  expect(reachAt(shape, 0, 1)).toBeLessThan(reachAt(shape, 0, -1))
+})
+
+test('Should avoid measuring from a vanishing sliver between two steps', () => {
+  const inset = 3 - 2 * Number.EPSILON
+  const contour = [
+    [0, 0],
+    [3, 0],
+    [3, 1],
+    [4, 1],
+    [4, 3],
+    [inset, 3],
+    [inset, 2],
+    [0, 2],
+  ] as const
+  const shape = defineShape({ contour })
+  const fromCentroid = defineShape({ contour, center: [2, 1.25] })
+
+  expect(differenceBetween(shape, fromCentroid)).toBeLessThan(1e-8)
 })

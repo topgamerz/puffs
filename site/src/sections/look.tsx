@@ -1,6 +1,7 @@
 import type { BotijoElement } from 'botijo'
 import type { ReactElement } from 'react'
 import { useContext, useEffect, useRef, useState } from 'react'
+import { layOut } from '../../../src/engine/safari.ts'
 import { takeTurns } from '../../../src/engine/stage.ts'
 import type { Match } from '../match.ts'
 import {
@@ -23,6 +24,18 @@ import { useSeen } from '../use-seen.ts'
 
 type Aim = 'ball' | 'button' | 'nothing'
 
+const write = (node: HTMLElement, value: number): void => {
+  const text = String(Math.round(value))
+  const digits = node.firstChild!
+
+  if (digits.nodeValue!.length !== text.length) {
+    node.style.setProperty('--digits', String(text.length))
+  }
+
+  digits.nodeValue = text
+  layOut(node)
+}
+
 export const Look = (): ReactElement => {
   const moving = useContext(Moving)
   const section = useRef<HTMLElement>(null)
@@ -39,15 +52,15 @@ export const Look = (): ReactElement => {
     ]
     takeTurns(crowd)
     const bots = crowd.filter((bot) => !bot.classList.contains('sleeping'))
-    const row = bots[0]!.parentElement
+    const row = bots[0]!.closest('.tier')
     match.current = matchOf({
       field: ball.current!.parentElement!,
       ball: ball.current!,
-      heads: bots.filter((bot) => bot.parentElement === row),
+      heads: bots.filter((bot) => bot.closest('.tier') === row),
       crowd: bots,
       onSpot: (spot) => {
-        x.current!.firstChild!.nodeValue = String(Math.round(spot.x))
-        y.current!.firstChild!.nodeValue = String(Math.round(spot.y))
+        write(x.current!, spot.x)
+        write(y.current!, spot.y)
       },
     })
   }, [])

@@ -5,7 +5,7 @@ import type { Part } from './part.ts'
 import type { Loop } from './track.ts'
 
 /** A copy of the outline with its colour, and the light that is clipped. */
-const BODY = /<use [^>]+ (fill="[^"]+")\/>(<g [^>]+>)(.+?)<\/g>/
+const BODY = /<use [^>]+ (fill="[^"]+")\/>(<g clip-path=[^>]+>)(.+?)<\/g>/
 const GLOW = 'cx="50" cy="50" r="50"'
 const GLEAM = /<path data-b="gleam".+/
 

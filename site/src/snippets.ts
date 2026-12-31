@@ -1,4 +1,4 @@
-import type { BotijoOptions, CustomShape } from 'botijo'
+import type { BotijoOptions, ShapeDefinition } from 'botijo'
 
 type Entry = readonly [key: string, value: unknown]
 
@@ -120,20 +120,33 @@ ${properties(still)}
 })`
 }
 
-export const shapeSnippet = ({ parts, softness }: CustomShape): string => {
-  const lines = parts.map((part) => `    [${part.join(', ')}],`)
+const measurements = (shape: ShapeDefinition): string => {
+  if (shape.radii) return `  radii: ${quote(shape.radii)},`
 
+  const parts = shape.parts ?? shape.contour
+  const lines = parts.map((part) => `    ${quote(part)},`)
+  const field = shape.parts ? 'parts' : 'contour'
+  const settings = shape.parts
+    ? { softness: shape.softness }
+    : { center: shape.center }
+  const extra = Object.entries(settings)
+    .filter(([, value]) => value !== undefined)
+    .map(([key, value]) => `  ${key}: ${quote(value)},`)
+
+  return [...extra, `  ${field}: [`, ...lines, '  ],'].join('\n')
+}
+
+export const shapeSnippet = (shape: ShapeDefinition): string => {
   return `import { defineShape } from 'botijo'
 import { Botijo } from 'botijo/react'
 
 const shape = defineShape({
-  softness: ${softness},
-  parts: [
-${lines.join('\n')}
-  ],
+${measurements(shape)}
 })
 
-<Botijo shape={shape} color="tangerine" eyes="dot" />`
+export const Logo = () => (
+  <Botijo shape={shape} color="tangerine" eyes="dot" />
+)`
 }
 
 export const SNIPPETS = {

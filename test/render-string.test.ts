@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from 'vitest'
-import { botijoDataUri, renderBotijo } from '../src/index.ts'
+import { CATALOG, botijoDataUri, renderBotijo } from '../src/index.ts'
 import type { BotijoOptions } from '../src/options.ts'
 import { boxOf, spotsOf } from './helpers.ts'
 
@@ -29,6 +29,21 @@ test('Should always draw the same bot for the same options', () => {
   expect(renderBotijo({ name: 'ada' })).toBe(renderBotijo({ name: 'ada' }))
   expect(renderBotijo({ name: 'ada' })).not.toBe(renderBotijo({ name: 'bob' }))
 })
+
+test.each(CATALOG.finish)(
+  'Should give every part of a %s image an id of its own',
+  (finish) => {
+    for (const size of [24, 96]) {
+      const svg = renderBotijo({ finish, size, badge: 'dot', shadow: true })
+      const ids = [...svg.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id)
+      const used = [...svg.matchAll(/(?:url\(|href=")#([^)"]+)/g)]
+
+      // Browsers take the first one that has an id. Other programs, the last.
+      expect(new Set(ids).size).toBe(ids.length)
+      expect(ids).toEqual(expect.arrayContaining(used.map(([, id]) => id)))
+    }
+  },
+)
 
 test('Should be decorative until it has a label', () => {
   const decorative = renderBotijo()
@@ -137,9 +152,16 @@ test('Should look ahead when there is nowhere to look in a drawing', () => {
   }
 })
 
-test.each(['gloss', 'line', 'pearl'] as const)(
+test.each([
+  ['gloss', 0],
+  ['line', 2.5],
+  ['pearl', 0],
+  ['plush', 6.8],
+  ['crochet', 1],
+  ['fuzz', 6],
+] as const)(
   'Should keep the tip of a jumping star in its %s image',
-  (finish) => {
+  (finish, margin) => {
     const svg = renderBotijo({
       name: 'h',
       shape: 'star',
@@ -158,6 +180,6 @@ test.each(['gloss', 'line', 'pearl'] as const)(
     const tip = Math.min(...spotsOf(outline).map(([, y]) => y)) + Number(jump)
 
     expect(tip).toBeLessThan(0)
-    expect(top).toBeLessThanOrEqual(tip - (finish === 'line' ? 2.5 : 0) + 0.01)
+    expect(top).toBeLessThanOrEqual(tip - margin + 0.01)
   },
 )

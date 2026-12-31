@@ -324,19 +324,47 @@ test('Should keep a typed custom colour selectable and an empty name addressable
   ).toBe('7182ff')
 })
 
-test('Should copy a shareable link on this host with a safe name and the selected finish', async () => {
-  const writeText = vi
-    .fn<(value: string) => Promise<void>>()
-    .mockResolvedValue()
-  vi.stubGlobal('navigator', { clipboard: { writeText } })
-  await show('Fran & Zoë')
-  await press('finish')
-  await write('[aria-label="finish"]', 'pearl')
-  await press('Copy link')
+test.each(['pearl', 'crochet', 'fuzz'] as const)(
+  'Should copy a shareable link on this host with a safe name and the %s finish',
+  async (finish) => {
+    const writeText = vi
+      .fn<(value: string) => Promise<void>>()
+      .mockResolvedValue()
+    vi.stubGlobal('navigator', { clipboard: { writeText } })
+    await show('Fran & Zoë')
+    await press('finish')
+    await write('[aria-label="finish"]', finish)
+    await press('Copy link')
 
-  const link = host.querySelector<HTMLAnchorElement>('.picture a')!
-  expect(writeText).toHaveBeenCalledWith(link.href)
-  expect(new URL(link.href).origin).toBe(location.origin)
-  expect(link.href).toContain('view.html#/Fran%20%26%20Zo%C3%AB?')
-  expect(link.href).toContain('finish=pearl')
+    const link = host.querySelector<HTMLAnchorElement>('.picture a')!
+    expect(writeText).toHaveBeenCalledWith(link.href)
+    expect(new URL(link.href).origin).toBe(location.origin)
+    expect(link.href).toContain('view.html#/Fran%20%26%20Zo%C3%AB?')
+    expect(link.href).toContain(`finish=${finish}`)
+  },
+)
+
+test('Should share the badge, its colour and corner in the preview URL', async () => {
+  await show('ada')
+  await press('animate')
+  await press('badge')
+  await press('badgeCorner')
+  await press('badgeColor')
+  await write('[aria-label=badge]', 'error')
+  await write('[aria-label=badgeCorner]', 'top-left')
+  await write('[aria-label=badgeColor]', 'honey')
+
+  expect(spelled()).toContain(
+    '&badge=error&badgeCorner=top-left&badgeColor=honey',
+  )
+  expect(drawing()).toBe(
+    renderBotijo({
+      name: 'ada',
+      state: 'love',
+      color: 'sky',
+      badge: 'error',
+      badgeCorner: 'top-left',
+      badgeColor: 'honey',
+    }),
+  )
 })

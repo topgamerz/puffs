@@ -1,10 +1,11 @@
 import { lerp, TAU } from '../core/geometry.ts'
+import { middleOf } from '../core/matrix.ts'
 import type { Point } from '../core/types.ts'
 import type { Outline } from '../render/eyes.ts'
 import { closeLoop } from './loop.ts'
 import type { Movement, Placement } from './movement.ts'
 import { movementOf } from './movement.ts'
-import { middleOf, mixOutlines, readFrom } from './outline.ts'
+import { mixOutlines, readFrom } from './outline.ts'
 import { startOf } from './start.ts'
 
 const mixPoints = ([x, y]: Point, to: Point, amount: number): Point => {

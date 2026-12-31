@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from 'vitest'
-import { recordBotijo, renderBotijo } from '../src/index.ts'
+import { CATALOG, recordBotijo, renderBotijo } from '../src/index.ts'
 
 const idsIn = (svg: string): string[] => {
   return [...svg.matchAll(/ id="([^"]+)"/g)].map(([, id]) => id!)
@@ -25,11 +25,68 @@ test('Should hold still for whoever prefers reduced motion', () => {
   expect(still).not.toContain('<animate')
 })
 
-test('Should give every id once, and other ones to another bot', () => {
-  const ids = idsIn(recordBotijo({ name: 'ada', shadow: true }))
-  const others = idsIn(recordBotijo({ name: 'bob', shadow: true }))
+test.each(['gloss', 'crochet', 'fuzz'] as const)(
+  'Should give the moving and still %s bots their own ids',
+  (finish) => {
+    const ids = idsIn(recordBotijo({ name: 'ada', finish, shadow: true }))
+    const others = idsIn(recordBotijo({ name: 'bob', finish, shadow: true }))
 
-  expect(new Set([...ids, ...others]).size).toBe(ids.length + others.length)
+    expect(new Set([...ids, ...others]).size).toBe(ids.length + others.length)
+  },
+)
+
+const NUMBERS: Readonly<Record<string, number>> = {
+  M: 2,
+  L: 2,
+  H: 1,
+  V: 1,
+  Q: 4,
+  T: 2,
+  C: 6,
+  A: 7,
+  Z: 0,
+}
+
+/** Whether every command of a path has all of its numbers. */
+const isWhole = (path: string): boolean => {
+  const commands = [...path.matchAll(/([a-z])([^a-z]*)/gi)]
+
+  return commands.every(([, command, rest]) => {
+    const needed = NUMBERS[command!.toUpperCase()]
+    const count = rest!.match(/-?\d*\.?\d+/g)?.length ?? 0
+
+    return needed ? count > 0 && count % needed === 0 : count === needed
+  })
+}
+
+test.each(CATALOG.finish)(
+  'Should write every path of a %s bot in full while it moves',
+  (finish) => {
+    const svg = recordBotijo({ finish, state: 'reading', shape: 'cat' })
+    const paths = [...svg.matchAll(/ (?:d|values)="(M[^"]*)"/g)].flatMap(
+      ([, path]) => path!.split(';'),
+    )
+
+    expect(paths).not.toEqual([])
+    expect(paths.filter((path) => !isWhole(path))).toEqual([])
+  },
+)
+
+test('Should leave room for the still pose even when the loop never reaches it', () => {
+  const svg = recordBotijo({
+    shape: 'circle',
+    finish: 'crochet',
+    state: {
+      still: 0,
+      motion: (pose, { since }) => {
+        if (!since) pose.x = -30
+      },
+    },
+  })
+  const left = Number(/viewBox="([^ ]+)/.exec(svg)![1])
+
+  // The edge of its body gets to -20, and its loops stick out of it.
+  expect(left).toBeLessThan(-20.5)
 })
 
 test('Should always film the same bot for the same options', () => {

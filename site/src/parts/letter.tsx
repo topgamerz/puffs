@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react'
 import type { Place } from '../cast.ts'
+import { WIGGLE } from '../cast.ts'
 import type { Grip } from '../flight.ts'
 import { flight, grab, position, pull } from '../flight.ts'
 import { Bot, Moving } from './bot.tsx'
@@ -64,6 +65,7 @@ export const Letter = ({
   const [index, setIndex] = useState(0)
   const [morph, setMorph] = useState(false)
   const [shape, color, eyes] = looks[(turn + index) % looks.length]!
+  const finish = turn % 2 && part.alternate ? part.alternate : part.finish
   const shown = !part.wave || wave >= part.wave
   const resting = moving && !wave && !index && !turn
 
@@ -168,6 +170,7 @@ export const Letter = ({
     <button
       ref={button}
       className={`letter ${place}`}
+      data-finish={finish}
       type="button"
       aria-label={`Change ${label}`}
       disabled={!shown}
@@ -179,18 +182,19 @@ export const Letter = ({
         if (event.detail && wasDragged.current) return
 
         setIndex(index + 1)
-        element.current?.play('wiggle')
+        element.current?.play(WIGGLE)
       }}
     >
       <Bot
         ref={element}
         name={place}
         size="100%"
-        follow={follow || Boolean(part.wave && moving && shown)}
+        follow={follow || Boolean(part.wave && moving)}
         interactive
         shape={idle && resting && morph ? idle[0] : shape}
         color={color}
         eyes={eyes}
+        finish={finish}
         state={state}
       />
     </button>

@@ -11,12 +11,14 @@ import { prefersStillness } from './stage.ts'
 const SWAY = 9
 
 /** Whether the bot never moves, whatever happens to it. */
-export const isStill = ({ options }: Puppet): boolean => {
+export const isStill = ({ options }: Pick<Puppet, 'options'>): boolean => {
   return options.animate === false || prefersStillness()
 }
 
 /** Whether the bot is allowed to live its life right now. */
-export const isInvited = (puppet: Puppet): boolean => {
+export const isInvited = (
+  puppet: Pick<Puppet, 'options' | 'hovered'>,
+): boolean => {
   const { options, hovered } = puppet
 
   return !isStill(puppet) && (options.animate !== 'hover' || hovered)

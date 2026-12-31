@@ -44,7 +44,14 @@ test('Should register the same read-only prompts and snippets the editor offers'
   expect(avatar.annotations.readOnlyHint).toBe(true)
   expect(avatar.inputSchema.properties.finish.enum).toEqual(CATALOG.finish)
   expect(await install.execute({})).toMatchObject({ prompt: installPrompt() })
-  const options = { name: 'Lía / ☀️', state: 'happy', finish: 'pearl' } as const
+  const options = {
+    name: 'Lía / ☀️',
+    state: 'happy',
+    finish: 'pearl',
+    badge: 'dot',
+    badgeCorner: 'bottom-right',
+    badgeColor: 'cherry',
+  } as const
   await Promise.all(
     Object.entries(SNIPPETS).map(async ([framework, snippet]) => {
       await expect(install.execute({ framework })).resolves.toMatchObject({
@@ -55,7 +62,7 @@ test('Should register the same read-only prompts and snippets the editor offers'
       const link = new URL(result.preview!)
       expect(link.pathname.endsWith('/view.html')).toBe(true)
       expect(decodeURIComponent(link.hash)).toContain(
-        '#/Lía / ☀️?state=happy&finish=pearl',
+        '#/Lía / ☀️?state=happy&finish=pearl&badge=dot&badgeCorner=bottom-right&badgeColor=cherry',
       )
       expect(link.hash.includes('animate')).toBe(framework !== 'Server')
     }),

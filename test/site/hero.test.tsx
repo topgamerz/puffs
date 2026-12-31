@@ -1,3 +1,4 @@
+import { CATALOG } from 'botijo'
 import { act, useRef } from 'react'
 import type { Root } from 'react-dom/client'
 import { createRoot } from 'react-dom/client'
@@ -32,6 +33,12 @@ const color = (letter: string): string | null => {
   return host
     .querySelector(`.${letter} [data-b=base]`)!
     .getAttribute('stop-color')
+}
+
+const finishes = () => {
+  const letters = host.querySelectorAll<HTMLElement>('.wordmark button:enabled')
+
+  return new Set([...letters].map((letter) => letter.dataset.finish))
 }
 
 const flying = (bounds = new DOMRect(80, 120, 200, 200)) => {
@@ -114,9 +121,32 @@ test('Should add bots to the title as the page scrolls and clear them on the way
 
   scroll(300)
   expect(letters()).toHaveLength(11)
+  expect(finishes()).toEqual(new Set(CATALOG.finish))
+
+  act(() => host.querySelector<HTMLButtonElement>('.shuffle')!.click())
+  expect(finishes()).toEqual(new Set(CATALOG.finish))
+  expect(host.querySelector('.sprout [data-b^=strand]')).not.toBeNull()
 
   scroll(0)
   expect(letters()).toHaveLength(6)
+})
+
+test('Should not draw again the bots that fall into the title', () => {
+  const drawings = (): (Element | null)[] =>
+    [...host.querySelectorAll('.wordmark button svg')].map(
+      (svg) => svg.firstElementChild,
+    )
+
+  flying()
+  render(true)
+  const before = drawings()
+  window.dispatchEvent(
+    new PointerEvent('pointermove', { clientX: 900, clientY: 40 }),
+  )
+  scroll(300)
+  expect(host.querySelectorAll('.wordmark button:enabled')).toHaveLength(11)
+  expect(drawings()).toEqual(before)
+  expect(drawings().every((node, index) => node === before[index])).toBe(true)
 })
 
 test('Should go straight to the gallery with motion turned off', () => {
@@ -145,6 +175,39 @@ test('Should let a visitor change a single letter or shuffle the whole cast whil
 
   act(() => host.querySelector<HTMLButtonElement>('.shuffle')!.click())
   expect(color('last-o')).not.toBe(last)
+})
+
+test('Should show all finishes in two sets of six while paused', () => {
+  render(false)
+  const initial = finishes()
+
+  expect(initial.size).toBe(6)
+  act(() => host.querySelector<HTMLButtonElement>('.shuffle')!.click())
+  const shuffled = finishes()
+
+  expect(shuffled.size).toBe(6)
+  expect(new Set([...initial, ...shuffled])).toEqual(new Set(CATALOG.finish))
+  expect(host.querySelector('.first-o')?.getAttribute('data-finish')).toBe(
+    'gloss',
+  )
+  expect(host.querySelector('.last-o')?.getAttribute('data-finish')).toBe(
+    'plush',
+  )
+})
+
+test.each([
+  ['first-o', 'gloss', '[data-b=streak]'],
+  ['dot-i', 'crochet', '[data-b^=strand]'],
+  ['dot-j', 'fuzz', '[data-b=coat0]'],
+  ['last-o', 'plush', '[data-b=coat0]'],
+])('Should keep %s in %s when tapped', (place, finish, detail) => {
+  render(false)
+  const letter = host.querySelector<HTMLButtonElement>(`.${place}`)!
+
+  expect(letter.dataset.finish).toBe(finish)
+  expect(letter.querySelector(detail)).not.toBeNull()
+  act(() => letter.click())
+  expect(letter.querySelector(detail)).not.toBeNull()
 })
 
 test('Should squash the supporting letter when a new bot lands and cancel on rewind', () => {
@@ -324,14 +387,32 @@ test('Should open the matching code sample from each logo', () => {
   }
 })
 
+/** How far to the right an eye of the wordmark looks. */
+const gaze = (): number => {
+  const eye = host.querySelector('.first-o [data-b=eyeL]')!
+
+  return Number(eye.getAttribute('d')!.match(/-?[\d.]+/)![0])
+}
+
+test('Should say what the package weighs without renaming the command', () => {
+  render(true)
+
+  const command = host.querySelector('.calls .install')!
+
+  expect(command.querySelector('.weight')).not.toBeNull()
+  expect(command.getAttribute('aria-label')).toBe(
+    'Copy npm command, npm i botijo',
+  )
+  expect(command.nextElementSibling!.textContent).toBe(
+    'Only 24 kB: the React component, minified and Brotli-compressed.',
+  )
+})
+
 test('Should let the eyes follow a pointer and then relax even without a visibility observer', () => {
   vi.useFakeTimers()
   vi.stubGlobal('IntersectionObserver', undefined)
   render(true)
 
-  const eye = host.querySelector('.first-o [data-b=eyeL]')!
-  const gaze = (): number =>
-    Number(eye.getAttribute('d')!.match(/-?[\d.]+/)![0])
   act(() => {
     vi.advanceTimersByTime(32)
   })

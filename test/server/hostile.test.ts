@@ -8,6 +8,9 @@ const KEYS = [
   'color',
   'eyes',
   'finish',
+  'badge',
+  'badgeCorner',
+  'badgeColor',
   'shadow',
   'size',
   'animate',
@@ -40,6 +43,8 @@ const VALUES = [
   'botijo',
   '🦊',
   'sky',
+  'dot',
+  'warning',
   'a'.repeat(5000),
 ]
 

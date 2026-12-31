@@ -29,11 +29,11 @@ import { Botijo } from 'botijo/react'
 
 - **Every name has one.** The same name gives the same botijo on every machine. No images
   to store or serve.
-- **24 states** for whatever your agent is up to, told with two eyes and the way a body
+- **25 states** for whatever your agent is up to, told with two eyes and the way a body
   moves. Any state flows into any other, on springs.
-- **Yours to change.** 18 shapes, 6 pairs of eyes, 6 finishes, any colour or two, and
+- **Yours to change.** 18 shapes, 6 pairs of eyes, 9 finishes, any colour or two, and
   bodies and states of your own.
-- **Small and polite.** About 14 kB for React, minified and Brotli-compressed.
+- **Small and polite.** About 24 kB for React, minified and Brotli-compressed.
   No dependencies, no stylesheet.
   Rendered on the server, still for people who prefer reduced motion, asleep when off
   screen.
@@ -190,10 +190,13 @@ import { mountBotijo } from 'botijo'
 
 const botijo = mountBotijo('#avatar', { name: 'ada', size: 96 })
 
-botijo.update({ state: 'thinking' })
+botijo.update({ state: 'thinking', shape: 'cloud' })
 botijo.play('spin')
 botijo.destroy()
 ```
+
+Change `shape` to morph from one body to another. Play `spin` for a sideways turn
+or `flip` for a somersault. Both give a sense of depth using SVG.
 
 ### On the server
 
@@ -216,48 +219,128 @@ import { Resvg } from '@resvg/resvg-js'
 const png = new Resvg(renderBotijo({ name: 'ada', size: 512 })).render().asPng()
 ```
 
+### Draw a pose outside the browser
+
+`poseOf` runs in Node and returns plain numbers, colours and arrays. Send the result
+as JSON to a native app, a game or a bot that draws its own images.
+
+```js
+import { poseOf } from 'botijo'
+
+const frame = poseOf({
+  name: 'ada',
+  state: 'thinking',
+  finish: 'flat',
+  time: 0.8,
+  pose: { yaw: 0.4 },
+})
+
+const json = JSON.stringify(frame)
+```
+
+Leave out `time` for the still pose. A time in seconds samples the state's motion
+directly, without springs or one-off gestures. Optional `pose` values override the
+result. `yaw` and `pitch` are in radians, `tilt` in degrees.
+
+Fit `viewBox` (`[x, y, width, height]`) to your surface. Positions include movement
+and space for the shadow. Each point of `body` or either of the `eyes` controls a
+quadratic curve between the midpoints on its two sides. A hidden eye is empty.
+For example, on a canvas with a 2D context called `ctx`, draw a flat, single-colour
+botijo like this.
+
+```js
+function fill(points, color) {
+  if (!points.length) return
+  const mid = ([x, y], [u, v]) => [(x + u) / 2, (y + v) / 2]
+  ctx.beginPath()
+  ctx.moveTo(...mid(points.at(-1), points[0]))
+  points.forEach((p, i) => {
+    const next = points[(i + 1) % points.length]
+    ctx.quadraticCurveTo(...p, ...mid(p, next))
+  })
+  ctx.closePath()
+  ctx.fillStyle = color
+  ctx.fill()
+}
+
+fill(frame.body, frame.colors.base)
+for (const eye of frame.eyes) fill(eye, frame.colors.ink)
+```
+
+`colors.paint` holds the two body colours after tinting. The palette includes light
+and shade for your own renderer. Eye `glints` and the optional `shadow` are ellipses.
+
+When a badge is present, `badge.outline` traces the sign itself. Draw it like
+the body, with `badge.colors` and the same `finish`. For a `?`, `!` or `i`,
+`badge.strokes` also contains a single point for the detached dot. Draw a
+circle there with diameter `badge.strokeWidth`. Both parts share one material
+and fit inside `badge.radius` around `badge.center`.
+
+On `flat` and `line`, leave `badge.gap` around both parts. On `line`, stroke
+both outlines with `badge.borderWidth`. All coordinates include the body's movement.
+Surface effects such as fur and reflections are up to your renderer. The demo's
+**Save JSON** button exports the still pose.
+
 ## States
 
 <table>
   <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/idle.svg" width="130" alt="A mint circle looking around"><br><code>idle</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/listening.svg" width="130" alt="A peach clover pulsing, eyes wide open"><br><code>listening</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/thinking.svg" width="130" alt="A tangerine hexagon gone soft, looking up"><br><code>thinking</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/reading.svg" width="130" alt="A green pill whose eyes go along the lines"><br><code>reading</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/idle.svg" width="110" alt="A mint circle looking around"><br><code>idle</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/listening.svg" width="110" alt="A peach clover pulsing, eyes wide open"><br><code>listening</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/thinking.svg" width="110" alt="A tangerine hexagon gone soft, looking up"><br><code>thinking</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/reading.svg" width="110" alt="A green pill whose eyes go along the lines"><br><code>reading</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/searching.svg" width="110" alt="A yellow diamond peering here and there"><br><code>searching</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/searching.svg" width="130" alt="A yellow diamond peering here and there"><br><code>searching</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/working.svg" width="130" alt="A cobalt square rolling over, eyes down"><br><code>working</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/writing.svg" width="130" alt="A pink cat typing away, eyes down"><br><code>writing</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/speaking.svg" width="130" alt="A lilac pebble bouncing with every syllable"><br><code>speaking</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/working.svg" width="110" alt="A cobalt square rolling over, eyes down"><br><code>working</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/writing.svg" width="110" alt="A pink cat typing away, eyes down"><br><code>writing</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/speaking.svg" width="110" alt="A lilac pebble bouncing with every syllable"><br><code>speaking</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/waiting.svg" width="110" alt="A sky blue drop hopping"><br><code>waiting</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/confused.svg" width="110" alt="A lime bunny tilting its head, one eye half closed"><br><code>confused</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/waiting.svg" width="130" alt="A sky blue drop hopping"><br><code>waiting</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/confused.svg" width="130" alt="A lime bunny tilting its head, one eye half closed"><br><code>confused</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/success.svg" width="130" alt="A pink flower beaming as light sweeps across it"><br><code>success</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/error.svg" width="130" alt="A purple cat slumped, with crossed eyes"><br><code>error</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/success.svg" width="110" alt="A pink flower beaming as light sweeps across it"><br><code>success</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/error.svg" width="110" alt="A purple cat slumped, with crossed eyes"><br><code>error</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/warning.svg" width="110" alt="A purple hexagon with a worried frown"><br><code>warning</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/sleeping.svg" width="110" alt="A teal cloud asleep"><br><code>sleeping</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/offline.svg" width="110" alt="A grey egg with its eyes closed"><br><code>offline</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/sleeping.svg" width="130" alt="A teal cloud asleep"><br><code>sleeping</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/offline.svg" width="130" alt="A grey egg with its eyes closed"><br><code>offline</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/happy.svg" width="130" alt="A yellow star swaying"><br><code>happy</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/excited.svg" width="130" alt="A red ball jumping, with stars for eyes"><br><code>excited</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/happy.svg" width="110" alt="A yellow star swaying"><br><code>happy</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/excited.svg" width="110" alt="A red ball jumping, with stars for eyes"><br><code>excited</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/laughing.svg" width="110" alt="A yellow pebble shaking with laughter, eyes squeezed shut"><br><code>laughing</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/love.svg" width="110" alt="A pink heart with heart eyes that beat"><br><code>love</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/shy.svg" width="110" alt="A blushing egg that looks away and peeks"><br><code>shy</code></td>
   </tr>
   <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/laughing.svg" width="130" alt="A yellow pebble shaking with laughter, eyes squeezed shut"><br><code>laughing</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/love.svg" width="130" alt="A pink heart with heart eyes that beat"><br><code>love</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/shy.svg" width="130" alt="A blushing egg that looks away and peeks"><br><code>shy</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/sad.svg" width="130" alt="A lilac ghost drooping"><br><code>sad</code></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/scared.svg" width="130" alt="A pale blue ghost trembling"><br><code>scared</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/surprised.svg" width="130" alt="A white bunny jumping"><br><code>surprised</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/angry.svg" width="130" alt="A red triangle fuming"><br><code>angry</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/dizzy.svg" width="130" alt="A lime bear with spirals for eyes"><br><code>dizzy</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/sad.svg" width="110" alt="A lilac ghost drooping"><br><code>sad</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/scared.svg" width="110" alt="A pale blue ghost trembling"><br><code>scared</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/surprised.svg" width="110" alt="A white bunny jumping"><br><code>surprised</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/angry.svg" width="110" alt="A red triangle fuming"><br><code>angry</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/dizzy.svg" width="110" alt="A lime bear with spirals for eyes"><br><code>dizzy</code></td>
   </tr>
 </table>
 
 Change the `state` and the botijo finds its own way there, even halfway through a jump.
+
+### Badges
+
+Pin a sign or a dot to any corner. It follows the outline as the botijo moves and
+changes shape. The sign itself shares the body's `finish` and keeps its own colour.
+Try `crochet` for a stitched mark or `glass` for a translucent one. Use `badgeColor`
+to change the dye. Give the botijo a `label` if the message needs one.
+
+```tsx
+<Botijo name="ada" badge="dot" badgeCorner="bottom-left" label="New message" />
+<Botijo state="success" badge="success" label="Upload complete" />
+<Botijo state="error" badge="error" label="Upload failed" />
+<Botijo state="waiting" badge="question" finish="crochet" badgeColor="#493cb8" label="Waiting for your answer" />
+```
+
+Choose `dot`, `question`, `exclamation`, `warning`, `error`, `success` or `info`.
+A state only changes the botijo itself, so `state="warning"` is just the worried look
+and `badge="warning"` adds the sign. Pick `top-right`, `top-left`, `bottom-right` or
+`bottom-left` with `badgeCorner`.
 
 ### Give your agent a face
 
@@ -314,11 +397,19 @@ One-off moves on top of whatever the botijo is doing:
 botijo.play('hop')
 ```
 
-`hop` `nod` `shake` `wink` `wiggle` `spin` `flip` `poke` `shine` `cheer` `pop` `bow`
-`shrug` `gasp` `doubletake` `sigh` `stretch` `sneeze` `roll` `melt`
+| Gesture | What it says            |
+| ------- | ----------------------- |
+| `hop`   | Hi                      |
+| `nod`   | Yes                     |
+| `shake` | No                      |
+| `wink`  | Just between you and me |
+| `gasp`  | I can't believe my eyes |
+| `sigh`  | Oh well                 |
+| `spin`  | Ta-da!                  |
+| `flip`  | We did it!              |
 
-`pop` brings a botijo out of nothing. Play it right after you mount one and it waits until
-the botijo is on screen.
+There is one more: `pop` brings a botijo out of nothing. Play it right after you mount one
+and it waits until the botijo is on screen.
 
 ### Gestures of your own
 
@@ -395,11 +486,30 @@ each option takes.
 
 <img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/shapes.svg" alt="The 18 shapes: circle, squircle, pebble, pill, egg, drop, triangle, diamond, hexagon, star, flower, clover, heart, cloud, ghost, cat, bear and bunny" width="696">
 
-Or sculpt one with `defineShape`. A body is a handful of balls, `[x, y, radius]`, that
+To use your own logo, give `defineShape` the points along its edge, or distances
+from the centre. Define it once and use the result as any other `shape`.
+
+```ts
+import { defineShape } from 'botijo'
+
+const kite = defineShape({ contour: [[0, -4], [3, 0], [0, 6], [-3, 0]] })
+const flower = defineShape({ radii: [4, 3, 4, 3, 4, 3, 4, 3] })
+```
+
+- `contour` takes at least three `[x, y]` points in either order around the outline.
+  Down is positive y. The last point joins the first. To measure from a particular
+  point inside the shape, pass `center: [x, y]` too.
+- `radii` takes positive numbers at equal angles, clockwise from the right.
+  Botijo interpolates between them, including from the last back to the first.
+
+Both give a single, smooth body, fitted to the canvas. It keeps the outermost edge in
+72 directions. A solid silhouette works best, as holes and overhangs get filled in.
+Unusable measurements give a circle. [Try your own shape](https://zamarrowski.github.io/botijo/#sculpt).
+
+You can also build a body from a handful of balls, `[x, y, radius]`, that
 melt into each other. Put them anywhere, at any scale: the result is fitted to the canvas,
 a ball that touches nothing stretches until it does, and the eyes look for the roomiest
-spot. [The demo has a sculptor](https://zamarrowski.github.io/botijo/#sculpt) to do it by
-hand.
+spot.
 
 ```tsx
 import { defineShape } from 'botijo'
@@ -435,13 +545,26 @@ shadows, reflections and eyes are worked out from it.
 
 ### Finishes
 
-<img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/finishes.svg" alt="Six finishes including gloss, matte, pearl, glass, flat and line" width="696">
+<img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/finishes.svg" alt="Nine finishes including gloss, matte, pearl, glass, flat, line, plush, crochet and fuzz" width="1044">
 
 `gloss` keeps your colour under a bright reflection. `pearl` has a milky centre
-and an iridescent rim.
+and an iridescent rim. The eyes of a `glass` botijo take the surrounding text
+colour. `flat` is the lightest finish to draw for long lists.
 
-The eyes of a `glass` botijo take the surrounding text colour. `flat` is the
-lightest finish to draw for long lists.
+Three fabrics turn with the face and stretch with the body. `crochet` works it in
+rounds of plump stitches that follow its curves and come around as it turns.
+`fuzz` covers it in a tangle of fine, curly fluff. The thick fur of `plush` swings
+behind it when it jumps.
+
+```tsx
+<Botijo shape="bunny" color="lilac" eyes="dot" finish="crochet" size={128} />
+<Botijo shape="squircle" color="peach" eyes="pill" finish="fuzz" size={128} />
+<Botijo shape="pebble" color="rose" eyes="oval" finish="plush" size={128} />
+```
+
+Compared with `gloss`, `crochet` adds about 4 kB to a still SVG, `plush` about 6 kB
+and `fuzz` about 7 kB. All three can take two to four times as long to draw. Set a
+numeric `size` below 48 for fewer stitches or fibres on a small botijo.
 
 ## Voice
 
@@ -492,19 +615,21 @@ export { serveBotijo as GET } from 'botijo/server'
 The end of the path is the name: any text, with or without `.svg`. Everybody can read it,
 so an id is better than an email. The rest are the [options](#options), written like this:
 
-| In the address    |                                                                   |
-| ----------------- | ----------------------------------------------------------------- |
-| `color=honey,f80` | Two colours go with a comma. A hex needs no `#`                   |
-| `shadow`          | What is on needs no value                                         |
-| `lookAt=200,0`    | A point of the drawing, in pixels from its top left corner        |
-| `animate`         | It moves by itself, without scripts. Leave it out and it is still |
+| In the address                                     |                                                                   |
+| -------------------------------------------------- | ----------------------------------------------------------------- |
+| `color=honey,f80`                                  | Two colours go with a comma. A hex needs no `#`                   |
+| `badge=dot&badgeCorner=bottom-left&badgeColor=f80` | A notification with its own position and colour                   |
+| `shadow`                                           | What is on needs no value                                         |
+| `lookAt=200,0`                                     | A point of the drawing, in pixels from its top left corner        |
+| `animate`                                          | It moves by itself, without scripts. Leave it out and it is still |
 
 What it does not know, it ignores, so an image never breaks. States and shapes of your own
 do not fit in an address.
 
-A still botijo weighs 4.5 kB. One that moves, from 8 to 55, so keep `animate` for the places
-where somebody will look. It holds still for people who prefer reduced motion. Gmail and
-Outlook do not show SVG: for an email, [make a PNG](#on-the-server).
+A still botijo in `gloss` weighs about 4.5 kB. A moving one can weigh tens of
+kilobytes, so keep `animate` for the places where somebody will look. It holds
+still for people who prefer reduced motion. Gmail and Outlook do not show SVG.
+For an email, [make a PNG](#on-the-server).
 
 ### On your server
 
@@ -566,23 +691,26 @@ Worker's limits and cache frequently used images.
 The same ones for every component, `mountBotijo`, `renderBotijo` and the URL. All of them
 are optional.
 
-| Option        | Type                      | Default       |                                                                      |
-| ------------- | ------------------------- | ------------- | -------------------------------------------------------------------- |
-| `name`        | `string`                  | `''`          | Any text. The same name always gives the same botijo                 |
-| `state`       | `State \| StateSpec`      | `'idle'`      | What it is doing, or one made with `defineState`                     |
-| `shape`       | `Shape \| Mold`           | from the name | Its body, or one made with `defineShape`                             |
-| `color`       | `Color \| #hex \| [a, b]` | from the name | One colour, or two                                                   |
-| `eyes`        | `Eyes`                    | from the name | Its eyes                                                             |
-| `finish`      | `Finish`                  | `'gloss'`     | What it is made of                                                   |
-| `size`        | `number \| string`        | `64`          | Pixels, or any CSS length                                            |
-| `animate`     | `boolean \| 'hover'`      | `true`        | Always, never, or only under the pointer                             |
-| `follow`      | `boolean`                 | `false`       | Look at the pointer wherever it goes                                 |
-| `lookAt`      | `{ x, y } \| Element`     |               | Look at a point of the window or an element, or ask a function       |
-| `interactive` | `boolean`                 | `false`       | Perk up on hover and give way when pressed                           |
-| `shadow`      | `boolean`                 | `false`       | Leave room for a shadow under it                                     |
-| `level`       | `number \| () => number`  |               | Loudness, from 0 to 1, for `speaking` and `listening`                |
-| `speed`       | `number`                  | `1`           | Playback speed                                                       |
-| `label`       | `string`                  |               | Accessible name. Without it the botijo is hidden from screen readers |
+| Option        | Type                      | Default        |                                                                      |
+| ------------- | ------------------------- | -------------- | -------------------------------------------------------------------- |
+| `name`        | `string`                  | `''`           | Any text. The same name always gives the same botijo                 |
+| `state`       | `State \| StateSpec`      | `'idle'`       | What it is doing, or one made with `defineState`                     |
+| `shape`       | `Shape \| Mold`           | from the name  | Its body, or one made with `defineShape`                             |
+| `color`       | `Color \| #hex \| [a, b]` | from the name  | One colour, or two                                                   |
+| `badge`       | `Badge`                   | from the state | A dot or sign, or `'none'` to hide it                                |
+| `badgeCorner` | `BadgeCorner`             | `'top-right'`  | Where the badge sits                                                 |
+| `badgeColor`  | `Color \| #hex`           | from the badge | Colour of the badge                                                  |
+| `eyes`        | `Eyes`                    | from the name  | Its eyes                                                             |
+| `finish`      | `Finish`                  | `'gloss'`      | What it is made of                                                   |
+| `size`        | `number \| string`        | `64`           | Pixels, or any CSS length                                            |
+| `animate`     | `boolean \| 'hover'`      | `true`         | Always, never, or only under the pointer                             |
+| `follow`      | `boolean`                 | `false`        | Look at the pointer wherever it goes                                 |
+| `lookAt`      | `{ x, y } \| Element`     |                | Look at a point of the window or an element, or ask a function       |
+| `interactive` | `boolean`                 | `false`        | Perk up on hover and give way when pressed                           |
+| `shadow`      | `boolean`                 | `false`        | Leave room for a shadow under it                                     |
+| `level`       | `number \| () => number`  |                | Loudness, from 0 to 1, for `speaking` and `listening`                |
+| `speed`       | `number`                  | `1`            | Playback speed                                                       |
+| `label`       | `string`                  |                | Accessible name. Without it the botijo is hidden from screen readers |
 
 ## Good to know
 
@@ -606,4 +734,8 @@ and [report security issues privately](https://github.com/zamarrowski/botijo/sec
 ## License
 
 [MIT](https://github.com/zamarrowski/botijo/blob/main/LICENSE) © Sergio Zamarro.
+You can use, modify and distribute botijo in commercial products and client projects.
+Keep the copyright and permission notices in all copies or substantial portions of
+the software.
+
 The demo includes [third-party software and font notices](https://zamarrowski.github.io/botijo/licenses.md).

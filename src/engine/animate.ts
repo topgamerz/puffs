@@ -1,7 +1,16 @@
 import type { Gesture, GestureSpec } from '../motion/gestures.ts'
 import type { BotijoOptions, Target } from '../options.ts'
 import { isInvited, isStill } from './intent.ts'
-import { act, advance, createPuppet, direct, snap } from './puppet.ts'
+import type { Puppet } from './posture.ts'
+import {
+  act,
+  advance,
+  changeIn,
+  createPuppet,
+  direct,
+  repaint,
+  snap,
+} from './puppet.ts'
 import { watch } from './sight.ts'
 import type { Performer } from './stage.ts'
 import { LONGEST_FRAME, enter, isMoving, leave, rest, wake } from './stage.ts'
@@ -26,6 +35,11 @@ export interface Animation {
 }
 
 const HEAD_START = 0.1
+/** Nobody can tell that a bot is this many pixels from where it should be. */
+const UNSEEN = 0.2
+/** How wide a bot may be, for as long as nobody has measured it. */
+const LARGE = 800
+const CANVAS = 100
 
 let instances = 0
 let realm = ''
@@ -56,73 +70,106 @@ const angleTo = (svg: Element, event: PointerEvent): number => {
   )
 }
 
+/**
+ * Brings an `<svg>` to life. If it `isDrawn`, it has the still drawing of its
+ * options, with ids of its own. Then nothing is worked out until it has to
+ * change.
+ */
 export const animateBotijo = (
   svg: SVGSVGElement,
   options: BotijoOptions,
+  isDrawn = false,
 ): Animation => {
-  const puppet = createPuppet(svg, options, uniqueId())
+  let puppet: Puppet | undefined
   let visible: boolean | undefined
+  let busy = true
+  /** The least that has to move for a new drawing to be worth it. */
+  let least = 0
+
+  const rouse = (): Puppet => {
+    puppet ??= createPuppet(svg, options, uniqueId(), isDrawn)
+
+    return puppet
+  }
 
   /** Draws the bot at once when no frame is going to do it. */
   const hold = (): void => {
-    if (visible === false || isInvited(puppet) || isMoving(performer)) return
+    if (visible === false || isInvited(rouse()) || isMoving(performer)) return
 
-    snap(puppet)
+    snap(rouse())
   }
 
   const performer: Performer = {
     element: svg,
-    measure: () => watch(puppet),
+    measure: () => {
+      if (puppet) watch(puppet)
+    },
     step: (seconds) => {
+      if (!puppet) return Infinity
+
       // On a slow display two turns can span more than one safe spring step.
       if (seconds > LONGEST_FRAME) {
         seconds /= 2
-        advance(puppet, seconds, () => undefined)
+        advance(puppet, seconds)
       }
-      if (!advance(puppet, seconds)) rest(performer)
+
+      busy = advance(puppet, seconds)
+
+      return busy ? changeIn(puppet) / least : Infinity
     },
-    reveal: (shown) => {
+    draw: () => {
+      if (puppet) repaint(puppet, least)
+      else rouse()
+
+      if (!busy) rest(performer)
+    },
+    reveal: (shown, width) => {
       visible = shown
+      least = (UNSEEN * CANVAS) / (width || LARGE)
       performer.refresh()
     },
     refresh: () => {
-      if (visible && isInvited(puppet)) {
+      if (visible && isInvited(puppet ?? { options, hovered: false })) {
         wake(performer)
 
         return
       }
 
       rest(performer)
-      hold()
+      if (puppet) hold()
     },
   }
 
   const play: BotijoElement['play'] = (gesture) => {
-    if (visible === false || isStill(puppet)) return
+    if (visible === false || isStill({ options })) return
 
-    act(puppet, gesture)
+    act(rouse(), gesture)
 
     if (visible) wake(performer)
-    else advance(puppet, HEAD_START)
+    else {
+      advance(rouse(), HEAD_START)
+      repaint(rouse())
+    }
   }
 
   const lookAt: BotijoElement['lookAt'] = (target) => {
-    puppet.target = target
+    rouse().target = target
     hold()
   }
 
   const handlePointer = (event: PointerEvent): void => {
     const { type } = event
-    const released = type === 'pointerup' && puppet.pressed !== undefined
+    const bot = rouse()
+    const released = type === 'pointerup' && bot.pressed !== undefined
 
-    puppet.hovered = type !== 'pointerleave' && type !== 'pointercancel'
-    puppet.pressed =
-      type === 'pointerdown' && puppet.options.interactive
+    bot.hovered = type !== 'pointerleave' && type !== 'pointercancel'
+    bot.pressed =
+      type === 'pointerdown' && options.interactive
         ? angleTo(svg, event)
         : undefined
 
-    if (!visible || isStill(puppet)) return
-    if (released) act(puppet, 'hop')
+    if (!visible || isStill(bot)) return
+    if (released) act(bot, 'hop')
 
     wake(performer)
   }
@@ -138,29 +185,33 @@ export const animateBotijo = (
   for (const type of events) svg.addEventListener(type, handlePointer)
 
   Object.assign(svg, { play, lookAt })
+  if (!isDrawn) rouse()
   enter(performer)
 
   if (options.lookAt) hold()
 
   return {
     update: (next) => {
-      const { options: before } = puppet
+      if (isSame(options, next)) return
 
-      if (isSame(before, next)) return
+      const bot = rouse()
+      const isGlance = isSame({ ...options, lookAt: next.lookAt }, next)
 
-      if (isSame({ ...before, lookAt: next.lookAt }, next)) {
-        puppet.options = next
+      options = next
+
+      if (isGlance) {
+        bot.options = next
         hold()
 
         return
       }
 
-      direct(puppet, next)
+      direct(bot, next)
 
-      if (visible && !isStill(puppet)) wake(performer)
+      if (visible && !isStill(bot)) wake(performer)
       else {
         rest(performer)
-        snap(puppet)
+        snap(bot)
       }
     },
     stop: () => {

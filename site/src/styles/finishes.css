@@ -3,17 +3,18 @@
 }
 
 .samples {
-  --columns: 6;
-  --size: min((100vw - 2 * var(--side)) / var(--columns) * 0.92, 250px);
+  --columns: 9;
+  --size: calc(min(100vw - 2 * var(--side), 1420px) / var(--columns) * 0.92);
   isolation: isolate;
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   max-width: none;
   margin: clamp(40px, 5vw, 80px) calc(var(--side) * -1) 0;
-  padding: 0 var(--side);
+  padding: 0 max(var(--side), calc((100vw - 1420px) / 2));
   background: linear-gradient(
-    var(--paper) calc(var(--size) * 0.38),
+    var(--paper) calc(var(--size) * 0.46),
     var(--ink) 0
   );
 }
@@ -21,17 +22,19 @@
 .samples::before {
   content: '';
   position: absolute;
-  inset: calc(var(--size) * 0.37) 0 auto;
+  inset: calc(var(--size) * 0.45) 0 auto;
   z-index: -1;
-  height: calc(var(--size) * 0.48);
+  height: calc(var(--size) * 0.42);
   background: var(--paper);
   mask: var(--wave) center / 100% 100% no-repeat;
   transform: rotate(180deg);
 }
 
 .samples li {
+  width: calc(100% / var(--columns));
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   justify-items: center;
   padding: 0 7px clamp(40px, 5vw, 72px);
@@ -39,7 +42,7 @@
   text-align: center;
 }
 
-.samples svg {
+.samples .bot {
   width: var(--size);
   height: var(--size);
   margin-bottom: 18px;
@@ -51,7 +54,7 @@
   font-weight: 600;
 }
 
-.samples span {
+.samples code + span {
   text-wrap: balance;
   max-width: 11em;
   opacity: 0.72;
@@ -59,20 +62,28 @@
   line-height: 1.3;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1100px) {
   .samples {
-    --columns: 3;
+    --columns: 5;
     padding: 0;
   }
 
-  .samples svg {
+  .samples .bot {
     color: var(--paper);
   }
 }
 
-@media (max-width: 535px) {
+@media (max-width: 640px) {
   .samples {
-    --columns: 2;
+    --columns: 3;
+  }
+
+  .samples li {
+    padding-bottom: 28px;
+  }
+
+  .samples .bot {
+    margin-bottom: 10px;
   }
 }
 
@@ -95,11 +106,4 @@
 
 .samples li > * {
   min-width: 0;
-}
-
-@media (min-width: 1001px) {
-  .samples {
-    --size: min((100vw - 2 * var(--side)) / var(--columns) * 0.86, 204px);
-    padding-inline: max(var(--side), calc((100vw - 1420px) / 2));
-  }
 }

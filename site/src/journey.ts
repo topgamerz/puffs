@@ -21,9 +21,10 @@ interface Pose extends Perch {
 
 const REBOUND = 480
 const SWIPE_GAP = 64
+/** Milliseconds that a frame needs to have left to do one more thing. */
+const SPARE = 4
 const TALL = /[A-Z0-9bdfhijklt]/
-const HEADINGS =
-  'main h2, .picker, #states .gesture-heading strong, .ways h3, .good dt'
+const HEADINGS = 'main h2, .picker, .ways h3, .good dt'
 const SPOTS = [0, 0.28, 0.13, 0, 0.34, 0.06, 0.18, 0]
 
 const words = (
@@ -118,7 +119,7 @@ const restingPlaces = (second: boolean, drift: number): Perch[] => {
     stops.push(words(pair && end ? right : left, end, stops.length))
     if (pair) i++
   }
-  const back = document.querySelector('.back span')!
+  const back = document.querySelector('.back > span:not(.bot)')!
   stops.push(words(back, second, 0))
   return stops
 }
@@ -287,6 +288,32 @@ const leave = (node: HTMLButtonElement, second: boolean) => {
   return { measure, move, reset }
 }
 
+/**
+ * What the browser skips has no styles until it shows up, and a fast swipe
+ * uncovers a lot at once. To tell where a bot is, it has to work them out, so
+ * each bot is asked in turn while there is nothing else to do.
+ */
+const prepare = (): (() => void) => {
+  // Safari does not say when it has time to spare.
+  if (typeof requestIdleCallback !== 'function') return () => undefined
+
+  const bots = document.querySelectorAll('.bot').values()
+  const ask = (deadline: IdleDeadline): void => {
+    for (const bot of bots) {
+      bot.getBoundingClientRect()
+
+      if (deadline.timeRemaining() < SPARE) {
+        request = requestIdleCallback(ask)
+
+        return
+      }
+    }
+  }
+  let request = requestIdleCallback(ask)
+
+  return () => cancelIdleCallback(request)
+}
+
 export const travel = (): (() => void) => {
   const touch = matchMedia('(pointer: coarse)')
   const header = document.querySelector('.hero')!
@@ -296,6 +323,7 @@ export const travel = (): (() => void) => {
   )
   let frame = 0
   let measured = 0
+  let relax: (() => void) | undefined
   let resized = true
   let height = 0
   let width = innerWidth
@@ -316,6 +344,7 @@ export const travel = (): (() => void) => {
       // Let the browser remember each gallery's size before skipping it.
       measured ||= requestAnimationFrame(() => {
         document.documentElement.setAttribute('data-measured', '')
+        relax = prepare()
       })
     }
     const top = scrollY
@@ -337,6 +366,7 @@ export const travel = (): (() => void) => {
   }
   const forget = (): void => {
     cancelAnimationFrame(measured)
+    relax?.()
     measured = 0
     document.documentElement.removeAttribute('data-measured')
   }

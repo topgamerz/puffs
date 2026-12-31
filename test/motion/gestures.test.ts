@@ -2,11 +2,13 @@ import { expect, test } from 'vitest'
 import { perform } from '../../src/engine/acts.ts'
 import { defineGesture } from '../../src/motion/define.ts'
 import type { GestureSpec } from '../../src/motion/gestures.ts'
-import { GESTURES } from '../../src/motion/gestures.ts'
+import { CHEER, GESTURES, POKE, SHINE } from '../../src/motion/gestures.ts'
 import type { Pose } from '../../src/motion/pose.ts'
 import { CHANNELS, REST } from '../../src/motion/pose.ts'
+import { STATES } from '../../src/motion/states.ts'
 
-const gestures = Object.entries(GESTURES)
+const parts = { CHEER, POKE, SHINE }
+const gestures = Object.entries({ ...GESTURES, ...parts })
 
 const poseAt = (spec: GestureSpec, elapsed: number): Pose => {
   const pose = { ...REST }
@@ -33,7 +35,7 @@ test.each(gestures)('Should have something to show for %s', (_, spec) => {
 })
 
 test('Should tell every gesture from the others', () => {
-  const acts = Object.values(GESTURES).map((spec) => {
+  const acts = gestures.map(([, spec]) => {
     const poses = [0.2, 0.4, 0.6, 0.8].map((part) => {
       return poseAt(spec, spec.seconds * part)
     })
@@ -45,7 +47,7 @@ test('Should tell every gesture from the others', () => {
 })
 
 test('Should always end up facing the front and standing up', () => {
-  for (const { spins = 0, flips = 0 } of Object.values(GESTURES)) {
+  for (const [, { spins = 0, flips = 0 }] of gestures) {
     expect(Number.isInteger(spins)).toBe(true)
     expect(Number.isInteger(flips)).toBe(true)
   }
@@ -56,8 +58,23 @@ test('Should open the eye again before a wink is over', () => {
   expect(poseAt(GESTURES.wink, 0.5).wink).toBe(0)
 })
 
-test('Should squeeze the eyes when it is poked', () => {
-  expect(poseAt(GESTURES.poke, 0.1).open).toBe(0)
+test('Should squeeze the eyes before it gets angry', () => {
+  expect(STATES.angry.enter).toBe(POKE)
+  expect(poseAt(POKE, 0.1).open).toBe(0)
+})
+
+test('Should only play by name what can be told from the rest', () => {
+  expect(Object.keys(GESTURES)).toEqual([
+    'hop',
+    'nod',
+    'shake',
+    'wink',
+    'spin',
+    'flip',
+    'pop',
+    'gasp',
+    'sigh',
+  ])
 })
 
 test('Should come out of nothing when it pops', () => {

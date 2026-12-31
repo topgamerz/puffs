@@ -3,7 +3,7 @@
   text-align: center;
 }
 
-.rating .live > svg {
+.rating .live > .bot {
   width: auto;
   height: 100%;
   max-width: 100%;

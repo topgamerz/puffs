@@ -1,19 +1,8 @@
 import { lerp } from '../core/geometry.ts'
+import { middleOf } from '../core/matrix.ts'
 import type { Point } from '../core/types.ts'
 import type { Outline } from '../render/eyes.ts'
 import { short } from './short.ts'
-
-export const middleOf = (outline: Outline): Point => {
-  let x = 0
-  let y = 0
-
-  for (const point of outline) {
-    x += point[0]
-    y += point[1]
-  }
-
-  return [x / outline.length, y / outline.length]
-}
 
 export const mixOutlines = (
   from: Outline,
@@ -46,7 +35,7 @@ const pair = ([x, y]: Point): string => {
  * Writes the same curve as `blob`, but as steps from one point to the next,
  * which takes a third less.
  */
-export const pathOf = (outline: Outline): string => {
+export const pathOf = (outline: Outline, close = 'z'): string => {
   const stops = outline.map((point, index) => {
     return middleOf([point, outline[(index + 1) % outline.length]!])
   })
@@ -60,5 +49,5 @@ export const pathOf = (outline: Outline): string => {
     at = [at[0] + step[0], at[1] + step[1]]
   }
 
-  return `${path.replaceAll(' -', '-')}z`
+  return path.replaceAll(' -', '-') + close
 }

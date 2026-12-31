@@ -90,8 +90,8 @@ test('Should start on a head, with everybody looking at it', () => {
   expect(spotOf(match)).toEqual({ x: 700, y: 670 })
   expect(ball.style.transform).toContain('translate(660px, 330px)')
   expect(onSpot).toHaveBeenLastCalledWith({ x: 700, y: 670 })
-  expect(back.lookAt).toHaveBeenLastCalledWith({ x: 700, y: 670 })
-  expect(heads[1]!.lookAt).toHaveBeenLastCalledWith({ x: 700, y: 670 })
+  expect(back.lookAt).toHaveBeenLastCalledWith(ball)
+  expect(heads[1]!.lookAt).toHaveBeenLastCalledWith(ball)
 })
 
 test('Should only direct spectators in the court, including after a resize', () => {
@@ -331,7 +331,7 @@ test('Should move at once when nothing moves by itself', () => {
   hold(match, { x: 200, y: 400 })
 
   expect(ball.style.transform).toContain('translate(160px, 60px)')
-  expect(back.lookAt).toHaveBeenLastCalledWith({ x: 200, y: 400 })
+  expect(back.lookAt).toHaveBeenLastCalledWith(ball)
   expect(onSpot).toHaveBeenLastCalledWith({ x: 200, y: 400 })
 
   release(match, 900, 900)
@@ -343,7 +343,18 @@ test('Should move at once when nothing moves by itself', () => {
 
   expect([700, 900]).toContain(Math.round(spotOf(match).x))
   expect(spotOf(match).y).toBe(670)
+  expect(back.lookAt).toHaveBeenLastCalledWith(ball)
+})
+
+test('Should look at the ball itself once it stops, not at a spot', () => {
+  const { match, ball, back } = setUp()
+
+  play(match)
+  frames(3)
   expect(back.lookAt).toHaveBeenLastCalledWith(spotOf(match))
+
+  pause(match)
+  expect(back.lookAt).toHaveBeenLastCalledWith(ball)
 })
 
 test('Should stay where it is while paused', () => {

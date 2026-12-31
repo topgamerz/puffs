@@ -26,6 +26,7 @@ const hire = (count: number): Extra[] => {
       steps,
       measure: vi.fn<() => void>(),
       step: (seconds) => steps.push(seconds),
+      draw: vi.fn<() => void>(),
       reveal: vi.fn<() => void>(),
       refresh: vi.fn<() => void>(),
     }
@@ -149,7 +150,11 @@ test('Should skip whoever leaves in the middle of a frame', () => {
   open()
 
   const [first, second] = hire(2)
-  const stop = vi.spyOn(first!, 'step').mockImplementation(() => rest(second!))
+  const stop = vi.spyOn(first!, 'step').mockImplementation(() => {
+    rest(second!)
+
+    return 0
+  })
 
   frames(3)
 
@@ -163,11 +168,11 @@ test('Should tell performers when they are in sight', () => {
 
   screen.show(true)
 
-  expect(extra!.reveal).toHaveBeenLastCalledWith(true)
+  expect(extra!.reveal).toHaveBeenLastCalledWith(true, 0)
 
   screen.show(false)
 
-  expect(extra!.reveal).toHaveBeenLastCalledWith(false)
+  expect(extra!.reveal).toHaveBeenLastCalledWith(false, 0)
 })
 
 test('Should take everybody as visible without an observer', () => {
@@ -178,4 +183,66 @@ test('Should take everybody as visible without an observer', () => {
   const [extra] = hire(1)
 
   expect(extra!.reveal).toHaveBeenCalledWith(true)
+})
+
+/** Who gets drawn, in order, when each one has changed as much as it says. */
+const askToDraw = (
+  extras: readonly Extra[],
+  changes: readonly number[],
+  work = () => {},
+): number[] => {
+  const drawn: number[] = []
+
+  for (const [index, extra] of extras.entries()) {
+    vi.spyOn(extra, 'step').mockReturnValue(changes[index]!)
+    vi.spyOn(extra, 'draw').mockImplementation(() => {
+      drawn.push(index)
+      work()
+    })
+  }
+
+  return drawn
+}
+
+test('Should draw first whoever has changed the most', () => {
+  open()
+
+  const drawn = askToDraw(hire(4), [2, 9, 0.9, Infinity])
+
+  frames(1)
+
+  expect(drawn).toEqual([3, 1, 0])
+})
+
+test('Should leave for the next frame whoever there is no time to draw', () => {
+  open()
+
+  let now = 0
+  const drawn = askToDraw(hire(3), [3, 2, 1], () => (now += 3))
+
+  vi.spyOn(performance, 'now').mockImplementation(() => now)
+
+  frames(1)
+
+  expect(drawn).toEqual([0, 1])
+})
+
+test('Should have time to draw however long it takes to move', () => {
+  open()
+
+  let now = 0
+  const extras = hire(3)
+  const drawn = askToDraw(extras, [3, 2, 1], () => (now += 1))
+
+  vi.spyOn(performance, 'now').mockImplementation(() => now)
+
+  for (const extra of extras) {
+    vi.spyOn(extra, 'measure').mockImplementation(() => {
+      now += 5
+    })
+  }
+
+  frames(1)
+
+  expect(drawn).toEqual([0, 1, 2])
 })

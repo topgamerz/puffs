@@ -29,7 +29,8 @@ const isFresh = (request: Request, tag: string): boolean => {
 /**
  * Answers a request with the bot its address describes, as an SVG. The end of
  * the path is the name, and every other option is a query param: `state`,
- * `shape`, `color`, `eyes`, `finish`, `shadow`, `size`, `level`, `lookAt` and
+ * `shape`, `color`, `eyes`, `finish`, `badge`, `badgeCorner`, `badgeColor`,
+ * `shadow`, `size`, `level`, `lookAt` and
  * `label`. With `animate` the bot moves by itself, at the `speed` you say.
  *
  * It only needs the web standards, so it is a route handler almost anywhere.

@@ -2,19 +2,24 @@ import { clamp } from '../core/geometry.ts'
 
 export interface Player {
   readonly measure: () => void
-  readonly step: (seconds: number) => void
+  /** Moves it, and says how much of that is yet to be seen: 1 is enough. */
+  readonly step: (seconds: number) => number
+  readonly draw: () => void
   shift?: number
 }
 
 export interface Performer extends Player {
   readonly element: Element
-  readonly reveal: (visible: boolean) => void
+  readonly reveal: (visible: boolean, width?: number) => void
   readonly refresh: () => void
 }
 
 export const LONGEST_FRAME = 0.05
+/** Milliseconds of each frame that there are to draw bots. */
+const BUDGET = 4
 const CROWD = 48
-const MARGIN = '64px'
+/** Who is on the screen, or about to be. Ten looks a second are enough. */
+const SIGHT = { rootMargin: '64px', delay: 100 }
 const REDUCED = '(prefers-reduced-motion: reduce)'
 
 const cast = new Map<Element, Performer>()
@@ -51,6 +56,7 @@ const onShift = (): Player[] => {
 
 const tick = (now: number): void => {
   const performers = onShift()
+  const due: (readonly [change: number, performer: Player])[] = []
 
   request = requestAnimationFrame(tick)
 
@@ -63,7 +69,19 @@ const tick = (now: number): void => {
 
     moving.set(performer, now)
     const frames = performer.shift === undefined ? 1 : 2
-    performer.step(clamp((now - last) / 1000, 0, LONGEST_FRAME * frames))
+    const seconds = clamp((now - last) / 1000, 0, LONGEST_FRAME * frames)
+    const change = performer.step(seconds)
+
+    if (change >= 1) due.push([change, performer])
+  }
+
+  const deadline = performance.now() + BUDGET
+
+  // Whoever does not fit in this frame has changed more by the next one.
+  for (const [, performer] of due.sort(([a], [b]) => b - a)) {
+    performer.draw()
+
+    if (performance.now() > deadline) return
   }
 }
 
@@ -98,8 +116,8 @@ export const rest = (performer: Player): void => {
 }
 
 const handleIntersection: IntersectionObserverCallback = (entries) => {
-  for (const { target, isIntersecting } of entries) {
-    cast.get(target)?.reveal(isIntersecting)
+  for (const { target, isIntersecting, boundingClientRect } of entries) {
+    cast.get(target)?.reveal(isIntersecting, boundingClientRect.width)
   }
 }
 
@@ -122,7 +140,7 @@ export const prefersStillness = (): boolean => Boolean(media?.matches)
 const open = (): void => {
   observer =
     typeof IntersectionObserver === 'function'
-      ? new IntersectionObserver(handleIntersection, { rootMargin: MARGIN })
+      ? new IntersectionObserver(handleIntersection, SIGHT)
       : undefined
   media = typeof matchMedia === 'function' ? matchMedia(REDUCED) : undefined
   media?.addEventListener('change', handleMotionPreference)

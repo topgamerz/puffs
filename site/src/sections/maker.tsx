@@ -29,8 +29,8 @@ export const Maker = ({ name, framework }: MakerProps): ReactElement => {
   }
 
   const changeDesign = (next: Recipe): void => {
-    const { state, speed, follow, interactive, shadow } = recipe
-    setRecipe({ ...next, state, speed, follow, interactive, shadow })
+    const { shape, color, shade, eyes, finish } = next
+    change({ name: next.name, shape, color, shade, eyes, finish })
   }
 
   const show = (index: number): void => {
@@ -71,8 +71,8 @@ export const Maker = ({ name, framework }: MakerProps): ReactElement => {
       <div className="heading">
         <h2>Make one yourself</h2>
         <p>
-          Pick a shape and a pair of eyes. Give your botijo some moves, then
-          copy the code or save a still SVG.
+          Pick a shape and a pair of eyes. Choose a state and a badge in Motion,
+          then copy the code or save the pose as SVG or JSON.
         </p>
       </div>
       <div className="bench">

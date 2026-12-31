@@ -23,10 +23,12 @@ test('Should only write once what never changes', () => {
 })
 
 test('Should not animate a change nobody would see', () => {
-  const steps = film((frame) => ({ opacity: 0.5 + (frame % 2) * 0.001 }))
-  const { attrs, animations } = writtenPart(steps, 'opacity', LOOP)
+  const steps = film((frame) => ({
+    'fill-opacity': 0.5 + (frame % 2) * 0.001,
+  }))
+  const { attrs, animations } = writtenPart(steps, 'fill-opacity', LOOP)
 
-  expect(attrs).toEqual({ opacity: '.5' })
+  expect(attrs).toEqual({ 'fill-opacity': '.5' })
   expect(animations).toBe('')
 })
 
@@ -51,7 +53,10 @@ test('Should keep in its place what cannot be seen', () => {
   const steps = film((frame) => {
     const isHidden = frame > 3
 
-    return { opacity: isHidden ? 0 : 1, cx: isHidden ? 0 : 50 + frame * 10 }
+    return {
+      'fill-opacity': isHidden ? 0 : 1,
+      cx: isHidden ? 0 : 50 + frame * 10,
+    }
   })
   const values = valuesOf(writtenPart(steps, 'cx', LOOP).animations)
 

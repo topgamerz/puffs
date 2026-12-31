@@ -10,10 +10,24 @@ import type { Rig } from './rig.ts'
 
 export type Outline = readonly Point[]
 
-/** Draws an outline, as text or as anything else. */
-export type Pen<Ink> = (outline: Outline) => Ink
+/** Draws an outline, as text or as anything else, and how to close it. */
+export type Pen<Ink> = (outline: Outline, close?: string) => Ink
 
 export type Gaze = readonly [left: Outline, right: Outline]
+
+/** Centre and horizontal and vertical radii on the drawing. */
+export interface Ellipse {
+  readonly cx: number
+  readonly cy: number
+  readonly rx: number
+  readonly ry: number
+}
+
+interface Face {
+  readonly eyes: Gaze
+  readonly ink: string
+  readonly glints: readonly Ellipse[]
+}
 
 type Lens = readonly [width: number, height: number, corner: number]
 
@@ -138,7 +152,7 @@ const extentOf = (outline: Outline): Extent => {
   return [width, height]
 }
 
-const dot = (x: number, y: number, width: number, height: number): string => {
+const dot = ({ cx: x, cy: y, rx: width, ry: height }: Ellipse): string => {
   const rx = round(width)
   const ry = round(height)
 
@@ -182,7 +196,9 @@ const reachFrom = (
     return total + Math.exp(-cost / blur)
   }, 0)
 
-  return -Math.log(sum) * blur
+  // A very thin logo can make every weight round to zero. In that case
+  // let the measured room set the spacing, as it does for a closed gap.
+  return sum ? -Math.log(sum) * blur : 0
 }
 
 type Fit = readonly [reach: number, grow: number]
@@ -209,14 +225,14 @@ const inkFor = ({ finish, tones }: Rig): string => {
   return tones.ink
 }
 
-export const eyesFrame = <Ink>(
+/** Project both eyes onto the moving body before choosing how to draw them. */
+export const faceOf = (
   rig: Rig,
   body: Body,
   pose: Pose,
   [left, right]: Gaze,
   glyph: Glyph | undefined,
-  pen: Pen<Ink>,
-): Frame<Ink> => {
+): Face => {
   const { figure, small } = rig
   const { face, room, sides, gap } = figure
   const scale = ((room + ROOMY) / (ROOMY * 2)) * (small ? SMALL_BOOST : 1)
@@ -229,7 +245,7 @@ export const eyesFrame = <Ink>(
   const [reach, grow] = fitOf(body.edge, [faceX, faceY], room, largest, pose)
   const apart = Math.max(GAP * gap, width * grow + APART) * scale
   const size = scale * grow
-  const fill = inkFor(rig)
+  const glints: Ellipse[] = []
 
   const place = (x: number, y: number): Point => {
     return body.carry(
@@ -238,36 +254,40 @@ export const eyesFrame = <Ink>(
     )
   }
 
-  const eyeOf = (
-    outline: Outline,
-    extent: Extent,
-    side: Side,
-  ): readonly [Ink | '', string] => {
+  const eyeOf = (outline: Outline, extent: Extent, side: Side): Outline => {
     const middle = side * Math.min(apart, reach)
     const facing = Math.cos(middle / reach + pose.yaw)
 
-    if (facing < BEHIND) return ['', '']
+    if (facing < BEHIND) return []
 
     const [sparkX, sparkY, spark] = sparkOf(extent, pose, glyph)
     const radius = spark * size * pose.puff
-    const eye = pen(outline.map(([x, y]) => place(middle + x * size, y * size)))
+    if (radius >= FAINT) {
+      const [cx, cy] = place(
+        middle + extent[0] * sparkX * size,
+        extent[1] * sparkY * size,
+      )
 
-    if (radius < FAINT) return [eye, '']
+      glints.push({ cx, cy, rx: radius * facing, ry: radius })
+    }
 
-    const [x, y] = place(
-      middle + extent[0] * sparkX * size,
-      extent[1] * sparkY * size,
-    )
-
-    return [eye, dot(x, y, radius * facing, radius)]
+    return outline.map(([x, y]) => place(middle + x * size, y * size))
   }
 
-  const [eyeL, sparkL] = eyeOf(left, extents[0], -1)
-  const [eyeR, sparkR] = eyeOf(right, extents[1], 1)
-
   return {
-    eyeL: { d: eyeL, fill },
-    eyeR: { d: eyeR, fill },
-    sparks: { d: sparkL + sparkR },
+    eyes: [eyeOf(left, extents[0], -1), eyeOf(right, extents[1], 1)],
+    ink: inkFor(rig),
+    glints,
+  }
+}
+
+export const eyesFrame = <Ink>(
+  { eyes: [left, right], ink: fill, glints }: Face,
+  pen: Pen<Ink>,
+): Frame<Ink> => {
+  return {
+    eyeL: { d: left.length ? pen(left) : '', fill },
+    eyeR: { d: right.length ? pen(right) : '', fill },
+    sparks: { d: glints.map(dot).join('') },
   }
 }
