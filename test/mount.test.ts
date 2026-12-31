@@ -136,7 +136,7 @@ test('Should move a badge with the body and update it even when motion is off', 
   expect(badge()!.querySelector('[stroke="#0af"]')).not.toBeNull()
   update({ badge: 'none' })
   expect(badge()).toBeNull()
-  update({ state: 'warning', badge: undefined })
+  update({ state: { badge: 'warning' }, badge: undefined })
   expect(badge()).not.toBeNull()
   update({ state: 'idle' })
   expect(badge()).toBeNull()

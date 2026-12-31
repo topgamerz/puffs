@@ -15,35 +15,24 @@ const cameraOf = (shot: object) => {
   return { x: Number(x), y: Number(y), zoom: Number(zoom) }
 }
 
-test.each(NAMES)(
-  'Should have the eyes and the badge of "%s" in shot',
-  (name) => {
-    for (const [index, shot] of closeUps(name, CATALOG.state).entries()) {
-      const { x, y, zoom } = cameraOf(shot)
-      const { eyes, badge } = poseOf({ name, state: CATALOG.state[index]! })
-      const spots: Spot[] = eyes.flat()
+test.each(NAMES)('Should have the eyes of "%s" in shot', (name) => {
+  for (const [index, shot] of closeUps(name, CATALOG.state).entries()) {
+    const { x, y, zoom } = cameraOf(shot)
+    const { eyes } = poseOf({ name, state: CATALOG.state[index]! })
+    const spots: readonly Spot[] = eyes.flat()
+    const { left, right, top, bottom } = boxOf(
+      spots.map(([across, down]) => [
+        WIDTH / 2 + (across - x) * zoom,
+        HEIGHT / 2 + (down - y) * zoom,
+      ]),
+    )
 
-      if (badge) {
-        const { center, radius } = badge
-
-        spots.push([center[0] - radius, center[1] - radius])
-        spots.push([center[0] + radius, center[1] + radius])
-      }
-
-      const { left, right, top, bottom } = boxOf(
-        spots.map(([across, down]) => [
-          WIDTH / 2 + (across - x) * zoom,
-          HEIGHT / 2 + (down - y) * zoom,
-        ]),
-      )
-
-      expect(zoom).toBeGreaterThan(1)
-      expect(Math.min(left, top)).toBeGreaterThan(0)
-      expect(right).toBeLessThan(WIDTH)
-      expect(bottom).toBeLessThan(HEIGHT)
-    }
-  },
-)
+    expect(zoom).toBeGreaterThan(1)
+    expect(Math.min(left, top)).toBeGreaterThan(0)
+    expect(right).toBeLessThan(WIDTH)
+    expect(bottom).toBeLessThan(HEIGHT)
+  }
+})
 
 /** How far down the eyes of a bot are in its frame. */
 const heightOf = (state: State): number => {

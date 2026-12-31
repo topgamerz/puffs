@@ -5,6 +5,13 @@ follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the version
 [Semantic Versioning](https://semver.org). While they start with `0.`, a breaking change
 moves the middle number.
 
+## Unreleased
+
+### Changed
+
+- The `warning` state no longer brings a badge, like every other state. Add
+  `badge="warning"` to keep the sign.
+
 ## 0.3.0 (2026-12-30)
 
 ### Added

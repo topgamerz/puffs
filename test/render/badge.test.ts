@@ -24,22 +24,20 @@ const badgeIn = (options: BotijoOptions): Element | null => {
   return doc.querySelector('[data-b=badge]')
 }
 
-test('Should give a warning a badge that can be replaced or hidden', () => {
-  const state = 'warning'
-  const inherited = defineState({ from: state })
-
-  expect(poseOf({ state }).badge?.kind).toBe('warning')
-  expect(poseOf({ state: inherited }).badge?.kind).toBe('warning')
-  expect(badgeIn({ state })).not.toBeNull()
-  expect(badgeIn({ state, badge: 'none' })).toBeNull()
-  expect(poseOf({ state: inherited, badge: 'success' }).badge?.kind).toBe(
-    'success',
-  )
+test.each(CATALOG.state)('Should leave the badge of %s to you', (state) => {
+  expect(badgeIn({ state })).toBeNull()
+  expect(badgeIn({ state, badge: 'warning' })).not.toBeNull()
 })
 
-test('Should keep existing states unchanged and allow a badge on any of them', () => {
-  expect(badgeIn({ state: 'error' })).toBeNull()
-  expect(badgeIn({ state: 'success' })).toBeNull()
+test('Should give a custom state a badge that can be replaced or hidden', () => {
+  const state = defineState({ from: 'warning', badge: 'warning' })
+
+  expect(poseOf({ state }).badge?.kind).toBe('warning')
+  expect(poseOf({ state, badge: 'success' }).badge?.kind).toBe('success')
+  expect(badgeIn({ state, badge: 'none' })).toBeNull()
+})
+
+test('Should leave the body and the eyes alone when it pins a badge', () => {
   const plain = poseOf({ state: 'thinking' })
   const marked = poseOf({ state: 'thinking', badge: 'error' })
 
@@ -50,9 +48,6 @@ test('Should keep existing states unchanged and allow a badge on any of them', (
     color: COLORS.cherry,
     corner: 'top-right',
   })
-  expect(poseOf({ state: defineState({ badge: 'info' }) }).badge?.kind).toBe(
-    'info',
-  )
 })
 
 test.each(CATALOG.badge.filter((kind) => kind !== 'none'))(
@@ -76,7 +71,7 @@ test.each(CATALOG.badge.filter((kind) => kind !== 'none'))(
 )
 
 test('Should let the colour of the badge change without repainting the body', () => {
-  const options = { color: 'honey', state: 'warning' } as const
+  const options = { color: 'honey', badge: 'warning' } as const
   const dark = poseOf({ ...options, badgeColor: '#012' })
   const light = poseOf({ ...options, badgeColor: 'milk' })
 

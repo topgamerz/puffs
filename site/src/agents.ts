@@ -97,7 +97,7 @@ const avatar: Tool = {
       badge: {
         type: 'string',
         enum: CATALOG.badge,
-        description: 'Notification or sign. Use none to hide a state’s sign.',
+        description: 'Notification or sign, on top of any state.',
       },
       badgeCorner: {
         type: 'string',

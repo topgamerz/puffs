@@ -26,16 +26,8 @@ export const closeUps = (
   const rest = poseOf({ name }).eyes.flat()
 
   return states.map((state) => {
-    const { eyes, badge } = poseOf({ name, state })
+    const { eyes } = poseOf({ name, state })
     const points: Point[] = [...rest, ...eyes.flat()]
-
-    if (badge) {
-      const { center, radius } = badge
-      const [x, y] = center
-
-      points.push([x - radius, y - radius], [x + radius, y + radius])
-    }
-
     const across = rangeOf(points.map(([x]) => x))
     const down = rangeOf(points.map(([, y]) => y))
     const zoom = Math.min(

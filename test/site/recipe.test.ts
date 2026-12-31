@@ -73,15 +73,16 @@ test('Should export the playback speed only when changed', () => {
   expect(jsSnippet(options)).toContain('speed: 1.25')
 })
 
-test('Should copy badge settings and leave automatic choices to the state', () => {
+test('Should copy the settings of a badge only when there is one', () => {
   const options = optionsOf({
     ...FIRST,
     state: 'warning',
+    badge: 'warning',
     badgeCorner: 'top-left',
     badgeColor: '#0ab',
   })
 
-  expect(options.badge).toBeUndefined()
+  expect(options.badge).toBe('warning')
   expect(reactElement(options)).toContain('badgeCorner="top-left"')
   expect(vueSnippet(options)).toContain('badgeColor="#0ab"')
   expect(jsSnippet(options)).toContain("state: 'warning'")
@@ -93,7 +94,8 @@ test('Should copy badge settings and leave automatic choices to the state', () =
     state: 'warning',
     badge: 'none',
     badgeCorner: 'bottom-left',
+    badgeColor: '#0ab',
   })
-  expect(hidden.badgeCorner).toBeUndefined()
-  expect(reactElement(hidden)).toContain('badge="none"')
+  expect(reactElement(hidden)).toContain('state="warning"')
+  expect(reactElement(hidden)).not.toContain('badge')
 })

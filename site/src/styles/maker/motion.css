@@ -309,13 +309,11 @@
 }
 
 .badges .thumbs {
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(8, minmax(0, 1fr));
 }
 
 .badges .thumb {
   place-items: center;
-  font-size: clamp(12px, 3cqi, 16px);
-  font-weight: 550;
 }
 
 .badges .thumb .dab {
@@ -357,13 +355,5 @@
   .badges .thumb {
     padding: 2px;
     border-radius: 10px;
-  }
-
-  .badges .choice:first-child .thumbs {
-    grid-template-columns: 1.45fr repeat(8, minmax(0, 1fr));
-  }
-
-  .badges .choice:first-child .thumb:first-child {
-    aspect-ratio: auto;
   }
 }

@@ -6,13 +6,12 @@ import { lookOf } from '../../../src/look.ts'
 import { badgeMarkup } from '../../../src/render/badge-paint.ts'
 import { defsMarkup } from '../../../src/render/defs.ts'
 import type { Recipe } from '../recipe.ts'
-import { badgeOf, optionsOf } from '../recipe.ts'
+import { optionsOf } from '../recipe.ts'
 import { Bot } from './bot.tsx'
 import { Choice } from './choice.tsx'
 import { Icon } from './icon.tsx'
 import { Custom, Swatch } from './swatch.tsx'
 
-const BADGES = ['auto', ...CATALOG.badge] as const
 const COLOURS = ['auto', ...CATALOG.color] as const
 
 interface BadgePickerProps {
@@ -42,7 +41,6 @@ export const BadgePicker = ({
 }: BadgePickerProps): ReactElement => {
   const { badge, badgeColor, badgeCorner, finish } = recipe
   const options = optionsOf(recipe)
-  const shown = badgeOf(recipe)
   const tint = (value: Tint | 'auto'): void => onChange({ badgeColor: value })
 
   return (
@@ -50,23 +48,15 @@ export const BadgePicker = ({
       <Choice
         legend="Badge"
         look="thumb"
-        values={BADGES}
+        values={CATALOG.badge}
         value={badge}
         onChange={(value) => onChange({ badge: value })}
       >
-        {(value) =>
-          value === 'auto' ? (
-            'Auto'
-          ) : (
-            <Sign
-              badge={value}
-              finish={finish}
-              badgeColor={options.badgeColor}
-            />
-          )
-        }
+        {(value) => (
+          <Sign badge={value} finish={finish} badgeColor={options.badgeColor} />
+        )}
       </Choice>
-      {shown !== 'none' && (
+      {badge !== 'none' && (
         <>
           <Choice
             legend="Corner"

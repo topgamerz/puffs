@@ -23,7 +23,7 @@ const logo = defineShape({
 const inset = ([x, y]: Point): Point => [6 + 0.88 * x, 1 + 0.88 * y]
 
 test('Should give a renderer plain data without a browser', () => {
-  const drawing = poseOf({ shape: logo, state: 'warning', shadow: true })
+  const drawing = poseOf({ shape: logo, badge: 'warning', shadow: true })
   const text = JSON.stringify(drawing)
 
   expect(typeof document).toBe('undefined')

@@ -254,7 +254,6 @@ const error: StateSpec = {
 }
 
 const warning: StateSpec = {
-  badge: 'warning',
   enter: 'shake',
   still: 0.4,
   pose: { slant: -0.52, grow: 1.12, open: 0.94 },

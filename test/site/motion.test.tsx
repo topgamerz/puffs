@@ -106,7 +106,7 @@ test('Should time gesture feedback at the chosen speed and keep the underlying s
   expect(state()).toBe(CATALOG.state[1])
 })
 
-test('Should follow the state badge until a different sign or none is chosen', () => {
+test('Should pin the chosen sign on any state until none is chosen', () => {
   const { host, choose, fieldOf, wait } = visit()
   const sample = () => host.querySelector('.current-state [data-b=badge]')
   const pick = (value: string) => {
@@ -118,10 +118,11 @@ test('Should follow the state badge until a different sign or none is chosen', (
     wait(0.1)
   }
 
-  expect(sample()).toBeNull()
   choose()
   act(() => fieldOf('warning').click())
   wait(0.1)
+  expect(sample()).toBeNull()
+  pick('warning')
   const contour = () =>
     sample()!.querySelector('path[id$="-pin"]')!.getAttribute('d')!
   expect(contour().match(/M/g)).toHaveLength(2)
@@ -140,6 +141,4 @@ test('Should follow the state badge until a different sign or none is chosen', (
   pick('none')
   expect(sample()).toBeNull()
   expect(host.querySelector('.badges label[title=bottom-left]')).toBeNull()
-  pick('auto')
-  expect(sample()).not.toBeNull()
 })

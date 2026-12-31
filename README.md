@@ -301,7 +301,7 @@ Surface effects such as fur and reflections are up to your renderer. The demo's
   <tr>
     <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/success.svg" width="110" alt="A pink flower beaming as light sweeps across it"><br><code>success</code></td>
     <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/error.svg" width="110" alt="A purple cat slumped, with crossed eyes"><br><code>error</code></td>
-    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/warning.svg" width="110" alt="A purple hexagon with an amber warning"><br><code>warning</code></td>
+    <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/warning.svg" width="110" alt="A purple hexagon with a worried frown"><br><code>warning</code></td>
     <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/sleeping.svg" width="110" alt="A teal cloud asleep"><br><code>sleeping</code></td>
     <td align="center"><img src="https://raw.githubusercontent.com/zamarrowski/botijo/main/art/states/offline.svg" width="110" alt="A grey egg with its eyes closed"><br><code>offline</code></td>
   </tr>
@@ -338,9 +338,9 @@ to change the dye. Give the botijo a `label` if the message needs one.
 ```
 
 Choose `dot`, `question`, `exclamation`, `warning`, `error`, `success` or `info`.
-The `warning` state brings its own. Override it with another or hide it with
-`badge="none"`. Pick `top-right`, `top-left`, `bottom-right` or `bottom-left` with
-`badgeCorner`.
+A state only changes the botijo itself, so `state="warning"` is just the worried look
+and `badge="warning"` adds the sign. Pick `top-right`, `top-left`, `bottom-right` or
+`bottom-left` with `badgeCorner`.
 
 ### Give your agent a face
 
